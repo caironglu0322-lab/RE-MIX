@@ -1,4 +1,6 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
 <title>Budi 的第一天上工</title>
+<script>document.documentElement.lang = 'zh-Hant'; document.documentElement.dataset.sheet = 'half';</script>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -175,9 +177,8 @@ button:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
 .tools {
   position: fixed;
   z-index: 11;
-  left: calc((100vw - var(--panel-w) - var(--edge)) / 2);
+  right: calc(var(--panel-w) + var(--edge) * 2 + env(safe-area-inset-right, 0px));
   bottom: calc(var(--edge) + env(safe-area-inset-bottom, 0px));
-  transform: translateX(-50%);
   display: flex;
   gap: 6px;
   padding: 6px;
@@ -199,6 +200,72 @@ button:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
 }
 .tool[aria-pressed="true"] { background: rgba(86, 182, 194, 0.25); border-color: var(--cyan); }
 .tool.zoom { color: #bde8ee; border-color: rgba(86, 182, 194, 0.55); }
+.tools { align-items: center; }
+.tool-items { display: flex; flex-direction: inherit; gap: inherit; }
+.tools:not(.closed) .tool-items { animation: toolsIn 0.22s ease; }
+@keyframes toolsIn { from { opacity: 0; transform: translateX(10px); } }
+@keyframes toolsUp { from { opacity: 0; transform: translateY(10px); } }
+.tools.closed { padding: 4px; }
+.tools.closed .tool-items { display: none; }
+.tool-toggle { width: 34px; height: 34px; border-radius: 50%; }
+/* 橫排：收起時箭頭朝左（往左展開），展開時朝右 */
+.tool-toggle .chev { transform: translateX(-1px) rotate(-45deg); }
+.tool-toggle[aria-expanded="false"] .chev { transform: translateX(2px) rotate(135deg); }
+
+
+/* ---------- Budi 的一天：環形時鐘 ---------- */
+.dayclock {
+  position: fixed;
+  z-index: 11;
+  left: calc(var(--edge) + env(safe-area-inset-left, 0px));
+  bottom: calc(var(--edge) + env(safe-area-inset-bottom, 0px));
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 12px 16px 12px 12px;
+  border-radius: 20px;
+}
+.dc-dial { position: relative; width: 176px; height: 176px; flex: none; }
+.dc-svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.dc-face { fill: rgba(255, 255, 255, 0.035); stroke: rgba(255, 255, 255, 0.12); stroke-width: 1; }
+.dc-tick { stroke: rgba(255, 255, 255, 0.25); stroke-width: 1.4; }
+.dc-tick.major { stroke: rgba(255, 255, 255, 0.55); stroke-width: 2.4; }
+.dc-num { fill: var(--muted); font: 700 12px var(--font-num); text-anchor: middle; dominant-baseline: central; }
+.dc-off { fill: none; stroke: rgba(255, 255, 255, 0.16); stroke-width: 5; stroke-dasharray: 1.5 4; stroke-linecap: round; }
+.dc-offt { fill: rgba(152, 163, 176, 0.8); font-size: 8.5px; font-weight: 700; text-anchor: middle; dominant-baseline: central; }
+.dc-work { fill: none; stroke: rgba(86, 182, 194, 0.22); stroke-width: 7; stroke-linecap: round; }
+.dc-prog { fill: none; stroke: var(--gold); stroke-width: 7; stroke-linecap: round; }
+.dc-node { cursor: pointer; outline: none; }
+.dc-node .hit { fill: transparent; }
+.dc-node .dot { fill: #182430; stroke: var(--cyan); stroke-width: 2; transition: r 0.2s; }
+.dc-node.done .dot { fill: var(--green); stroke: #d6f5de; }
+.dc-node.cur .dot { fill: var(--gold); stroke: #fff; stroke-width: 2.2; }
+.dc-node .halo { fill: rgba(220, 174, 122, 0.35); opacity: 0; }
+.dc-node.cur .halo { opacity: 1; animation: dcPulse 1.6s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+@keyframes dcPulse { 50% { transform: scale(1.5); opacity: 0.25; } }
+.dc-node:hover .dot, .dc-node:focus-visible .dot { stroke: #fff; stroke-width: 3; }
+.dc-hand { stroke-linecap: round; }
+.dc-hand.h { stroke: var(--text); stroke-width: 4.2; }
+.dc-hand.m { stroke: var(--gold); stroke-width: 2.2; }
+.dc-cap { fill: var(--gold); stroke: #0a0e14; stroke-width: 1.5; }
+.dc-ampm { fill: var(--muted); font: 700 9px var(--font-num); text-anchor: middle; letter-spacing: 0.08em; }
+.dc-info { width: 200px; min-width: 0; display: grid; gap: 5px; }
+.dc-top { display: flex; align-items: baseline; gap: 8px; }
+.dc-time { font: 700 2rem/1 var(--font-num); color: var(--gold); font-variant-numeric: tabular-nums; }
+.dc-count { margin-left: auto; font: 600 0.78rem/1 var(--font-num); color: var(--muted); font-variant-numeric: tabular-nums; }
+.dc-title { font-size: 0.98rem; font-weight: 700; line-height: 1.35; text-wrap: balance; }
+.dc-place { font-size: 0.74rem; color: #bde8ee; }
+.dc-next { font-size: 0.72rem; color: var(--muted); line-height: 1.4; }
+.dc-btns { display: flex; gap: 6px; margin-top: 3px; }
+.dc-btns .btn { padding: 8px 11px; }
+.dc-skip { justify-self: start; border: 0; background: none; padding: 2px 0; font-size: 0.74rem; font-weight: 700; color: var(--cyan); cursor: pointer; }
+.dc-skip[hidden] { display: none; }
+
+@media (min-width: 761px) and (min-aspect-ratio: 1/1) {
+  .tabview .dc-dial { width: 112px; height: 112px; }
+  .tabview .dc-num, .tabview .dc-offt, .tabview .dc-ampm, .tabview .dc-next, .tabview .dc-place { display: none; }
+  .tabview .dayclock { padding: 8px 12px 8px 8px; }
+}
 
 /* ---------- 面板 ---------- */
 .panel {
@@ -212,7 +279,24 @@ button:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
   flex-direction: column;
   overflow: hidden;
 }
-.tabs { flex: none; display: flex; gap: 2px; padding: 6px 10px 0; border-bottom: 1px solid var(--line); }
+.panel-top { flex: none; display: flex; align-items: center; gap: 6px; padding: 6px 10px 0; border-bottom: 1px solid var(--line); }
+.tabs { flex: 1; min-width: 0; display: flex; gap: 2px; }
+.icon-btn { width: 32px; height: 32px; flex: none; display: grid; place-items: center; border-radius: 8px; border: 1px solid rgba(255, 255, 255, 0.12); background: rgba(255, 255, 255, 0.05); color: var(--muted); cursor: pointer; }
+.icon-btn:hover { color: var(--text); border-color: var(--cyan); }
+.chev { width: 8px; height: 8px; border-right: 2px solid currentColor; border-bottom: 2px solid currentColor; transform: translateY(-2px) rotate(45deg); transition: transform 0.25s ease; opacity: 0.8; }
+[aria-expanded="false"] > .chev { transform: translateY(1px) rotate(-135deg); }
+.sheet-handle { display: none; flex: none; width: 100%; height: 18px; border: 0; background: none; cursor: grab; touch-action: none; }
+.sheet-handle::before { content: ""; display: block; width: 40px; height: 4px; margin: 7px auto 0; border-radius: 2px; background: rgba(255, 255, 255, 0.3); }
+html[data-sheet="min"] .panel { bottom: auto; }
+html[data-sheet="min"] .panel-body { display: none; }
+html[data-sheet="min"] .panel-top { border-bottom-color: transparent; padding-bottom: 6px; }
+html[data-sheet="min"] .tools { right: calc(var(--edge) + env(safe-area-inset-right, 0px)); }
+
+/* ---------- 載入中 ---------- */
+#loading { position: fixed; z-index: 5; top: 50%; left: calc((100vw - var(--panel-w) - var(--edge) * 2) / 2); transform: translate(-50%, -50%); display: flex; flex-direction: column; align-items: center; gap: 14px; color: var(--cyan); font-size: 1rem; font-weight: 700; letter-spacing: 2px; text-align: center; pointer-events: none; }
+#loading[hidden] { display: none; }
+.spinner { width: 40px; height: 40px; border: 4px solid rgba(86, 182, 194, 0.2); border-top-color: var(--cyan); border-radius: 50%; animation: spin 1s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
 .tab {
   flex: 1;
   background: none;
@@ -264,7 +348,7 @@ button:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
   color: var(--muted);
   cursor: pointer;
 }
-.seg button[aria-pressed="true"] { background: rgba(86, 182, 194, 0.22); color: var(--text); box-shadow: inset 0 0 0 1px rgba(86, 182, 194, 0.5); }
+.seg button[aria-pressed="true"], .seg button[aria-checked="true"] { background: rgba(86, 182, 194, 0.22); color: var(--text); box-shadow: inset 0 0 0 1px rgba(86, 182, 194, 0.5); }
 .speak-row { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 10px; font-size: 0.76rem; color: var(--muted); }
 
 /* 目前步驟 */
@@ -436,7 +520,159 @@ button:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
   background: rgba(123, 200, 143, 0.12);
 }
 .promise b { display: block; font-size: 0.82rem; color: var(--text); margin-bottom: 1px; }
-.site-footer { margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--line); font-size: 0.72rem; line-height: 1.7; color: var(--muted); }
+.site-footer { margin-top: 16px; padding-top: 12px; border-top: 1px solid var(--line); font-size: 0.72rem; line-height: 1.7; color: var(--muted); text-align: center; }
+.site-footer b { color: var(--text); font-weight: 600; }
+.foot-note { margin-top: 12px; font-size: 0.72rem; line-height: 1.65; color: var(--muted); }
+
+/* ---------- 信心值、困惑、小遊戲 ---------- */
+.conf { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 10px; margin-top: 12px; font-size: 0.74rem; color: var(--muted); }
+.conf .bar { height: 8px; border-radius: 999px; background: rgba(255, 255, 255, 0.07); overflow: hidden; }
+.conf .bar i { display: block; height: 100%; width: 15%; border-radius: inherit; background: linear-gradient(90deg, var(--cyan), var(--green)); transition: width 0.8s ease; }
+.conf b { font: 700 0.95rem/1 var(--font-num); color: var(--green); min-width: 2.2em; text-align: right; font-variant-numeric: tabular-nums; }
+.puzzle { margin-top: 10px; padding: 9px 11px; border-radius: 8px; background: rgba(220, 174, 122, 0.08); border: 1px dashed rgba(220, 174, 122, 0.45); }
+.puzzle .ph { font-size: 0.66rem; font-weight: 800; letter-spacing: 0.08em; color: var(--gold); margin-bottom: 3px; }
+.puzzle .pz { font-size: 0.86rem; font-weight: 650; line-height: 1.5; color: var(--text); }
+.puzzle .pi2 { font-size: 0.76rem; color: var(--muted); margin-top: 2px; line-height: 1.5; }
+.puzzle .pi2:empty { display: none; }
+.game { margin-top: 10px; display: grid; gap: 8px; }
+.game:empty { display: none; }
+.gq { font-size: 0.8rem; font-weight: 700; color: var(--text); line-height: 1.5; }
+.opts { display: grid; gap: 6px; }
+.opt { display: grid; grid-template-columns: 22px minmax(0, 1fr); gap: 8px; align-items: start; text-align: left; width: 100%; padding: 8px 10px; border-radius: 8px; border: 1px solid var(--chip-line); background: var(--chip); color: var(--text); font-size: 0.79rem; line-height: 1.5; cursor: pointer; }
+.opt .k { width: 22px; height: 22px; border-radius: 6px; display: grid; place-items: center; font: 700 0.74rem/1 var(--font-num); background: rgba(255, 255, 255, 0.08); color: var(--muted); }
+.opt[aria-pressed="true"] { border-color: var(--gold); background: rgba(220, 174, 122, 0.14); }
+.opt[aria-pressed="true"] .k { background: var(--gold); color: #1a1408; }
+.opt.right { border-color: rgba(123, 200, 143, 0.6); background: rgba(123, 200, 143, 0.12); }
+.opt.right .k { background: var(--green); color: #0c1a10; }
+.opt.wrong { border-color: rgba(255, 156, 143, 0.55); background: rgba(255, 156, 143, 0.1); }
+.opt.wrong .k { background: var(--red); color: #2a0c08; }
+.opt[disabled] { cursor: default; }
+.wait { font-size: 0.76rem; line-height: 1.55; color: #bde8ee; }
+.verdict { padding: 9px 11px; border-radius: 8px; font-size: 0.78rem; line-height: 1.6; color: var(--text); background: rgba(123, 200, 143, 0.1); border: 1px solid rgba(123, 200, 143, 0.35); animation: pop 0.35s ease; }
+.verdict.miss { background: rgba(255, 156, 143, 0.08); border-color: rgba(255, 156, 143, 0.4); }
+.verdict.skip { background: rgba(255, 255, 255, 0.04); border-color: var(--chip-line); }
+.verdict b { display: block; font-size: 0.84rem; margin-bottom: 2px; }
+.verdict.ok b { color: var(--green); }
+.verdict.miss b { color: var(--red); }
+.verdict.skip b { color: var(--gold); }
+@keyframes pop { from { opacity: 0; transform: translateY(4px); } }
+.hint { font-size: 0.74rem; line-height: 1.5; color: var(--muted); }
+.btn-go { border-color: rgba(86, 182, 194, 0.55); background: rgba(86, 182, 194, 0.16); color: #bde8ee; }
+
+/* 銘牌找不同 */
+.plates { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.plate { border-radius: 6px; padding: 8px 9px 9px; background: #d7dadc; color: #1b2025; box-shadow: inset 0 0 0 2px #aeb4b8; }
+.plate small { display: block; font-size: 0.64rem; color: #4d5c66; font-weight: 700; margin-bottom: 3px; }
+.plate .row { display: flex; flex-wrap: wrap; align-items: baseline; }
+.plate .row + .row { margin-top: 2px; }
+.pc { border: 0; background: none; padding: 0 1px; border-radius: 3px; cursor: pointer; color: inherit; }
+.pc.m { font: 700 1.15rem/1.2 var(--font-num); }
+.pc.s { font-size: 0.78rem; font-weight: 600; color: #3a4650; }
+.pc.found { background: #ffe08a; box-shadow: 0 0 0 2px #e0a52e; }
+.pc.nope { animation: shake 0.35s; }
+.pc:focus-visible { outline: 2px solid #1d4ed8; }
+@keyframes shake { 25% { transform: translateX(-3px); } 75% { transform: translateX(3px); } }
+
+/* 廠區圖 */
+.map { width: 100%; height: auto; display: block; border-radius: 8px; background: #0f1922; border: 1px solid var(--line); }
+.map .zone { cursor: pointer; outline: none; }
+.map .zone rect { fill: rgba(255, 255, 255, 0.05); stroke: rgba(138, 163, 176, 0.5); stroke-width: 1; transition: fill 0.2s; }
+.map .zone text { fill: var(--muted); font-size: 11px; font-weight: 700; pointer-events: none; }
+.map .zone text.big { fill: var(--text); font-size: 14px; font-family: var(--font-num); }
+.map .zone[role="button"]:hover rect, .map .zone:focus-visible rect { fill: rgba(86, 182, 194, 0.16); stroke: var(--cyan); }
+.map .zone.pick rect { fill: rgba(220, 174, 122, 0.22); stroke: var(--gold); stroke-width: 2; }
+.map .zone.ans rect { fill: rgba(123, 200, 143, 0.22); stroke: var(--green); stroke-width: 2; }
+.map .aisle { fill: rgba(255, 255, 255, 0.03); }
+.map .door { fill: var(--gold); }
+.map .route { fill: none; stroke: var(--green); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 6 6; animation: march 0.8s linear infinite; }
+.map .label { fill: var(--muted); font-size: 10px; }
+@keyframes march { to { stroke-dashoffset: -12; } }
+
+/* 樣品與勾選表 */
+.sample-svg { width: 100%; height: auto; display: block; border-radius: 8px; background: #11171e; border: 1px solid var(--line); cursor: crosshair; }
+.picks { display: flex; flex-wrap: wrap; gap: 6px; }
+.pick { padding: 6px 10px; border-radius: 999px; border: 1px solid var(--chip-line); background: var(--chip); color: var(--muted); font-size: 0.76rem; font-weight: 650; cursor: pointer; }
+.pick[aria-pressed="true"] { color: var(--text); border-color: var(--gold); background: rgba(220, 174, 122, 0.16); }
+.pick.right { color: #cdeed5; border-color: rgba(123, 200, 143, 0.6); background: rgba(123, 200, 143, 0.14); }
+.pick.wrong { color: #ffd0c8; border-color: rgba(255, 156, 143, 0.6); background: rgba(255, 156, 143, 0.12); text-decoration: line-through; }
+.pick.missed { color: #cdeed5; border-style: dashed; border-color: rgba(123, 200, 143, 0.6); }
+.pick[disabled] { cursor: default; }
+.sheet { padding: 8px 10px; border-radius: 8px; background: #f6f2ea; color: #18232c; font-size: 0.76rem; line-height: 1.55; }
+.sheet b { display: block; font-size: 0.7rem; color: #2f8f74; letter-spacing: 0.06em; margin-bottom: 3px; }
+.sheet ol { padding-left: 18px; }
+.sheet .empty { color: #8a949b; }
+
+/* 認識 Budi */
+.profile { display: grid; grid-template-columns: 56px minmax(0, 1fr); gap: 10px; padding: 10px; border-radius: 8px; background: rgba(255, 255, 255, 0.04); border: 1px solid rgba(255, 255, 255, 0.08); }
+.profile img { width: 56px; height: 56px; object-fit: cover; border-radius: 10px; }
+.profile b { display: block; font-size: 0.88rem; }
+.profile dl { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 1px 8px; font-size: 0.74rem; line-height: 1.5; color: var(--muted); margin-top: 3px; }
+.profile dt { color: var(--gold); font-weight: 700; }
+
+/* 術語 */
+.term { border: 0; background: none; padding: 0; color: #bde8ee; text-decoration: underline dotted rgba(86, 182, 194, 0.9); text-underline-offset: 3px; cursor: help; font: inherit; }
+.tip { position: fixed; z-index: 40; max-width: 260px; padding: 9px 11px; border-radius: 9px; background: #f6f2ea; color: #18232c; box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45); font-size: 0.78rem; line-height: 1.5; }
+.tip b { display: block; font-size: 0.86rem; }
+.tip i { display: block; font-style: normal; color: #2f8f74; font-weight: 700; margin-bottom: 3px; }
+
+/* 筆記本 */
+.notes { list-style: none; display: grid; gap: 5px; counter-reset: nt; }
+.notes li { counter-increment: nt; display: grid; grid-template-columns: 22px minmax(0, 1fr); gap: 8px; padding: 7px 9px; border-radius: 8px; background: rgba(255, 255, 255, 0.035); border: 1px solid rgba(255, 255, 255, 0.07); font-size: 0.78rem; line-height: 1.45; animation: pop 0.4s ease; }
+.notes li::before { content: counter(nt); width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; font: 700 0.72rem/1 var(--font-num); background: rgba(123, 200, 143, 0.15); color: var(--green); }
+.notes small { display: block; color: var(--muted); font-size: 0.72rem; }
+.notes-empty { font-size: 0.76rem; color: var(--muted); }
+
+/* 下班總結 */
+.score { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+.score div { padding: 8px 4px; border-radius: 8px; background: rgba(255, 255, 255, 0.04); border: 1px solid rgba(255, 255, 255, 0.08); text-align: center; }
+.score b { display: block; font: 700 1.35rem/1.1 var(--font-num); color: var(--gold); font-variant-numeric: tabular-nums; }
+.score span { font-size: 0.68rem; color: var(--muted); }
+.diary { padding: 10px 12px; border-radius: 8px; background: #f6f2ea; color: #18232c; font-size: 0.8rem; line-height: 1.65; }
+.diary .dh { font-size: 0.66rem; font-weight: 800; color: #2f8f74; letter-spacing: 0.08em; margin-bottom: 2px; }
+.diary p + p { margin-top: 6px; color: #4d5c66; font-size: 0.76rem; }
+.spark { width: 100%; height: auto; display: block; }
+.spark .ax { stroke: rgba(138, 163, 176, 0.25); stroke-width: 1; }
+.spark .ln { fill: none; stroke: var(--green); stroke-width: 2; stroke-linejoin: round; }
+.spark .ar { fill: rgba(123, 200, 143, 0.12); }
+.spark .dt { fill: var(--green); }
+.spark text { fill: var(--muted); font-size: 9px; font-family: var(--font-num); }
+
+/* 有查證／沒查證 */
+.cmp { margin-top: 10px; }
+.ans-box { padding: 10px 12px; border-radius: 8px; background: #ffffff; color: #111827; font-size: 0.8rem; line-height: 1.7; }
+.ans-box + .ans-box { margin-top: 8px; }
+.ans-box .who2 { font-size: 0.68rem; font-weight: 800; color: #6b7280; letter-spacing: 0.04em; margin-bottom: 2px; }
+.sent { border: 0; background: none; padding: 0 1px; font: inherit; color: inherit; text-align: left; border-radius: 3px; cursor: pointer; }
+.sent:hover { background: #eff6ff; }
+.sent:focus-visible { outline: 2px solid #1d4ed8; }
+.sent.bad { background: #fee2e2; color: #991b1b; text-decoration: underline wavy #ef4444; text-underline-offset: 3px; }
+.sent.okay { background: #ecfdf5; color: #047857; }
+.why { margin-top: 8px; display: grid; gap: 5px; }
+.why li { list-style: none; font-size: 0.76rem; line-height: 1.5; color: var(--muted); padding-left: 10px; border-left: 2px solid rgba(255, 156, 143, 0.6); }
+.why li.okay { border-left-color: rgba(123, 200, 143, 0.6); }
+.found-n { font-size: 0.76rem; color: var(--gold); font-weight: 700; margin-top: 8px; }
+.ans-box .none2 { padding: 5px 8px; border-radius: 6px; background: #fef2f2; color: #b91c1c; font-weight: 600; margin-bottom: 4px; }
+.ans-box .cite2 { display: inline-block; background: #eff6ff; color: #1d4ed8; border-radius: 4px; padding: 0 4px; font-size: 0.68rem; font-weight: 700; line-height: 1.5; }
+
+/* 知識補完：播放流程 */
+.flow li.lit::before { background: var(--cyan); color: #0b1a1d; }
+.flow li.lit b { color: #bde8ee; }
+.kbn { display: flex; align-items: baseline; gap: 6px; margin: 0 0 10px; font-size: 0.78rem; color: var(--muted); }
+.kbn b { font: 700 1.4rem/1 var(--font-num); color: var(--gold); font-variant-numeric: tabular-nums; }
+.row-btns { display: flex; gap: 8px; }
+.row-btns .btn { flex: 1; }
+
+/* 資安：資料流向 */
+.net { display: grid; grid-template-columns: minmax(0, 1fr) 92px; gap: 8px; align-items: stretch; }
+.fence { position: relative; display: grid; gap: 6px; padding: 20px 8px 8px; border: 1px solid rgba(123, 200, 143, 0.4); border-radius: 10px; }
+.fence > span { position: absolute; top: 4px; left: 9px; font-size: 0.64rem; font-weight: 800; color: var(--green); letter-spacing: 0.06em; }
+.node { padding: 6px 8px; border-radius: 7px; background: rgba(255, 255, 255, 0.04); border: 1px solid rgba(255, 255, 255, 0.1); font-size: 0.74rem; line-height: 1.45; color: var(--muted); transition: background 0.25s, border-color 0.25s; }
+.node b { display: block; color: var(--text); font-size: 0.78rem; }
+.node.on { border-color: var(--cyan); background: rgba(86, 182, 194, 0.18); color: #d6f0f3; }
+.node.ext { display: grid; place-items: center; text-align: center; border-style: dashed; }
+.node.ext.blocked { border-color: var(--red); background: rgba(255, 156, 143, 0.12); color: #ffd0c8; }
+.netlog { margin: 8px 0; min-height: 2.6em; font-size: 0.76rem; line-height: 1.55; color: #d6f0f3; }
+.netlog.bad { color: #ffd0c8; }
 
 /* ---------- 沒有 3D 時 ---------- */
 .flat { display: none; }
@@ -455,6 +691,12 @@ html.no3d .flat {
   overflow: auto;
 }
 html.no3d .flat img { width: 120px; border-radius: 12px; }
+@media (min-width: 761px) and (min-aspect-ratio: 1/1) {
+  html.no3d .flat { bottom: calc(var(--edge) + 150px); }
+  html.no3d .dc-dial { width: 112px; height: 112px; }
+  html.no3d .dc-num, html.no3d .dc-offt, html.no3d .dc-ampm, html.no3d .dc-next, html.no3d .dc-place { display: none; }
+  html.no3d .dayclock { padding: 8px 12px 8px 8px; }
+}
 
 /* =========================================================
    平板裡的「知識管理系統」（重現系統的 Tailwind 藍白介面）
@@ -495,7 +737,7 @@ html.no3d .flat img { width: 120px; border-radius: 12px; }
 .k-field span { display: block; font-size: 11px; font-weight: 600; color: var(--k-ink2); margin-bottom: 3px; }
 .k-input { width: 100%; height: 32px; border: 1px solid var(--k-line2); border-radius: 7px; padding: 0 10px; display: flex; align-items: center; background: #fff; color: var(--k-ink); font-size: 12.5px; }
 .k-langs { display: flex; gap: 4px; }
-.k-langs button { flex: 1; height: 30px; border-radius: 7px; border: 1px solid var(--k-line2); background: #fff; font-size: 11.5px; color: var(--k-ink2); }
+.k-langs button { flex: 1 1 auto; padding: 0 8px; white-space: nowrap; height: 30px; border-radius: 7px; border: 1px solid var(--k-line2); background: #fff; font-size: 11.5px; color: var(--k-ink2); }
 .k-langs button.on { border-color: var(--k-blue); background: var(--k-blue50); color: var(--k-blue7); font-weight: 700; }
 .k-primary { display: block; width: 100%; height: 34px; margin-top: 12px; border: 0; border-radius: 8px; background: var(--k-blue); color: #fff !important; font-weight: 700; font-size: 13px; }
 .k-note { margin-top: 10px; font-size: 10.5px; color: var(--k-mute); text-align: center; }
@@ -649,6 +891,22 @@ html.no3d .flat img { width: 120px; border-radius: 12px; }
   .chip, .step { min-height: 40px; }
 }
 
+/* 中等寬度：鏡頭按鈕改直排，時鐘縮小，兩者才不會重疊 */
+@media (max-width: 1180px) and (min-width: 761px) and (min-aspect-ratio: 1/1) {
+  .tools { flex-direction: column; border-radius: 16px; padding: 4px; gap: 4px; }
+  .tool-toggle .chev { transform: translateY(-2px) rotate(45deg); }
+  .tool-toggle[aria-expanded="false"] .chev { transform: translateY(2px) rotate(-135deg); }
+  .tools:not(.closed) .tool-items { animation-name: toolsUp; }
+  .tool { justify-content: center; height: 30px; }
+  .tool .lbl { display: none; }
+}
+@media (max-width: 960px) and (min-width: 761px) and (min-aspect-ratio: 1/1) {
+  .dc-dial { width: 112px; height: 112px; }
+  .dc-num, .dc-offt, .dc-ampm, .dc-next, .dc-place { display: none; }
+  .dc-info { width: 168px; }
+  .dc-time { font-size: 1.6rem; }
+}
+
 /* ---------- 手機與平板直向 ---------- */
 @media (max-width: 760px), (max-aspect-ratio: 1/1) {
   :root { --edge: 10px; }
@@ -657,28 +915,118 @@ html.no3d .flat img { width: 120px; border-radius: 12px; }
   .hdr h1 { font-size: 1rem; }
   .hdr p { display: none; }
   .safe-tag { margin-top: 0; }
-  .panel { top: auto; left: calc(var(--edge) + env(safe-area-inset-left, 0px)); width: auto; height: var(--sheet-h); border-radius: 16px; }
-  .tabs { padding: 2px 6px 0; }
+  .panel { top: auto; left: calc(var(--edge) + env(safe-area-inset-left, 0px)); width: auto; height: var(--sheet-h); border-radius: 16px; transition: height 0.25s ease; }
+  html[data-sheet="min"] .panel { bottom: calc(var(--edge) + env(safe-area-inset-bottom, 0px)); }
+  .panel.dragging { transition: none; }
+  .sheet-handle { display: block; }
+  #panel-toggle { display: none; }
+  .panel-top { padding: 0 6px; }
+  html[data-sheet="full"] .dayclock, html[data-sheet="full"] .tools, html[data-sheet="full"] .bubble, html[data-sheet="full"] .qmark { display: none; }
+  #loading { left: 50%; top: calc((100dvh - var(--sheet-h)) / 2 + 30px); }
   .tab { font-size: 0.78rem; padding: 8px 2px 7px; }
   .panel-body { padding: 0 12px 12px; }
-  .tools { left: auto; right: calc(var(--edge) + env(safe-area-inset-right, 0px)); transform: none; bottom: calc(var(--sheet-h) + var(--edge) + 8px + env(safe-area-inset-bottom, 0px)); padding: 4px; gap: 4px; }
-  .tool { height: 32px; padding: 0 10px; font-size: 0.74rem; }
+  .tools { left: auto; right: calc(var(--edge) + env(safe-area-inset-right, 0px)); transform: none; bottom: calc(var(--sheet-h) + var(--edge) + 8px + env(safe-area-inset-bottom, 0px)); padding: 4px; gap: 4px; flex-direction: column; border-radius: 16px; }
+  .tool { height: 30px; min-height: 30px; padding: 0 10px; font-size: 0.74rem; justify-content: center; }
+  .tool-toggle { width: 40px; height: 40px; }
+  .tool-toggle .chev { transform: translateY(-2px) rotate(45deg); }
+  .tool-toggle[aria-expanded="false"] .chev { transform: translateY(2px) rotate(-135deg); }
+  .tools:not(.closed) .tool-items { animation-name: toolsUp; }
+  /* 手機時鐘：一列式細長條 */
+  .dayclock { bottom: calc(var(--sheet-h) + var(--edge) + 8px + env(safe-area-inset-bottom, 0px)); gap: 8px; padding: 6px 8px 6px 6px; border-radius: 14px; max-width: calc(100vw - var(--edge) * 2 - 56px); }
+  .dc-dial { width: 52px; height: 52px; }
+  .dc-num, .dc-offt, .dc-ampm, .dc-count { display: none; }
+  .dc-info { width: auto; min-width: 0; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "top btns" "title btns"; column-gap: 10px; row-gap: 1px; align-items: center; }
+  .dc-top { grid-area: top; }
+  .dc-time { font-size: 1.15rem; }
+  .dc-title { grid-area: title; font-size: 0.76rem; max-width: 118px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .dc-next, .dc-place { display: none; }
+  .dc-btns { grid-area: btns; margin-top: 0; }
+  .dc-btns .btn { padding: 0 10px; min-height: 40px; font-size: 0.76rem; }
+  .dc-skip { position: absolute; left: 8px; top: -30px; padding: 4px 11px; border-radius: 999px; background: var(--card); border: 1px solid var(--line); }
   .tool .lbl { display: none; }
   .btn-tab { display: block; }
-  html.no3d .flat { top: 70px; right: var(--edge); bottom: calc(var(--sheet-h) + var(--edge) + 8px); }
+  html.no3d .flat { top: 70px; right: var(--edge); bottom: calc(var(--sheet-h) + var(--edge) + 118px); align-items: flex-start; }
+  html.no3d .flat img { width: 72px; }
+  .plates { grid-template-columns: 1fr; }
+}
+/* ---------- 手機橫向（高度很矮）：每個元件都縮小、貼邊 ---------- */
+@media (max-height: 520px) and (min-aspect-ratio: 1/1) and (min-width: 561px) {
+  :root { --edge: 8px; --panel-w: clamp(260px, 34vw, 300px); }
+  .hdr { max-width: min(300px, calc(100vw - var(--panel-w) - 40px)); padding: 7px 12px 8px; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; column-gap: 8px; }
+  .hdr .tag { grid-column: 1 / -1; font-size: 0.64rem; margin-bottom: 1px; }
+  .hdr h1 { font-size: 0.98rem; }
+  .hdr p { display: none; }
+  .safe-tag { margin-top: 0; padding: 3px 8px; font-size: 0.68rem; }
+  .bubble { padding: 7px 11px 8px; }
+  .bubble .say { font-size: 0.86rem; }
+  .bubble .sub { font-size: 0.74rem; margin-top: 2px; }
+  .dayclock { gap: 8px; padding: 6px 10px 6px 6px; border-radius: 14px; }
+  .dc-dial, .tabview .dc-dial { width: 72px; height: 72px; }
+  .dc-num, .dc-offt, .dc-ampm, .dc-next, .dc-place { display: none; }
+  .dc-info { width: 132px; gap: 3px; }
+  .dc-time { font-size: 1.3rem; }
+  .dc-title { font-size: 0.78rem; }
+  .dc-btns .btn, .tool, .tab, .seg button, .btn { min-height: 34px; }
+  .dc-btns .btn { padding: 5px 9px; font-size: 0.74rem; }
+  .tools { flex-direction: column; border-radius: 14px; padding: 4px; gap: 4px; }
+  .tool-toggle { width: 32px; height: 32px; }
+  .tool-toggle .chev { transform: translateY(-2px) rotate(45deg); }
+  .tool-toggle[aria-expanded="false"] .chev { transform: translateY(2px) rotate(-135deg); }
+  .tools:not(.closed) .tool-items { animation-name: toolsUp; }
+  .tool { height: 30px; padding: 0 10px; font-size: 0.72rem; justify-content: center; }
+  .tool .lbl { display: none; }
+  .tab { font-size: 0.76rem; padding: 7px 2px 6px; }
+  .panel-body { padding: 0 12px 12px; }
+  .icon-btn { width: 30px; height: 30px; }
+  html.no3d .flat { top: 70px; bottom: calc(var(--edge) + 96px); }
+  html.no3d .flat img { width: 72px; }
 }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { transition: none !important; animation: none !important; }
 }
+
+/* ---------- 平板接上實際系統（iframe） ---------- */
+#real { position: fixed; z-index: 4; left: 0; top: 0; width: 720px; height: 500px; transform-origin: 0 0; border-radius: 6px; overflow: hidden; background: #fff; will-change: transform; }
+#real.hide { visibility: hidden; }
+#real iframe { display: block; width: 100%; height: 100%; border: 0; background: #fff; }
+#real .shield { position: absolute; inset: 0; display: none; width: 100%; height: 100%; padding: 0; border: 0; background: transparent; cursor: zoom-in; }
+#real.mini .shield { display: block; }
+#real.zoom { z-index: 31; transform: none !important; visibility: visible; border-radius: 8px; }
+.modal-bar .btn-close { flex: none; white-space: nowrap; }
+.modal-bar .mb-left { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; min-width: 0; }
+.cred { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 6px; font-size: 0.78rem; color: var(--text); }
+.cred[hidden], .mb-link[hidden] { display: none !important; }
+.cred code { font: 600 0.8rem/1 ui-monospace, Menlo, Consolas, monospace; color: var(--text); background: rgba(255, 255, 255, 0.08); border: 1px solid var(--chip-line); border-radius: 6px; padding: 4px 7px; cursor: copy; }
+.cred code:hover { border-color: var(--cyan); }
+.mb-link { font-size: 0.78rem; font-weight: 700; color: #bde8ee; text-decoration: none; border: 1px solid rgba(86, 182, 194, 0.55); border-radius: 999px; padding: 5px 11px; }
+.mode-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 9px; }
+.mode-seg { display: inline-flex; padding: 2px; border-radius: 999px; background: rgba(255, 255, 255, 0.05); border: 1px solid var(--chip-line); }
+.mode-seg button { border: 0; background: none; padding: 4px 10px; border-radius: 999px; font-size: 0.74rem; font-weight: 700; color: var(--muted); cursor: pointer; }
+.mode-seg button[aria-pressed="true"] { background: rgba(86, 182, 194, 0.25); color: var(--text); }
+.mode-seg button[disabled] { opacity: 0.45; cursor: default; }
+.mode-st { font-size: 0.72rem; color: var(--muted); }
+.mode-st.ok { color: var(--green); }
+.real-box { margin-top: 10px; padding: 9px 11px; border-radius: 8px; background: rgba(86, 182, 194, 0.08); border: 1px solid rgba(86, 182, 194, 0.3); font-size: 0.78rem; line-height: 1.55; color: #d6f0f3; display: grid; gap: 7px; }
+.real-box b { color: var(--text); }
+.real-q { display: flex; align-items: center; gap: 8px; }
+.real-q span { flex: 1; min-width: 0; color: var(--text); font-weight: 650; }
+.real-box .btn { padding: 6px 10px; font-size: 0.76rem; }
+.real-box .cred code { cursor: copy; }
 </style>
 
-<div id="stage" aria-label="Budi 站在工作桌旁，桌上的平板開著知識管理系統。可以拖曳旋轉視角。"></div>
+<div id="loading" role="status"><div class="spinner"></div><span>載入 3D 工廠中…</span></div>
+
+<div id="stage" aria-label="一座小工廠：工作桌、射出成型機、CNC、品檢台、交接看板、員工餐廳和宿舍。Budi 拿著平板在各處走動。可以拖曳旋轉視角。"></div>
 
 <header class="hdr card">
   <div class="tag">單元二：偏誤與再校正 ｜ 作品 2-3</div>
   <h1><span class="en">Budi</span> 的第一天上工</h1>
-  <p>來自印尼的新進員工，跟著他用母語查工廠 SOP。平板上是本地 AI 知識庫系統。</p>
+  <p>母語提問・先查再答・資料不出廠</p>
   <button class="safe-tag" id="safe-tag" type="button">🔒 資料不出廠 ›</button>
+  <div class="mode-row">
+    <div class="mode-seg" role="group" aria-label="平板顯示"><button type="button" id="mode-real" aria-pressed="false">實際系統</button><button type="button" id="mode-demo" aria-pressed="true">示範版</button></div>
+    <span class="mode-st" id="mode-st" aria-live="polite">正在連線實際系統…</span>
+  </div>
 </header>
 
 <div class="bubble off" id="bubble" aria-live="polite">
@@ -689,32 +1037,56 @@ html.no3d .flat img { width: 120px; border-radius: 12px; }
 <div class="qmark off" id="qmark" aria-hidden="true">???</div>
 
 <div id="screen-wrap" class="hide"><div class="km" id="km" lang="id"></div></div>
+<div id="real" class="hide" hidden><iframe id="real-frame" title="知識管理系統（實際系統）" allow="camera; microphone; clipboard-write"></iframe><button class="shield" id="real-shield" type="button" aria-label="放大平板"></button></div>
 
 <div class="flat" id="flat">
   <img src="data:image/jpeg;base64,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" alt="Budi，手上拿著一本藍色手冊">
   <div id="flat-host"></div>
 </div>
 
+<section class="dayclock card" id="dayclock" aria-label="Budi 的一天">
+  <div class="dc-dial"><svg class="dc-svg" id="dc-svg" viewBox="-100 -100 200 200" role="group" aria-label="時鐘：Budi 一天的十個時段，點選可跳到該時段"></svg></div>
+  <div class="dc-info">
+    <div class="dc-top"><span class="dc-time" id="now-time">08:00</span><span class="dc-count" id="now-count">1 / 10</span></div>
+    <div class="dc-title" id="dc-title"></div>
+    <div class="dc-place" id="dc-place"></div>
+    <div class="dc-next" id="dc-next"></div>
+    <div class="dc-btns">
+      <button class="btn" id="prev" type="button" aria-label="上一個時段">‹</button>
+      <button class="btn btn-main" id="next" type="button">下一步</button>
+    </div>
+    <button class="dc-skip" id="skip-walk" type="button" hidden>略過走路 ›</button>
+  </div>
+</section>
+
 <div class="tools card" id="tools" role="group" aria-label="鏡頭">
-  <button class="tool" type="button" data-view="both" aria-pressed="true">全景</button>
+  <div class="tool-items" id="tool-items">
+  <button class="tool" type="button" data-view="factory" aria-pressed="false">全廠</button>
+  <button class="tool" type="button" data-view="both" aria-pressed="true">近景</button>
   <button class="tool" type="button" data-view="tablet" aria-pressed="false">看平板</button>
   <button class="tool" type="button" data-view="budi" aria-pressed="false">看 Budi</button>
   <button class="tool zoom" type="button" id="zoom-btn">⤢<span class="lbl"> 放大平板</span></button>
+  </div>
+  <button class="icon-btn tool-toggle" id="tools-toggle" type="button" aria-controls="tool-items" aria-expanded="true" aria-label="收合鏡頭按鈕"><span class="chev"></span></button>
 </div>
 
 <div class="modal" id="modal" hidden role="dialog" aria-modal="true" aria-label="放大的平板畫面">
   <div class="modal-inner">
-    <div class="modal-bar"><span>知識管理系統・展示重現</span><button class="btn-close" id="modal-close" type="button">關閉</button></div>
+    <div class="modal-bar"><div class="mb-left"><span id="modal-title">知識管理系統・展示重現</span><span class="cred" id="modal-cred" hidden></span><a class="mb-link" id="modal-link" href="#" target="_blank" rel="noopener" hidden>在新分頁開啟 ↗</a></div><button class="btn-close" id="modal-close" type="button">關閉</button></div>
     <div class="modal-host" id="modal-host"><div class="scaler" id="modal-scaler"></div></div>
   </div>
 </div>
 
-<aside class="panel card" aria-label="作品資訊">
+<aside class="panel card" id="panel" aria-label="作品資訊">
+  <button class="sheet-handle" id="sheet-handle" type="button" aria-label="調整面板高度"></button>
+  <div class="panel-top">
   <div class="tabs" role="tablist" aria-label="資訊分頁">
     <button class="tab" type="button" role="tab" id="tab-day" aria-controls="pane-day" aria-selected="true">Budi 的一天</button>
     <button class="tab" type="button" role="tab" id="tab-how" aria-controls="pane-how" aria-selected="false" tabindex="-1">怎麼運作</button>
     <button class="tab" type="button" role="tab" id="tab-fix" aria-controls="pane-fix" aria-selected="false" tabindex="-1">知識補完</button>
     <button class="tab" type="button" role="tab" id="tab-safe" aria-controls="pane-safe" aria-selected="false" tabindex="-1">資安</button>
+  </div>
+  <button class="icon-btn" id="panel-toggle" type="button" aria-controls="panel-body" aria-expanded="true" aria-label="收合面板"><span class="chev"></span></button>
   </div>
   <div class="panel-body" id="panel-body">
 
@@ -724,25 +1096,30 @@ html.no3d .flat img { width: 120px; border-radius: 12px; }
         <div class="speak-row">
           <span>Budi 說</span>
           <div class="seg" id="speak-seg" role="radiogroup" aria-label="Budi 說話的語言">
-            <button type="button" role="radio" data-lang="id" aria-pressed="true" aria-checked="true">印尼文＋中文字幕</button>
-            <button type="button" role="radio" data-lang="zh" aria-pressed="false" aria-checked="false">中文</button>
+            <button type="button" role="radio" data-lang="id" aria-checked="true">印尼文＋中文字幕</button>
+            <button type="button" role="radio" data-lang="zh" aria-checked="false">中文</button>
           </div>
         </div>
+        <div class="conf" title="故事設定：每解開一個困惑，Budi 就更有信心">
+          <span>Budi 的信心</span>
+          <div class="bar" id="conf-bar" role="meter" aria-label="Budi 的信心" aria-valuemin="0" aria-valuemax="100" aria-valuenow="15"><i id="conf-fill"></i></div>
+          <b id="conf-num">15</b>
+        </div>
         <div class="now" id="now">
-          <div class="now-top"><span class="now-time" id="now-time">08:00</span><span class="now-count" id="now-count">1 / 8</span></div>
+          <div class="now-top"><span class="now-time" id="panel-time">08:00</span><span class="now-count" id="panel-count">1 / 10</span></div>
           <h2 id="now-title"></h2>
           <p class="story" id="now-story"></p>
+          <div class="puzzle" id="puzzle"><div class="ph">BUDI 的困惑</div><div class="pz" id="pz"></div><div class="pi2" id="pz-sub"></div></div>
+          <div class="game" id="game" aria-live="polite"></div>
           <div class="todo" id="now-todo"></div>
+          <div class="real-box" id="real-box" hidden></div>
           <button class="btn btn-tab" id="open-tablet" type="button">打開平板操作</button>
-          <div class="now-btns">
-            <button class="btn" id="prev" type="button">上一步</button>
-            <button class="btn btn-main" id="next" type="button">下一步</button>
-          </div>
         </div>
       </section>
       <section class="sec">
-        <h2 class="sec-h"><span>今天的行程</span><small>點選可跳到任一段</small></h2>
-        <ol class="steps" id="steps"></ol>
+        <h2 class="sec-h"><span>Budi 的筆記本</span><small id="notes-n">0 / 9</small></h2>
+        <ol class="notes" id="notes"></ol>
+        <p class="notes-empty" id="notes-empty">解開困惑後，重點會記在這裡。</p>
       </section>
     </div>
 
@@ -757,6 +1134,15 @@ html.no3d .flat img { width: 120px; border-radius: 12px; }
           <li><b>只根據文件整理回答</b>找不到就直說查不到，不自己編。</li>
           <li><b>附上來源，翻成母語</b>點來源編號，就能打開原始文件核對。</li>
         </ol>
+      </section>
+      <section class="sec">
+        <h2 class="sec-h"><span>有查證 vs 沒查證</span><small>同一個問題</small></h2>
+        <p class="prose" style="margin-bottom:8px">Budi 問：「JM150-DC 跳出 Servo Overload，該怎麼處理？」</p>
+        <div class="seg" id="cmp-seg" role="radiogroup" aria-label="切換回答來源">
+          <button type="button" role="radio" data-v="raw" aria-checked="true">一般聊天 AI</button>
+          <button type="button" role="radio" data-v="rag" aria-checked="false">本系統（先查再答）</button>
+        </div>
+        <div class="cmp" id="cmp" aria-live="polite"></div>
       </section>
       <section class="sec">
         <h2 class="sec-h"><span>用到的四項技術</span><small>點選看說明</small></h2>
@@ -785,14 +1171,15 @@ html.no3d .flat img { width: 120px; border-radius: 12px; }
       </section>
       <section class="sec">
         <h2 class="sec-h"><span>17:20 那場警報之後</span></h2>
-        <ol class="flow">
+        <div class="kbn"><span>知識庫文件</span><b id="kb-n">9</b><span id="kb-note">筆</span></div>
+        <ol class="flow" id="fix-flow">
           <li><b>查不到就直說</b>AI 回答「知識庫沒有這筆紀錄」，並建議下一步。<br><em class="tg warn">不猜測</em></li>
           <li><b>現場回報</b>Budi 記下機型、警報原文和發生情況。</li>
           <li><b>老師傅補登</b>王師傅用語音說明處理經驗，系統轉成文字。<br><em class="tg up">語音轉文字</em></li>
           <li><b>主管審核</b>品質主管確認內容正確才核准上線。</li>
           <li><b>下一個人查得到</b>同一個問題再問一次，就有附來源的答案。<br><em class="tg keep">知識留在廠內</em></li>
         </ol>
-        <button class="btn btn-main" id="jump-alarm" type="button" style="width:100%">到 17:20 看這一段</button>
+        <div class="row-btns"><button class="btn btn-go" id="play-fix" type="button">▶ 播放補登流程</button><button class="btn btn-main" id="jump-alarm" type="button">到 17:20 親自操作</button></div>
       </section>
       <section class="sec">
         <h2 class="sec-h"><span>系統裡內建的測試對話</span></h2>
@@ -809,29 +1196,40 @@ html.no3d .flat img { width: 120px; border-radius: 12px; }
       <section class="sec">
         <h2 class="sec-h"><span>資料不出廠</span></h2>
         <ul class="promise">
-          <li><span class="pi">01</span><span><b>本地部署</b>開源輕量模型和知識庫都跑在廠內主機，不呼叫外部 AI 服務。</span></li>
-          <li><span class="pi">02</span><span><b>提問與照片留在內網</b>員工問的問題、上傳的照片和回答，都不會送出公司。</span></li>
+          <li><span class="pi">01</span><span><b>本地部署</b>開源輕量模型和知識庫都跑在我們自己的主機，不呼叫外部 AI 服務。</span></li>
+          <li><span class="pi">02</span><span><b>提問只送到自己的主機</b>員工問的問題、照片和回答，只在團隊自己的主機處理，不會交給外部 AI 服務。</span></li>
           <li><span class="pi">03</span><span><b>角色權限</b>新進員工可以閱讀知識、上傳問題；上傳的內容要經主管審核才上線。</span></li>
           <li><span class="pi">04</span><span><b>AI 沒有管理權限</b>AI 只能查資料，不能修改帳號或權限。</span></li>
           <li><span class="pi">05</span><span><b>回答可回查</b>每段回答都附來源文件和版本，錯了能追到是哪一份。</span></li>
         </ul>
       </section>
       <section class="sec">
-        <h2 class="sec-h"><span>一次提問的資料流向</span></h2>
-        <ol class="flow">
-          <li><b>平板送出問題</b><em class="tg keep">廠內網路</em></li>
-          <li><b>廠內主機搜尋知識庫</b><em class="tg keep">留在廠內</em></li>
-          <li><b>本地模型整理回答</b><em class="tg keep">不連外部 API</em></li>
-          <li><b>回答＋來源回到平板</b><em class="tg keep">紀錄可稽核</em></li>
-        </ol>
-        <p class="prose">另一個好處是成本：不用按次付費給外部 AI 服務，長期使用比較省。</p>
+        <h2 class="sec-h"><span>一次提問的資料流向</span><small>按按鈕試試看</small></h2>
+        <div class="net">
+          <div class="fence"><span>廠區內網</span>
+            <div class="node" id="nd-0"><b>① 平板</b>送出問題或照片</div>
+            <div class="node" id="nd-1"><b>② 廠內主機</b>搜尋知識庫</div>
+            <div class="node" id="nd-2"><b>③ 本地模型</b>依來源整理回答</div>
+            <div class="node" id="nd-3"><b>④ 回到平板</b>回答＋來源，留下紀錄</div>
+          </div>
+          <div class="node ext" id="nd-ext"><span><b>外部 AI 服務</b>防火牆外</span></div>
+        </div>
+        <div class="netlog" id="netlog" aria-live="polite">按下方按鈕，看一個問題怎麼流動。</div>
+        <div class="row-btns"><button class="btn btn-go" id="net-ask" type="button">送出一個問題</button><button class="btn" id="net-out" type="button">試著傳到外部 AI</button></div>
+        <p class="prose" style="margin-top:10px">另一個好處是成本：不用按次付費給外部 AI 服務，長期使用比較省。</p>
       </section>
-      <footer class="site-footer">
-        實際系統部署在公司內網，展場無法直接連線，這一頁依系統畫面重現操作流程；平板上的內容為示範資料。<br>
+      <p class="foot-note">
+        展覽期間，平板直接連到團隊主機上的實際系統（加密連線、公開體驗）；展覽帳號只能閱讀和提問，不能上傳。連不到實際系統時，平板改用依系統畫面重現的示範版，內容為示範資料。<br>
         Budi 的對話由頁面預先寫好，不會連線到 AI。
-      </footer>
+      </p>
     </div>
 
+    <footer class="site-footer">
+      <div>單元二：偏誤與再校正 ｜ 作品 2-3</div>
+      <div>團隊：<b>本地AI知識庫系統</b></div>
+      <div>成員：<b>黃秉樺、詹智翔、盧宇恩、鍾永靖</b></div>
+      <div>© 2026 Budi 的第一天上工</div>
+    </footer>
   </div>
 </aside>
 
@@ -868,7 +1266,19 @@ var LINES = {
   tablet:   { id: 'Ayo, kita pakai tablet ini!', zh: '來，我們用這台平板查！' },
   sample:   { id: 'Lihat, ada goresan di sini.', zh: '你看，這裡有一道刮痕。' },
   machine:  { id: 'Itu JM150-DC, mesin dua warna.', zh: '那台是 JM150-DC，雙色射出機。' },
-  idle:     { id: 'Kita lanjut?', zh: '我們繼續嗎？' }
+  idle:     { id: 'Kita lanjut?', zh: '我們繼續嗎？' },
+  lunchQ:   { id: 'Sudah jam makan siang. Makanan mana yang tidak ada babinya? Saya juga mau sholat.', zh: '午餐時間到了。哪些菜沒有豬肉？我也想找地方禱告。' },
+  lunchA:   { id: 'Label hijau berarti tanpa babi. Ruang doa di Gedung B lantai 2. Alhamdulillah!', zh: '綠色標籤是無豬肉，祈禱室在 B 棟 2 樓。太好了！' },
+  guess:    { id: 'Oke, kita cek di tablet, ya!', zh: '好，我們到平板查證！' },
+  choiceOk: { id: 'Ya, keselamatan dulu!', zh: '對，安全第一！' },
+  choiceNo: { id: 'Hmm… itu agak berbahaya.', zh: '嗯……這樣有點危險。' },
+  spotOk:   { id: 'Oh! Bedanya MK6 dan DC. Hampir saja salah!', zh: '原來差在 MK6 和 DC，差點就搞錯了！' },
+  spotNo:   { id: 'Eh… modelnya beda, lho. Kita cek dulu.', zh: '欸……型號不一樣耶，先查清楚比較好。' },
+  cncPoke:  { id: 'Ini DEMO-CNC-01. Waktu pameran, alat potongnya tidak jalan.', zh: '這是 DEMO-CNC-01，展示的時候刀具不會轉。' },
+  food:     { id: 'Wah, wangi sekali! Tapi menunya bahasa Mandarin semua…', zh: '哇，好香！可是菜單全是中文……' },
+  board:    { id: 'Ini papan serah terima. Shift berikutnya baca di sini.', zh: '這是交接看板，下一班會先看這裡。' },
+  dorm:     { id: 'Ini kamar saya. Capek, tapi senang!', zh: '這是我的房間。好累，但是好開心！' },
+  walking:  { id: 'Sebentar, saya jalan ke sana dulu!', zh: '等一下，我先走過去！' }
 };
 
 /* =========================================================
@@ -979,6 +1389,10 @@ var DOCS = {
     zh: ['交接表需包含：當班進度、未完成事項、異常追蹤編號、待確認文件、下一班負責人。', '口頭交代後，兩班仍須一起確認表單內容。'],
     id: ['Formulir serah terima: progres shift, pekerjaan belum selesai, nomor pelacakan masalah, dokumen yang perlu dikonfirmasi, penanggung jawab shift berikutnya.', 'Setelah penjelasan lisan, kedua shift tetap mengecek formulir bersama.'],
     vi: ['Phiếu bàn giao gồm: tiến độ ca, việc chưa xong, mã theo dõi sự cố, tài liệu cần xác nhận, người phụ trách ca sau.', 'Sau khi dặn dò bằng lời, hai ca vẫn phải cùng kiểm tra phiếu.'] },
+  life: { no: 10, title: '[DEMO] 員工生活指南 / Employee life guide', machine: '—',
+    zh: ['午休時間 12:00–13:00。', '員工餐廳的餐盒貼有標籤：綠色＝無豬肉，黃色＝素食。', '祈禱室在 B 棟 2 樓休息室旁，全天開放；可向人資借用禮拜毯。', '齋戒月期間可申請調整用餐時間。'],
+    id: ['Istirahat siang 12:00–13:00.', 'Kotak makan di kantin diberi label: hijau = tanpa babi, kuning = vegetarian.', 'Ruang doa di Gedung B lantai 2, di samping ruang istirahat, buka sepanjang hari; sajadah bisa dipinjam dari HR.', 'Selama Ramadan, jam makan bisa diatur ulang.'],
+    vi: ['Nghỉ trưa 12:00–13:00.', 'Hộp cơm ở căng tin có nhãn: xanh lá = không thịt heo, vàng = món chay.', 'Phòng cầu nguyện ở tầng 2 tòa B, cạnh phòng nghỉ, mở cả ngày; có thể mượn thảm ở phòng nhân sự.', 'Trong tháng Ramadan có thể xin đổi giờ ăn.'] },
   servo: { no: 12, title: '[師傅補登] JM150-DC 伺服過載警報處理經驗', machine: 'JM150-DC', fresh: true,
     zh: ['上傳：王師傅（資深技術員）・審核：品質主管', '警報多半是射出時負載過大。', '處理：按停止 → 檢查模具卡料與頂針 → 確認射出速度與壓力 → 通知班長後重新啟動。', '不要自行拆卸伺服馬達。'],
     id: ['Diunggah: Pak Wang (teknisi senior)・Ditinjau: kepala mutu', 'Alarm biasanya muncul karena beban injeksi terlalu besar.', 'Penanganan: stop → cek plastik tersangkut & pin ejektor → cek kecepatan dan tekanan injeksi → lapor kepala regu, lalu nyalakan ulang.', 'Jangan membongkar motor servo sendiri.'],
@@ -1031,6 +1445,15 @@ var QA = {
       vi: { lead: 'Trước khi giao ca, hãy ghi 5 mục này vào phiếu bàn giao:', list: [['Tiến độ ca làm', 1], ['Việc chưa hoàn thành', 1], ['Mã theo dõi sự cố', 1], ['Tài liệu cần xác nhận', 1], ['Người phụ trách ca sau', 1]], note: 'Sau khi dặn dò bằng lời, hai ca vẫn phải cùng kiểm tra phiếu.' }
     }
   },
+  lunch: {
+    q: { zh: '餐廳哪些菜沒有豬肉？哪裡可以禱告？', id: 'Makanan mana di kantin yang tanpa babi? Di mana saya bisa sholat?', vi: 'Món nào ở căng tin không có thịt heo? Có thể cầu nguyện ở đâu?' },
+    checked: 3, src: ['life'],
+    a: {
+      zh: { lead: '員工生活指南裡有這些資訊：', list: [['午休時間是 12:00–13:00', 1], ['餐盒貼綠色標籤＝無豬肉，黃色標籤＝素食', 1], ['祈禱室在 B 棟 2 樓休息室旁，全天開放', 1], ['可以向人資借用禮拜毯', 1]], note: '齋戒月期間可以申請調整用餐時間。' },
+      id: { lead: 'Informasi dari panduan kehidupan karyawan:', list: [['Istirahat siang pukul 12:00–13:00', 1], ['Label hijau = tanpa babi, label kuning = vegetarian', 1], ['Ruang doa di Gedung B lantai 2, di samping ruang istirahat, buka sepanjang hari', 1], ['Sajadah bisa dipinjam dari bagian HR', 1]], note: 'Selama bulan Ramadan, jam makan bisa diatur ulang.' },
+      vi: { lead: 'Thông tin từ hướng dẫn đời sống nhân viên:', list: [['Nghỉ trưa 12:00–13:00', 1], ['Nhãn xanh lá = không có thịt heo, nhãn vàng = món chay', 1], ['Phòng cầu nguyện ở tầng 2 tòa B, cạnh phòng nghỉ, mở cả ngày', 1], ['Có thể mượn thảm cầu nguyện ở phòng nhân sự', 1]], note: 'Trong tháng Ramadan có thể xin đổi giờ ăn.' }
+    }
+  },
   alarm: {
     q: { zh: '廠內是否有 JM150-DC 出現 Servo Overload Alarm 的相關紀錄？', id: 'Apakah ada catatan di pabrik tentang alarm Servo Overload pada JM150-DC?', vi: 'Nhà máy có hồ sơ nào về cảnh báo Servo Overload trên máy JM150-DC không?' },
     checked: 2, src: [], none: true,
@@ -1052,7 +1475,7 @@ var QA = {
 QA.alarm2.q = QA.alarm.q;
 
 // 建議問題（取自系統的「歡迎體驗智慧聊天」畫面）
-var SUGG = ['machines', 'cnc', 'defect', 'handover', 'alarm'];
+var SUGG = ['machines', 'cnc', 'lunch', 'defect', 'handover', 'alarm'];
 
 // 王師傅的口述（語音轉文字後的原文）
 var MASTER_SAY = '這個警報多半是射出時負載太大。先按停止，看模具有沒有卡料、頂針有沒有卡住，再確認射出速度、壓力是不是被人調高。弄好先跟班長講，再重新開機。伺服馬達不要自己拆。';
@@ -1061,14 +1484,16 @@ var MASTER_SAY = '這個警報多半是射出時負載太大。先按停止，�
    Budi 的一天：八個時段
    ========================================================= */
 var STEPS = [
-  { time: '08:00', title: '報到，登入系統', story: '走進塑膠射出成型廠的第一天，帶班同事給了 Budi 一組新進員工帳號。他想用自己熟悉的印尼文看系統。', todo: '在平板上選擇語言，按「登入」。', done: '登入成功。系統會用 Budi 選的語言顯示。' },
-  { time: '08:15', title: '看不懂的手冊', story: '桌上的中文手冊翻到機台型號那頁。JM150-MK6 和 JM150-DC 只差幾個字母，Budi 不知道眼前是哪一台。', todo: '看 Budi 翻手冊。準備好就按「下一步」，陪他去平板查。', done: 'Budi 決定用平板查查看。' },
-  { time: '08:30', title: '第一次提問', story: 'Budi 想先知道廠裡有哪些機台、各自做什麼。', todo: '在平板上按「送出」。看 AI 先搜尋知識庫，再附上來源回答。', done: 'Budi 弄懂了兩台射出機的差別。' },
-  { time: '09:10', title: '找到機台', story: '同事遞來一張便條，上面只寫了「DEMO-CNC-01」。Budi 想知道要往哪裡走、到了要看什麼。', todo: '送出問題，再點回答下方的來源，打開原始文件核對。', done: 'Budi 知道要去加工展示區 A1。' },
-  { time: '13:40', title: '回報樣品瑕疵', story: 'Budi 把樣品轉到光線下，發現邊緣有一道刮痕。只寫「有刮痕」，品檢同事可能還得走回現場找。', todo: '送出問題，看回報要寫齊哪些資料。也可以點工作桌上的樣品。', done: 'Budi 把五項資料都寫進回報表。' },
-  { time: '16:50', title: '和下一班交接', story: '接班同事來了。回報已經送出，還有一份文件待確認，Budi 想把該交代的事寫齊。', todo: '送出問題，拿到交接清單。', done: '交接清單寫好了。' },
-  { time: '17:20', title: '查不到的警報', story: '巡線時，JM150-DC 的螢幕跳出「Servo Overload Alarm」。Budi 抄下機型和警報原文，想找找廠裡有沒有人遇過。', todo: '送出問題。知識庫裡沒有資料時，AI 會直說查不到，不會亂猜。', done: 'AI 回答查不到，Budi 去找老師傅。' },
-  { time: '17:40', title: '老師傅補上紀錄', story: '王師傅到現場處理完，用語音把經驗錄下來。系統把語音轉成文字，送品質主管審核。核准後，Budi 再查一次。', todo: '在平板上按「送出審核」，核准後換回 Budi 的帳號再查一次。', done: '同一個問題，現在查得到了。' }
+  { time: '08:00', title: '報到，登入系統', story: '走進塑膠{{射出成型}}廠的第一天，帶班同事給了 Budi 一組新進員工帳號。他想用自己熟悉的印尼文看系統。', todo: '在平板上選擇語言，按「登入」。', done: '登入成功。系統會用 Budi 選的語言顯示。' },
+  { time: '08:15', title: '看不懂的手冊', story: '桌上的中文手冊翻到機台型號那頁，寫的是 JM150-MK6。可是眼前這台機器的{{銘牌}}寫著 JM150-DC。', todo: '在下面兩塊銘牌上，點出不一樣的地方。', done: '型號不一樣。Budi 決定用平板查清楚。' },
+  { time: '08:30', title: '第一次提問', story: 'Budi 想先知道廠裡有哪些機台、各自做什麼，尤其是「雙色」到底是什麼意思。', todo: '先猜猜看，再到平板按「送出」。AI 會先搜尋{{知識庫}}，再附上來源回答。', done: 'Budi 弄懂了兩台射出機的差別。' },
+  { time: '09:10', title: '找到機台', story: '同事遞來一張便條，上面只寫了「DEMO-CNC-01」。Budi 想知道要往哪裡走、到了要看什麼。', todo: '先在廠區圖上猜位置，再送出問題，點回答下方的來源核對原始文件。', done: 'Budi 知道要去加工展示區 A1。' },
+  { time: '12:00', title: '午休時間', story: '午休鈴響了。Budi 是穆斯林，不吃豬肉，也想找個安靜的地方禱告。可是餐廳菜單全是中文，他看不出哪些是{{清真}}或無豬肉的。', todo: '先猜猜看，再用平板查員工生活指南。', done: 'Budi 拿了綠色標籤的餐盒，也找到祈禱室。' },
+  { time: '13:40', title: '回報樣品瑕疵', story: 'Budi 把樣品轉到光線下，發現邊緣有一道刮痕。這種{{瑕疵}}只寫「有刮痕」的話，品檢同事可能還得走回現場找。', todo: '點出刮痕、勾選回報表欄位，再到平板查證。也可以點品檢台上的樣品。', done: 'Budi 把五項資料都寫進回報表。' },
+  { time: '16:50', title: '和下一班交接', story: '接班同事來了。回報已經送出，還有一份文件待確認。Budi 想把該{{交接}}的事寫齊。', todo: '把該寫的項目放進交接表，再到平板查證。', done: '交接清單寫好了。' },
+  { time: '17:20', title: '查不到的警報', story: '巡線時，JM150-DC 的螢幕跳出「Servo Overload Alarm」，意思是{{伺服}}馬達過載。Budi 抄下機型和警報原文，想找找廠裡有沒有人遇過。', todo: '先選你會怎麼做，再送出問題。知識庫沒有資料時，AI 會直說查不到。', done: 'AI 回答查不到，Budi 去找老師傅。' },
+  { time: '17:40', title: '老師傅補上紀錄', story: '王師傅到現場檢查了{{模具}}和{{頂針}}，處理完後用語音把經驗錄下來。系統把語音轉成文字，送品質主管審核。', todo: '先猜猜看，再在平板上按「送出審核」；核准後換回 Budi 的帳號，再查一次。', done: '同一個問題，現在查得到了。' },
+  { time: '18:00', title: '下班，寫日記', story: '下班時間到了。Budi 回到宿舍，打開筆記本，寫下第一天的日記。', todo: '', done: '看看 Budi 這一天的收穫。' }
 ];
 
 var EXPR = {
@@ -1110,8 +1535,8 @@ function isNarrow() { return window.innerWidth <= 760 || window.innerWidth / win
 function press(group, el) {
   group.forEach(function (b) {
     var on = b === el;
-    b.setAttribute('aria-pressed', String(on));
     if (b.hasAttribute('aria-checked')) b.setAttribute('aria-checked', String(on));
+    else b.setAttribute('aria-pressed', String(on));
   });
 }
 
@@ -1137,11 +1562,62 @@ tabs.forEach(function (t, i) {
   });
 });
 $('#safe-tag').addEventListener('click', function () { showTab('safe'); });
-$('#jump-alarm').addEventListener('click', function () { showTab('day'); goStep(6); });
+
+/* ---------- 面板收合（電腦）／抽屜高度（手機：收合・半開・全開） ---------- */
+var root = document.documentElement, panelEl = $('#panel'), sheetState = 'half';
+function sheetPx(s) {
+  var h = window.innerHeight;
+  if (s === 'min') return $('#sheet-handle').offsetHeight + $('.panel-top').offsetHeight + 4;
+  if (s === 'full') return Math.max(240, h - $('.hdr').getBoundingClientRect().bottom - 18);
+  return Math.round(h * 0.46);
+}
+function applySheet(s, silent) {
+  sheetState = s;
+  root.dataset.sheet = s;
+  if (isNarrow()) root.style.setProperty('--sheet-h', sheetPx(s) + 'px');
+  else root.style.removeProperty('--sheet-h');
+  var open = s !== 'min', tg = $('#panel-toggle');
+  tg.setAttribute('aria-expanded', String(open));
+  tg.setAttribute('aria-label', open ? '收合面板' : '展開面板');
+  $('#sheet-handle').setAttribute('aria-label', s === 'min' ? '展開面板' : (s === 'full' ? '面板縮回一半' : '收合面板（往上拖可全開）'));
+  if (!silent) window.dispatchEvent(new Event('resize'));
+}
+$('#panel-toggle').addEventListener('click', function () { applySheet(sheetState === 'min' ? 'half' : 'min'); });
+tabs.forEach(function (t) { t.addEventListener('click', function () { if (sheetState === 'min') applySheet('half'); }); });
+(function sheetDrag() {
+  var hd = $('#sheet-handle'), drag = null;
+  hd.addEventListener('pointerdown', function (e) {
+    drag = { y: e.clientY, h: panelEl.getBoundingClientRect().height, moved: 0 };
+    hd.setPointerCapture(e.pointerId);
+    panelEl.classList.add('dragging');
+  });
+  hd.addEventListener('pointermove', function (e) {
+    if (!drag) return;
+    drag.moved = Math.max(drag.moved, Math.abs(e.clientY - drag.y));
+    if (drag.moved < 6) return;
+    var nh = Math.max(sheetPx('min'), Math.min(sheetPx('full'), drag.h + drag.y - e.clientY));
+    root.style.setProperty('--sheet-h', nh + 'px');
+    if (root.dataset.sheet === 'min') root.dataset.sheet = 'half';
+  });
+  function end(e) {
+    if (!drag) return;
+    var d = drag; drag = null;
+    panelEl.classList.remove('dragging');
+    if (d.moved < 6) { applySheet(sheetState === 'min' ? 'half' : (sheetState === 'full' ? 'half' : 'min')); return; }
+    var hNow = panelEl.getBoundingClientRect().height, best = 'half', bd = 1e9;
+    ['min', 'half', 'full'].forEach(function (s) { var dd = Math.abs(sheetPx(s) - hNow); if (dd < bd) { bd = dd; best = s; } });
+    applySheet(best);
+  }
+  hd.addEventListener('pointerup', end);
+  hd.addEventListener('pointercancel', end);
+})();
+window.addEventListener('resize', function () { applySheet(sheetState, true); });
+applySheet('half', true);
+$('#jump-alarm').addEventListener('click', function () { showTab('day'); goStep(S_ALARM); });
 
 var speakBtns = $$('#speak-seg button');
 speakBtns.forEach(function (b) {
-  b.addEventListener('click', function () { press(speakBtns, b); state.lang = b.dataset.lang; });
+  b.addEventListener('click', function () { press(speakBtns, b); state.lang = b.dataset.lang; renderStep(); });
 });
 
 var TECH = {
@@ -1306,7 +1782,7 @@ function htmlMsgs() {
   }
   return km.msgs.map(function (m) {
     if (m.role === 'user') {
-      var txt = m.key !== 'unknown' ? QA[m.key].q[km.lang] : m.text;
+      var txt = m.key !== 'unknown' && !m.typed ? QA[m.key].q[km.lang] : m.text;
       return '<div class="k-u"><div class="meta">' + t('you') + '・' + m.time + '</div><div class="txt">' + esc(txt) + '</div></div>';
     }
     var body;
@@ -1413,10 +1889,12 @@ function kmAsk() {
       if (QA[k].q && ['zh', 'id', 'vi'].some(function (l) { return QA[k].q[l] === text; })) key = k;
     });
   }
+  var typed = false;
+  if (key === 'unknown') { key = matchKw(text); typed = key !== 'unknown'; }
   if (key === 'alarm2') key = 'alarm';
   if (key === 'alarm' && km.approved) key = 'alarm2';
   var time = nowStr().slice(-5);
-  km.msgs.push({ role: 'user', key: key, text: text, time: time });
+  km.msgs.push({ role: 'user', key: key, text: text, time: time, typed: typed });
   var m = { role: 'ai', key: key, phase: key === 'unknown' ? 4 : 0, time: time };
   km.msgs.push(m);
   km.asked.push(key);
@@ -1435,6 +1913,22 @@ function kmAsk() {
   })();
 }
 var kmToken = 0;
+// 自己打字提問：用關鍵字對應到示範問題
+var KW = [
+  ['alarm', ['警報', 'alarm', 'servo', '伺服', 'overload', '過載', 'cảnh báo']],
+  ['lunch', ['午餐', '午休', '吃飯', '餐廳', '豬', '禱告', '祈禱', '清真', 'halal', 'makan', 'babi', 'sholat', 'salat', 'kantin', 'ăn trưa', 'thịt heo', 'cầu nguyện', 'căng tin']],
+  ['defect', ['瑕疵', '刮痕', '回報', 'cacat', 'gores', 'lapor', 'lỗi', 'trầy']],
+  ['handover', ['交接', '換班', '交班', 'serah', 'shift', 'giao ca', 'bàn giao']],
+  ['cnc', ['cnc', 'a1']],
+  ['machines', ['機台', '機器', '射出', '雙色', '單色', 'mk6', 'mesin', 'máy']]
+];
+function matchKw(text) {
+  var s2 = text.toLowerCase();
+  for (var k = 0; k < KW.length; k++) {
+    if (KW[k][1].some(function (w) { return s2.indexOf(w) >= 0; })) return KW[k][0];
+  }
+  return 'unknown';
+}
 
 function startUpload() {
   var my = ++kmToken;
@@ -1519,6 +2013,7 @@ kmEl.addEventListener('click', function (e) {
    ========================================================= */
 var modal = $('#modal'), scaler = $('#modal-scaler'), wrap = $('#screen-wrap');
 function fitModal() {
+  if (modal.classList.contains('real')) { fitRealModal(); return; }
   var vw = window.innerWidth, vh = window.innerHeight;
   var compact = vw < 640;
   // 手機：平板改成單欄、窄版，字才看得清楚
@@ -1535,6 +2030,7 @@ function fitModal() {
 }
 function openModal() {
   if (!modal.hidden) return;
+  if (realActive()) { openRealModal(); return; }
   kmEl.style.transform = '';
   scaler.appendChild(kmEl);
   fitModal();
@@ -1543,6 +2039,7 @@ function openModal() {
 }
 function closeModal() {
   if (modal.hidden) return;
+  if (modal.classList.contains('real')) { closeRealModal(); return; }
   kmEl.classList.remove('compact');
   kmEl.style.width = ''; kmEl.style.height = '';
   (has3D ? wrap : $('#flat-host')).appendChild(kmEl);
@@ -1561,78 +2058,497 @@ window.addEventListener('resize', function () { if (!modal.hidden) fitModal(); i
 var toolBtns = $$('.tool[data-view]');
 function markView(v) { press(toolBtns, toolBtns.filter(function (b) { return b.dataset.view === v; })[0]); }
 toolBtns.forEach(function (b) { b.addEventListener('click', function () { touch(); bView(b.dataset.view); }); });
+// 鏡頭按鈕列可收合；手機（直向、橫向）預設收合
+function setTools(open) {
+  $('#tools').classList.toggle('closed', !open);
+  $('#tool-items').inert = !open;
+  var tt = $('#tools-toggle');
+  tt.setAttribute('aria-expanded', String(open));
+  tt.setAttribute('aria-label', open ? '收合鏡頭按鈕' : '展開鏡頭按鈕');
+}
+$('#tools-toggle').addEventListener('click', function () { touch(); setTools($('#tools').classList.contains('closed')); });
+setTools(Math.min(window.innerWidth, window.innerHeight) > 600);
 
 /* =========================================================
    故事：Budi 的一天
    ========================================================= */
-var STEP_KEYS = [null, null, 'machines', 'cnc', 'defect', 'handover', 'alarm', null];
-var BEFORE = [null, null, 'tablet', 'cncQ', 'defectQ', 'handQ', 'alarmQ', 'master'];
-var AFTER = { machines: ['found', 'aha', 'nod'], cnc: ['cncA', 'happy', 'nod'], defect: ['defectA', 'happy', 'thumbs'], handover: ['handA', 'happy', 'nod'], alarm: ['alarm', 'worried', 'shrug'], alarm2: ['thanks', 'happy', 'thumbs'] };
-var storyIdx = 0;
-var stepDone = STEPS.map(function () { return false; });
+var S_ALARM = 7, S_MASTER = 8, S_END = 9;
+var STEP_KEYS = [null, null, 'machines', 'cnc', 'lunch', 'defect', 'handover', 'alarm', null, null];
+var BEFORE = [null, null, 'tablet', 'cncQ', 'lunchQ', 'defectQ', 'handQ', 'alarmQ', 'master', null];
+var AFTER = { machines: ['found', 'aha', 'nod'], cnc: ['cncA', 'happy', 'nod'], lunch: ['lunchA', 'happy', 'thumbs'], defect: ['defectA', 'happy', 'thumbs'], handover: ['handA', 'happy', 'nod'], alarm: ['alarm', 'worried', 'shrug'], alarm2: ['thanks', 'happy', 'thumbs'] };
 
-var stepList = $('#steps');
-STEPS.forEach(function (s, i) {
-  var li = document.createElement('li');
-  li.innerHTML = '<button type="button" class="step" data-i="' + i + '"><span class="t">' + s.time + '</span><b>' + s.title + '</b><i aria-hidden="true"></i></button>';
-  stepList.appendChild(li);
+// Budi 每個時段的困惑
+var PUZZLE = [
+  { id: 'Sistemnya bisa bahasa Indonesia, tidak?', zh: '這個系統看得懂印尼文嗎？' },
+  { id: 'Buku ini bilang MK6, tapi mesinnya DC… sama atau beda?', zh: '手冊寫 MK6，機台寫 DC……是同一台嗎？' },
+  { id: 'Apa artinya "dua warna"? Plastiknya dicat?', zh: '「雙色」是什麼意思？塑膠是後來上色的嗎？' },
+  { id: 'DEMO-CNC-01 itu di mana? Pabriknya besar sekali…', zh: 'DEMO-CNC-01 在哪裡？工廠好大……' },
+  { id: 'Menunya bahasa Mandarin semua. Mana yang tidak ada babinya?', zh: '菜單全是中文，哪些菜沒有豬肉？' },
+  { id: 'Kalau cuma tulis "ada goresan", cukup tidak?', zh: '回報只寫「有刮痕」，夠不夠？' },
+  { id: 'Apa saja yang harus saya serahkan ke shift berikutnya?', zh: '要交接給下一班的，到底有哪些？' },
+  { id: 'Alarm ini belum pernah saya lihat. Harus bagaimana?', zh: '這個警報我沒看過，該怎麼辦？' },
+  { id: 'Kalau tidak ada catatan, besok orang lain juga bingung, dong?', zh: '沒有紀錄的話，明天別人不也一樣搞不懂？' },
+  { id: 'Hari ini saya belajar banyak!', zh: '今天學到好多！' }
+];
+
+// 解開困惑後記進筆記本
+var NOTES = [
+  { zh: '系統可以切換成印尼文', id: 'Sistem bisa pakai bahasa Indonesia' },
+  { zh: '先看機台銘牌，再翻手冊', id: 'Cek pelat nama mesin dulu, baru buka buku panduan' },
+  { zh: 'JM150-DC 是雙色射出成型機', id: 'JM150-DC = mesin cetak injeksi dua warna' },
+  { zh: 'DEMO-CNC-01 在加工展示區 A1', id: 'DEMO-CNC-01 ada di area pameran A1' },
+  { zh: '綠色標籤＝無豬肉；祈禱室在 B 棟 2 樓', id: 'Label hijau = tanpa babi; ruang doa di Gedung B lt. 2' },
+  { zh: '瑕疵回報要寫齊 5 項資料', id: 'Laporan cacat: 5 data wajib' },
+  { zh: '交接表 5 項，兩班一起確認', id: 'Serah terima: 5 hal, dicek bersama' },
+  { zh: '查不到就不要猜，先停機找人', id: 'Kalau tidak ada data, jangan menebak' },
+  { zh: '老師傅的經驗補進知識庫，大家都查得到', id: 'Pengalaman senior masuk basis pengetahuan' }
+];
+
+// 每個時段的小遊戲
+var GAMES = {
+  2: { kind: 'guess', q: '你猜：「雙色」射出機比單色的多了什麼能力？', opts: ['一次射出兩種塑料，做出軟硬雙色的零件', '射出速度快一倍', '除了塑膠，也能加工金屬'], ans: 0,
+       why: 'JM150-DC 會把兩種塑料依序射進同一副模具。電動工具的手柄就是這樣，硬殼加軟膠握把一次做好。' },
+  3: { kind: 'map', q: '你猜：DEMO-CNC-01 放在廠區哪一區？點一下地圖。', ans: 'A1',
+       why: '來源文件寫著「位於加工展示區 A1」。從入口沿走道直走，左手邊第一區就是。' },
+  4: { kind: 'guess', q: '你猜：Budi 怎麼知道哪道菜沒有豬肉？', opts: ['每道菜都去問廚房阿姨', '看餐盒上的顏色標籤', '乾脆只吃白飯'], ans: 1,
+       why: '員工生活指南寫著：綠色標籤是無豬肉，黃色是素食。祈禱室在 B 棟 2 樓，全天開放。' },
+  5: { kind: 'defect', q: '勾選回報表一定要填的欄位。', opts: ['設備代號', '發現時間', '問題描述', '照片', '聯絡人', '機台價格', '回報人的國籍', '今天的天氣'], ans: [0, 1, 2, 3, 4], sheet: '瑕疵回報表',
+       why: '品質小組要有這五項才能追蹤：設備代號、發現時間、問題描述、照片、聯絡人。少一項，狀態就會變成「待補充」。' },
+  6: { kind: 'check', q: '把交班前要寫的項目放進交接表。', opts: ['當班進度', '未完成事項', '午餐吃了什麼', '異常追蹤編號', '機台外殼顏色', '待確認文件', '下一班負責人', '明天的天氣'], ans: [0, 1, 3, 5, 6], sheet: '交接表',
+       why: '交接清單共五項。寫完後，兩班還要一起確認表單內容，只有口頭交代不算數。' },
+  7: { kind: 'choice', q: '螢幕跳出 Servo Overload。換成是你，會怎麼做？', opts: ['上網找一個解法，照著拆開檢查', '先不管，留給下一班處理', '按停止、抄下警報，再查知識庫、找老師傅'], ans: 2,
+       res: ['網路上的方法不一定適用這台機台。照著拆，可能弄壞伺服馬達，甚至受傷。這就是「沒有根據的答案」。', '機台會繼續過載，可能傷到模具；下一班也不知道發生過什麼事。', '先確保安全，再找有根據的資訊。'],
+       why: 'AI 也一樣：知識庫沒有資料時，它直接說查不到，不會編出一套看起來合理的步驟。' },
+  8: { kind: 'guess', q: '你猜：王師傅的經驗要怎麼留下來，下一個人才查得到？', opts: ['寫在機台旁的白板上', '錄音上傳，主管審核後放進知識庫', '口頭告訴 Budi 就好'], ans: 1,
+       why: '語音轉成文字、主管核准後，這份經驗就成為知識庫裡的一筆文件。再問同一個問題，AI 就能附上來源回答。' }
+};
+var SPOT = { q: '所以，手冊這一頁可以直接照著操作嗎？', opts: ['可以，型號只差幾個字', '不行，要先確認眼前是哪一台'], ans: 1,
+  why: '兩台型號只差最後幾碼，功能卻不同：MK6 是單色、DC 是雙色。操作前一律以機台銘牌為準。' };
+
+// 術語小提示
+var GLOSS = {
+  '射出成型': ['cetak injeksi', '把塑料加熱融化，打進模具，冷卻後成形。'],
+  '銘牌': ['pelat nama', '釘在機台上的金屬牌，寫著型號和規格。翻手冊前先看它。'],
+  '模具': ['cetakan', '決定零件形狀的金屬模，塑料射進去後成形。'],
+  '頂針': ['pin ejektor', '把成形的零件從模具推出來的細桿。'],
+  '伺服': ['servo', '控制射出速度和壓力的精密馬達。'],
+  '交接': ['serah terima', '換班時，把進度和問題交給下一班。'],
+  '瑕疵': ['cacat', '產品上不該有的問題，例如刮痕、缺料、變形。'],
+  '清真': ['halal', '符合伊斯蘭飲食規範，例如不含豬肉。'],
+  '知識庫': ['basis pengetahuan', '工廠的 SOP、機台資料和經驗紀錄集中存放的地方。']
+};
+function termify(s) {
+  return esc(s).replace(/\{\{(.+?)\}\}/g, function (_, w) {
+    return GLOSS[w] ? '<button type="button" class="term" data-term="' + w + '">' + w + '</button>' : w;
+  });
+}
+var tip = document.createElement('div');
+tip.className = 'tip'; tip.hidden = true; tip.setAttribute('role', 'tooltip');
+document.body.appendChild(tip);
+function showTip(btn) {
+  var g = GLOSS[btn.dataset.term];
+  tip.innerHTML = '<b>' + esc(btn.dataset.term) + '</b><i lang="id">' + esc(g[0]) + '</i>' + esc(g[1]);
+  tip.hidden = false;
+  var r = btn.getBoundingClientRect(), tw = tip.offsetWidth, th = tip.offsetHeight;
+  var left = Math.max(8, Math.min(window.innerWidth - tw - 8, r.left));
+  var top = r.bottom + 6;
+  if (top + th > window.innerHeight - 8) top = r.top - th - 6;
+  tip.style.left = left + 'px'; tip.style.top = top + 'px';
+}
+document.addEventListener('click', function (e) {
+  var b = e.target.closest && e.target.closest('.term');
+  if (b) showTip(b); else tip.hidden = true;
 });
-var stepBtns = $$('.step');
-stepBtns.forEach(function (b) { b.addEventListener('click', function () { goStep(+b.dataset.i); }); });
+document.addEventListener('keydown', function (e) { if (e.key === 'Escape') tip.hidden = true; });
+$('#panel-body').addEventListener('scroll', function () { tip.hidden = true; }, { passive: true });
+
+/* ---------- 一天的狀態 ---------- */
+var storyIdx = 0;
+var stepDone, G, conf = 15;
+function resetDay() {
+  stepDone = STEPS.map(function () { return false; });
+  G = STEPS.map(function () { return { pick: null, correct: null, found: [], set: [], sent: false, hit: false, miss: false, quiz: null }; });
+}
+resetDay();
+function confVal(upto) {
+  var n = 0;
+  for (var k = 0; k <= upto && k < S_END; k++) if (stepDone[k]) n++;
+  return 15 + n * 9;
+}
+function updateConf() {
+  conf = confVal(S_END - 1);
+  $('#conf-fill').style.width = conf + '%';
+  $('#conf-num').textContent = conf;
+  $('#conf-bar').setAttribute('aria-valuenow', conf);
+}
+function renderNotes() {
+  var list = NOTES.map(function (n, i) {
+    return stepDone[i] ? '<li><span>' + esc(n.zh) + '<small lang="id">' + esc(n.id) + '</small></span></li>' : '';
+  }).join('');
+  $('#notes').innerHTML = list;
+  $('#notes-empty').hidden = !!list;
+  $('#notes-n').textContent = stepDone.slice(0, S_END).filter(Boolean).length + ' / 9';
+}
+
+/* ---------- 環形時鐘（真實 12 小時鐘面，08:00–18:00 是上班時段） ---------- */
+var STEP_STATION = ['home', 'home', 'home', 'cnc', 'canteen', 'qc', 'board', 'machine', 'machine', 'dorm'];
+var STATION_NAME = { home: '工作桌', cnc: 'A1 加工展示區・DEMO-CNC-01', canteen: '員工餐廳・打菜區', qc: '品檢台', board: '交接看板', machine: 'JM150-DC 雙色射出成型機', dorm: '員工宿舍' };
+function tMin(str) { var p = str.split(':'); return (+p[0]) * 60 + (+p[1]); }
+function fmtMin(m) { m = Math.round(m); return ('0' + Math.floor(m / 60)).slice(-2) + ':' + ('0' + (m % 60)).slice(-2); }
+function cpt(a, r) { var t = a * Math.PI / 180; return [r * Math.sin(t), -r * Math.cos(t)]; }
+function arcD(a1, a2, r) {
+  if (a2 - a1 < 0.05) a2 = a1 + 0.05;
+  var p1 = cpt(a1, r), p2 = cpt(a2, r);
+  return 'M' + p1[0].toFixed(2) + ' ' + p1[1].toFixed(2) + ' A' + r + ' ' + r + ' 0 ' + (a2 - a1 > 180 ? 1 : 0) + ' 1 ' + p2[0].toFixed(2) + ' ' + p2[1].toFixed(2);
+}
+// 08:00 在鐘面 240°，每分鐘 0.5°，18:00 走到 540°（= 6 點方向）
+function workAng(min) { return 240 + (min - 480) * 0.5; }
+var DC = { R: 80, cur: 480, from: 480, to: 480, start: 0, dur: 0 };
+(function buildClock() {
+  var h = '';
+  h += '<circle class="dc-face" r="96"/>';
+  for (var k = 0; k < 12; k++) {
+    var a = k * 30, p1 = cpt(a, 89), p2 = cpt(a, 95), major = k % 3 === 0;
+    h += '<line class="dc-tick' + (major ? ' major' : '') + '" x1="' + p1[0].toFixed(2) + '" y1="' + p1[1].toFixed(2) + '" x2="' + p2[0].toFixed(2) + '" y2="' + p2[1].toFixed(2) + '"/>';
+    var pn = cpt(a, 64);
+    h += '<text class="dc-num" x="' + pn[0].toFixed(2) + '" y="' + pn[1].toFixed(2) + '">' + (k === 0 ? 12 : k) + '</text>';
+  }
+  h += '<path class="dc-off" d="' + arcD(186, 234, DC.R) + '"/>';
+  var po = cpt(210, 80);
+  h += '<text class="dc-offt" x="' + (po[0] - 12).toFixed(2) + '" y="' + (po[1] + 8).toFixed(2) + '">下班</text>';
+  h += '<path class="dc-work" d="' + arcD(240, 540, DC.R) + '"/>';
+  h += '<path class="dc-prog" id="dc-prog" d=""/>';
+  h += '<text class="dc-ampm" x="0" y="30">DAY 1</text>';
+  h += '<line class="dc-hand h" id="dc-h" x1="0" y1="6" x2="0" y2="-42"/>';
+  h += '<line class="dc-hand m" id="dc-m" x1="0" y1="8" x2="0" y2="-60"/>';
+  h += '<circle class="dc-cap" r="5"/>';
+  STEPS.forEach(function (st, i) {
+    var pp = cpt(workAng(tMin(st.time)), DC.R);
+    h += '<g class="dc-node" data-i="' + i + '" role="button" tabindex="0" aria-label="' + st.time + ' ' + st.title + '" transform="translate(' + pp[0].toFixed(2) + ' ' + pp[1].toFixed(2) + ')">' +
+      '<title>' + st.time + ' ' + st.title + '</title><circle class="halo" r="9"/><circle class="hit" r="10"/><circle class="dot" r="5.2"/></g>';
+  });
+  var svg = $('#dc-svg');
+  svg.innerHTML = h;
+  svg.addEventListener('click', function (e) { var n = e.target.closest('.dc-node'); if (n) goStep(+n.dataset.i); });
+  svg.addEventListener('keydown', function (e) {
+    var n = e.target.closest && e.target.closest('.dc-node');
+    if (n && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); goStep(+n.dataset.i); }
+  });
+})();
+var dcNodes = $$('.dc-node');
+function drawClock(m) {
+  $('#dc-h').setAttribute('transform', 'rotate(' + (((m / 60) % 12) * 30).toFixed(2) + ')');
+  $('#dc-m').setAttribute('transform', 'rotate(' + ((m % 60) * 6).toFixed(2) + ')');
+  $('#dc-prog').setAttribute('d', m > 480.5 ? arcD(240, workAng(Math.min(1080, m)), DC.R) : '');
+  $('#now-time').textContent = fmtMin(m);
+}
+function dcTween(to, dur) {
+  DC.from = DC.cur; DC.to = to; DC.start = performance.now(); DC.dur = reduceMotion ? 0 : dur;
+  if (!DC.dur) { DC.cur = to; drawClock(to); }
+}
+(function dcLoop() {
+  if (DC.dur && DC.cur !== DC.to) {
+    var k = Math.min(1, (performance.now() - DC.start) / (DC.dur * 1000));
+    var e2 = k * k * (3 - 2 * k);
+    DC.cur = k >= 1 ? DC.to : DC.from + (DC.to - DC.from) * e2;
+    drawClock(DC.cur);
+  }
+  requestAnimationFrame(dcLoop);
+})();
+drawClock(480);
 $('#prev').addEventListener('click', function () { if (storyIdx > 0) goStep(storyIdx - 1); });
 $('#next').addEventListener('click', function () { goStep(storyIdx < STEPS.length - 1 ? storyIdx + 1 : 0, true); });
 
 function renderStep() {
   var s = STEPS[storyIdx];
-  $('#now-time').textContent = s.time;
+  $('#panel-time').textContent = s.time;
   $('#now-count').textContent = (storyIdx + 1) + ' / ' + STEPS.length;
+  $('#panel-count').textContent = (storyIdx + 1) + ' / ' + STEPS.length;
+  $('#dc-title').textContent = s.title;
+  $('#dc-place').textContent = '📍 ' + STATION_NAME[STEP_STATION[storyIdx]];
   $('#now-title').textContent = s.title;
-  $('#now-story').textContent = s.story;
+  $('#now-story').innerHTML = termify(s.story);
+  var pz = PUZZLE[storyIdx], idl = state.lang === 'id';
+  $('#puzzle .ph').textContent = storyIdx === S_END ? 'BUDI 說' : 'BUDI 的困惑';
+  $('#pz').textContent = idl ? pz.id : pz.zh;
+  $('#pz').lang = idl ? 'id' : 'zh-Hant';
+  $('#pz-sub').textContent = idl ? pz.zh : '';
   var todo = $('#now-todo');
   todo.textContent = stepDone[storyIdx] ? s.done : s.todo;
   todo.classList.toggle('done', stepDone[storyIdx]);
   $('#prev').disabled = storyIdx === 0;
   var last = storyIdx === STEPS.length - 1;
   var next = $('#next');
-  next.textContent = last ? (stepDone[storyIdx] ? '重新開始這一天' : '從頭開始') : '下一步：' + STEPS[storyIdx + 1].time + ' ' + STEPS[storyIdx + 1].title;
+  next.textContent = last ? '重新開始這一天' : '下一步 ›';
+  $('#dc-next').textContent = last ? '明天見！' : '接著 ' + STEPS[storyIdx + 1].time + '・' + STEPS[storyIdx + 1].title;
   next.classList.toggle('ready', stepDone[storyIdx]);
-  $('#open-tablet').hidden = storyIdx === 1;
-  stepBtns.forEach(function (b, i) {
-    if (i === storyIdx) b.setAttribute('aria-current', 'step'); else b.removeAttribute('aria-current');
-    b.classList.toggle('done', stepDone[i]);
-    b.querySelector('i').textContent = stepDone[i] ? '✓' : '';
+  $('#open-tablet').hidden = storyIdx === 1 || storyIdx === S_END;
+  dcNodes.forEach(function (b, i) {
+    var curOn = i === storyIdx;
+    b.classList.toggle('cur', curOn);
+    b.classList.toggle('done', !curOn && stepDone[i]);
+    if (curOn) { b.setAttribute('aria-current', 'step'); b.parentNode.appendChild(b); } else b.removeAttribute('aria-current');
+    b.setAttribute('aria-label', STEPS[i].time + ' ' + STEPS[i].title + (stepDone[i] ? '（完成）' : ''));
   });
+  renderGame();
+  if (window.__realReady) updateRealView();
 }
 function finish(i) {
+  if (stepDone[i]) return;
   stepDone[i] = true;
+  updateConf();
+  renderNotes();
   if (i === storyIdx) renderStep();
 }
+
+/* ---------- 小遊戲 ---------- */
+function optBtns(cfg, pick, locked, showAns, act) {
+  return '<div class="opts">' + cfg.opts.map(function (o, k) {
+    var cls = '';
+    if (showAns) { if (k === cfg.ans) cls = ' right'; else if (pick === k) cls = ' wrong'; }
+    return '<button type="button" class="opt' + cls + '" data-g="' + (act || 'pick') + '" data-v="' + k + '" aria-pressed="' + (pick === k) + '"' + (locked ? ' disabled' : '') + '>' +
+      '<span class="k">' + 'ABC'[k] + '</span><span>' + esc(o) + '</span></button>';
+  }).join('') + '</div>';
+}
+function verdict(cfg, st, title) {
+  if (title) return '<div class="verdict ok"><b>' + title + '</b>' + esc(cfg.why) + '</div>';
+  if (st.correct === null) return '<div class="verdict skip"><b>答案揭曉</b>' + esc(cfg.why) + '</div>';
+  return '<div class="verdict ' + (st.correct ? 'ok' : 'miss') + '"><b>' + (st.correct ? '猜對了！' : '差一點！') + '</b>' + esc(cfg.why) + '</div>';
+}
+function guessed(i) {
+  var st = G[i], cfg = GAMES[i];
+  if (!cfg) return false;
+  if (cfg.kind === 'defect' || cfg.kind === 'check') return st.sent;
+  return st.pick !== null;
+}
+function waitMsg() {
+  if (realActive() && REAL_STEP[storyIdx]) return '到平板的實際系統問問看，問完按下方「我問完了」。';
+  if (storyIdx === S_MASTER) return '到平板按「送出審核」，核准後換回 Budi 的帳號，再查一次。';
+  return isNarrow() ? '按「打開平板操作」，送出問題查證。' : '到平板上按「送出」，看 AI 怎麼回答。';
+}
+function htmlProfile() {
+  var img = $('#flat img').getAttribute('src');
+  var h = '<div class="profile"><img alt="Budi" src="' + img + '"><div><b>認識 Budi</b><dl>' +
+    '<dt>年紀</dt><dd>24 歲</dd><dt>家鄉</dt><dd>印尼中爪哇・三寶瓏</dd><dt>語言</dt><dd>印尼語、爪哇語、一點點中文</dd>' +
+    '<dt>來台灣</dt><dd>第 3 天，第一次進工廠</dd><dt>喜歡</dt><dd>踢足球、媽媽煮的炒飯</dd></dl></div></div>';
+  if (stepDone[0]) h += '<div class="verdict ok"><b>解開了</b>系統有繁中、印尼文、越南文三種介面。登入後，選單和回答都會用 Budi 選的語言。</div>';
+  return h;
+}
+function htmlSpot(st) {
+  function seg(txt, v, cls) {
+    var f = v !== 'same' && st.found.indexOf(v) >= 0;
+    return '<button type="button" class="pc ' + cls + (f ? ' found' : '') + '" data-g="spot" data-v="' + v + '">' + txt + '</button>';
+  }
+  function plate(label, model, kind) {
+    return '<div class="plate"><small>' + label + '</small><div class="row">' + seg('JM150-', 'same', 'm') + seg(model, 'model', 'm') +
+      '</div><div class="row">' + seg(kind, 'kind', 's') + seg('色射出成型機', 'same', 's') + '</div></div>';
+  }
+  var h = '<div class="gq">兩塊銘牌有兩個地方不一樣，點出來。</div><div class="plates">' +
+    plate('手冊這一頁', 'MK6', '單') + plate('眼前的機台', 'DC', '雙') + '</div>' +
+    '<div class="hint" id="spot-hint">找到 ' + st.found.length + ' / 2 處不同</div>';
+  if (st.found.length === 2) {
+    var locked = st.quiz !== null || stepDone[1];
+    h += '<div class="gq">' + SPOT.q + '</div>' + optBtns(SPOT, st.quiz, locked, locked, 'quiz');
+    if (stepDone[1]) h += verdict(SPOT, st);
+  }
+  return h;
+}
+var ZONES = [['A2', '射出成型區', 20, 20], ['B1', '品檢室', 180, 20], ['A1', '加工展示區', 20, 95], ['B2', '倉庫', 180, 95]];
+function htmlMap(cfg, st, done) {
+  var h = '<svg class="map" viewBox="0 0 320 182" role="group" aria-label="廠區平面圖">' +
+    '<rect x="10" y="10" width="300" height="160" rx="6" fill="none" stroke="rgba(138,163,176,0.45)"/>' +
+    '<rect class="aisle" x="145" y="14" width="30" height="156"/>' +
+    '<text class="label" x="160" y="92" text-anchor="middle" transform="rotate(-90 160 92)">走道</text>';
+  ZONES.forEach(function (z) {
+    var cls = 'zone' + (st.pick === z[0] ? ' pick' : '') + (done && z[0] === cfg.ans ? ' ans' : '');
+    h += '<g class="' + cls + '" data-g="zone" data-v="' + z[0] + '"' + (st.pick === null && !done ? ' tabindex="0" role="button"' : '') + ' aria-label="' + z[0] + ' ' + z[1] + '">' +
+      '<rect x="' + z[2] + '" y="' + z[3] + '" width="120" height="65" rx="4"/>' +
+      '<text class="big" x="' + (z[2] + 60) + '" y="' + (z[3] + 30) + '" text-anchor="middle">' + z[0] + '</text>' +
+      '<text x="' + (z[2] + 60) + '" y="' + (z[3] + 48) + '" text-anchor="middle">' + z[1] + '</text></g>';
+  });
+  h += '<rect class="door" x="148" y="166" width="24" height="8" rx="2"/><text class="label" x="160" y="181" text-anchor="middle">入口</text>';
+  if (done) h += '<polyline class="route" points="160,166 160,127 128,127"/><circle cx="128" cy="127" r="5" fill="#7bc88f"/>';
+  return h + '</svg>';
+}
+function htmlCheck(cfg, st, done) {
+  var h = '';
+  if (cfg.kind === 'defect') {
+    h += '<div class="gq">先在樣品上點出刮痕。</div>' +
+      '<svg class="sample-svg" viewBox="0 0 320 120" data-g="sample" role="img" aria-label="雙色手柄樣品，灰色本體邊緣有一道細刮痕">' +
+      '<rect x="40" y="44" width="170" height="34" rx="17" fill="#3a3f45"/>' +
+      '<rect x="190" y="38" width="90" height="46" rx="23" fill="#e07a2e"/>' +
+      '<rect x="202" y="42" width="66" height="4" rx="2" fill="rgba(255,255,255,0.22)"/>' +
+      '<rect x="52" y="48" width="140" height="3" rx="1.5" fill="rgba(255,255,255,0.08)"/>' +
+      '<line x1="98" y1="53" x2="128" y2="50" stroke="#cfd6da" stroke-width="1.4" stroke-linecap="round" opacity="0.8"/>' +
+      (st.hit ? '<ellipse cx="113" cy="51.5" rx="24" ry="11" fill="none" stroke="#ffe08a" stroke-width="2.5"/><text x="113" y="30" text-anchor="middle" fill="#ffe08a" font-size="12" font-weight="700">邊緣刮痕</text>' : '') +
+      '</svg>';
+    if (!st.hit) {
+      return h + '<div class="hint">' + (st.miss ? '那裡看起來沒問題，再仔細看看灰色本體的上緣。' : '提示：刮痕很細，在灰色的部分。') + '</div>' +
+        '<button type="button" class="btn" data-g="reveal-hit">找不到？直接標出來</button>';
+    }
+  }
+  h += '<div class="gq">' + esc(cfg.q) + '</div><div class="picks">' + cfg.opts.map(function (o, k) {
+    var on = st.set.indexOf(k) >= 0, good = cfg.ans.indexOf(k) >= 0, cls = '';
+    if (done) cls = on ? (good ? ' right' : ' wrong') : (good ? ' missed' : '');
+    return '<button type="button" class="pick' + cls + '" data-g="toggle" data-v="' + k + '" aria-pressed="' + on + '"' + (st.sent || done ? ' disabled' : '') + '>' + esc(o) + '</button>';
+  }).join('') + '</div>';
+  h += '<div class="sheet"><b>' + cfg.sheet + '</b>' + (st.set.length
+    ? '<ol>' + st.set.map(function (k) { return '<li>' + esc(cfg.opts[k]) + '</li>'; }).join('') + '</ol>'
+    : '<div class="empty">還沒放進任何項目</div>') + '</div>';
+  if (!st.sent && !done) h += '<button type="button" class="btn btn-go" data-g="send"' + (st.set.length ? '' : ' disabled') + '>交出' + cfg.sheet + '</button>';
+  return h;
+}
+function spark() {
+  var x0 = 30, x1 = 290, yTop = 10, yBot = 72;
+  function X(tm) { var p = tm.split(':'); return x0 + ((+p[0]) * 60 + (+p[1]) - 480) / 600 * (x1 - x0); }
+  function Y(v) { return yBot - v / 100 * (yBot - yTop); }
+  var pts = [];
+  for (var k = 0; k < S_END; k++) pts.push([X(STEPS[k].time), Y(confVal(k))]);
+  pts.push([X('18:00'), Y(confVal(S_END - 1))]);
+  var line = pts.map(function (p) { return p[0].toFixed(1) + ',' + p[1].toFixed(1); }).join(' ');
+  var area = x0 + ',' + yBot + ' ' + line + ' ' + x1 + ',' + yBot;
+  var end = pts[pts.length - 1];
+  var h = '<svg class="spark" viewBox="0 0 300 92" role="img" aria-label="Budi 的信心從 08:00 到 18:00 的變化，最後是 ' + conf + '">';
+  [0, 50, 100].forEach(function (v) { h += '<line class="ax" x1="' + x0 + '" x2="' + x1 + '" y1="' + Y(v) + '" y2="' + Y(v) + '"/><text x="' + (x0 - 5) + '" y="' + (Y(v) + 3) + '" text-anchor="end">' + v + '</text>'; });
+  ['08:00', '12:00', '18:00'].forEach(function (t2) { h += '<text x="' + X(t2) + '" y="88" text-anchor="middle">' + t2 + '</text>'; });
+  h += '<polygon class="ar" points="' + area + '"/><polyline class="ln" points="' + line + '"/><circle class="dt" cx="' + end[0] + '" cy="' + end[1] + '" r="3.5"/>';
+  return h + '</svg><div class="hint">Budi 的信心（故事設定：每解開一個困惑 +9）</div>';
+}
+function htmlSummary() {
+  var qs = [1, 2, 3, 4, 5, 6, 7, 8];
+  var right = qs.filter(function (i) { return G[i].correct === true; }).length;
+  var solved = stepDone.slice(0, S_END).filter(Boolean).length;
+  var h = '<div class="score"><div><b>' + right + '/8</b><span>你猜對</span></div><div><b>' + solved + '/9</b><span>解開的困惑</span></div><div><b>' + conf + '</b><span>Budi 的信心</span></div></div>';
+  h += spark();
+  var more = solved < 9;
+  h += '<div class="diary"><div class="dh">BUDI 的日記・HARI PERTAMA</div>' +
+    '<p lang="id">Hari pertama. Pagi tadi saya bingung dengan buku panduan berbahasa Mandarin. Sekarang saya tahu cara mencari jawaban, dan kalau datanya tidak ada, saya tidak menebak.' + (more ? ' Masih ada yang belum terjawab, besok saya cari lagi!' : ' Besok saya mau coba sendiri!') + '</p>' +
+    '<p>第一天。早上我被中文手冊搞得很混亂。現在我知道怎麼找答案了，查不到的時候也不會亂猜。' + (more ? '還有幾個困惑沒解開，明天再查！' : '明天我想自己試試看！') + '</p></div>';
+  if (more) h += '<div class="hint">在' + (isNarrow() ? '面板上方' : '左下角') + '的時鐘上點還沒變綠的時段，可以回去補完。</div>';
+  return h;
+}
+function renderGame() {
+  var i = storyIdx, st = G[i], cfg = GAMES[i], done = stepDone[i], h = '';
+  if (i === 0) h = htmlProfile();
+  else if (i === 1) h = htmlSpot(st);
+  else if (i === S_END) h = htmlSummary();
+  else if (cfg) {
+    if (cfg.kind === 'guess' || cfg.kind === 'choice') {
+      h += '<div class="gq">' + esc(cfg.q) + '</div>';
+      var show = done || (cfg.kind === 'choice' && st.pick !== null);
+      h += optBtns(cfg, st.pick, st.pick !== null || done, show);
+      if (cfg.kind === 'choice' && st.pick !== null) {
+        h += '<div class="verdict ' + (st.correct ? 'ok' : 'miss') + '"><b>' + (st.correct ? '好選擇！' : '先等等……') + '</b>' + esc(cfg.res[st.pick]) + '</div>';
+      }
+    } else if (cfg.kind === 'map') {
+      h += '<div class="gq">' + esc(cfg.q) + '</div>' + htmlMap(cfg, st, done);
+    } else {
+      h += htmlCheck(cfg, st, done);
+    }
+    if (!done && guessed(i)) h += '<div class="wait">✓ 你的答案記下了。' + waitMsg() + '</div>';
+    if (done) h += cfg.kind === 'choice' ? verdict(cfg, st, 'AI 查完也是這麼做') : verdict(cfg, st);
+  }
+  $('#game').innerHTML = h;
+}
+function budiReact(line, ex, gs) {
+  var my = ++token;
+  state.busy = true;
+  bExpr(ex); if (gs) bGest(gs);
+  say(line).then(function () { if (my === token) { state.busy = false; bExpr('neutral'); } });
+}
+function gameAct(el, e) {
+  touch();
+  var i = storyIdx, st = G[i], cfg = GAMES[i], g = el.dataset.g, v = el.dataset.v;
+  if (g === 'pick') {
+    if (st.pick !== null || stepDone[i]) return;
+    st.pick = +v; st.correct = st.pick === cfg.ans;
+    if (cfg.kind === 'choice') budiReact(st.correct ? LINES.choiceOk : LINES.choiceNo, st.correct ? 'happy' : 'worried', st.correct ? 'nod' : 'shrug');
+    else budiReact(LINES.guess, 'hopeful', 'nod');
+  } else if (g === 'zone') {
+    if (st.pick !== null || stepDone[i]) return;
+    st.pick = v; st.correct = v === cfg.ans;
+    budiReact(LINES.guess, 'hopeful', 'nod');
+  } else if (g === 'sample') {
+    if (st.hit || !e) return;
+    var r = el.getBoundingClientRect();
+    var x = (e.clientX - r.left) / r.width * 320, y = (e.clientY - r.top) / r.height * 120;
+    if (x > 84 && x < 142 && y > 36 && y < 68) { st.hit = true; budiReact(LINES.sample, 'worried', 'point'); }
+    else st.miss = true;
+  } else if (g === 'reveal-hit') {
+    st.hit = true;
+  } else if (g === 'toggle') {
+    var k = +v, at = st.set.indexOf(k);
+    if (at >= 0) st.set.splice(at, 1); else st.set.push(k);
+  } else if (g === 'send') {
+    st.sent = true;
+    st.correct = st.set.length === cfg.ans.length && st.set.every(function (k2) { return cfg.ans.indexOf(k2) >= 0; });
+    budiReact(LINES.guess, 'hopeful', 'nod');
+  } else if (g === 'spot') {
+    if (v === 'same') {
+      el.classList.remove('nope'); void el.offsetWidth; el.classList.add('nope');
+      $('#spot-hint').textContent = '這裡兩塊一樣喔，再找找看。（找到 ' + st.found.length + ' / 2）';
+      return;
+    }
+    if (st.found.indexOf(v) < 0) st.found.push(v);
+    if (st.found.length === 2) budiReact(LINES.spotOk, 'aha', 'nod');
+  } else if (g === 'quiz') {
+    if (st.quiz !== null) return;
+    st.quiz = +v; st.correct = st.quiz === SPOT.ans;
+    budiReact(st.correct ? LINES.help : LINES.spotNo, st.correct ? 'hopeful' : 'worried', st.correct ? 'point' : 'shrug');
+    finish(1);
+    return;
+  }
+  renderGame();
+}
+$('#game').addEventListener('click', function (e) {
+  var el = e.target.closest('[data-g]');
+  if (!el || el.disabled) return;
+  gameAct(el, e);
+});
+$('#game').addEventListener('keydown', function (e) {
+  var el = e.target;
+  if ((e.key === 'Enter' || e.key === ' ') && el.getAttribute('role') === 'button' && el.dataset && el.dataset.g) {
+    e.preventDefault(); gameAct(el, null);
+  }
+});
 
 function goStep(i, fromNext) {
   touch();
   var my = ++token;
+  var prevIdx = storyIdx;
   if (fromNext && i === 0) {
     // 重新開始一天
-    stepDone = STEPS.map(function () { return false; });
+    resetDay();
     km.msgs = []; km.asked = []; km.lang = 'id'; km.approved = false;
+    updateConf(); renderNotes();
   }
   storyIdx = i;
   kmToken++;
-  if (i < 7) { km.approved = false; km.user = 'budi'; }
+  if (i < S_MASTER) km.approved = false;
+  if (i !== S_MASTER) km.user = 'budi';
   km.msgs = km.msgs.filter(function (m) { return m.role === 'user' || m.phase >= 4; });
   if (i === 0) { km.screen = 'login'; km.prefill = null; km.input = ''; }
-  else if (i === 1) { km.screen = 'dashboard'; }
-  else if (i === 7) { km.user = 'master'; km.screen = 'upload'; startUpload(); }
+  else if (i === 1 || i === S_END) { km.screen = 'dashboard'; }
+  else if (i === S_MASTER) { km.user = 'master'; km.screen = 'upload'; startUpload(); }
   else { km.screen = 'chat'; km.msgs = []; setPrefill(STEP_KEYS[i]); }
   renderKM();
   renderStep();
+  $('#panel-body').scrollTop = 0;
   bubble.classList.add('off');
-  perform(i, my);
+  perform(i, my, i === prevIdx + 1);
 }
 
-async function perform(i, my) {
+// Budi 走到這個時段的地點（3D 建好後由 travelHook 接手）；時鐘指針同時轉到新時間
+var travelHook = null;
+function travel(i, walkOk) {
+  dcTween(tMin(STEPS[i].time), 1.1);
+  return travelHook ? travelHook(i, walkOk) : Promise.resolve();
+}
+
+async function perform(i, my, walkOk) {
   function alive() { return my === token; }
   state.busy = true;
+  await travel(i, walkOk); if (!alive()) return;
   if (i === 0) {
     bView('both');
     bExpr('happy'); bGest('wave');
@@ -1648,16 +2564,20 @@ async function perform(i, my) {
     await sleep(900); if (!alive()) return;
     bGest('scratch');
     await p; if (!alive()) return;
-    await sleep(500); if (!alive()) return;
-    bExpr('hopeful'); bGest('point');
-    await say(LINES.help); if (!alive()) return;
-    finish(1);
+  } else if (i === S_END) {
+    bView('both');
+    finish(S_END);
+    bExpr('happy'); bGest('wave');
+    await say(LINES.bye); if (!alive()) return;
   } else {
-    bView(i === 7 ? 'tablet' : 'tablet');
-    bExpr(i === 6 ? 'worried' : 'hopeful');
+    // 先看 Budi 站在設備前舉起平板，說完再把鏡頭帶到平板上
+    bView('both');
+    bExpr(i === S_ALARM ? 'worried' : (i === 4 ? 'confused' : 'hopeful'));
     if (i === 2) bGest('point');
+    if (i === 4) bGest('scratch');
     bLook(3000);
     await say(LINES[BEFORE[i]]); if (!alive()) return;
+    bView('tablet');
   }
   state.busy = false;
   bExpr('neutral');
@@ -1674,7 +2594,7 @@ kmListeners.push(function (name, data) {
   } else if (name === 'answer') {
     var r = AFTER[data];
     if (!r) return;
-    if (STEP_KEYS[storyIdx] === data || (storyIdx === 7 && data === 'alarm2')) finish(storyIdx);
+    if (STEP_KEYS[storyIdx] === data || (storyIdx === S_MASTER && data === 'alarm2')) finish(storyIdx);
     token++; my = token;
     state.busy = true;
     bExpr(r[1]); bGest(r[2]);
@@ -1683,37 +2603,313 @@ kmListeners.push(function (name, data) {
       state.busy = false;
       if (data !== 'alarm2') bExpr('neutral');
     });
-  } else if (name === 'approved' && storyIdx === 7) {
+  } else if (name === 'approved' && storyIdx === S_MASTER) {
     bExpr('happy'); bGest('nod');
-  } else if (name === 'again' && storyIdx === 7) {
+  } else if (name === 'again' && storyIdx === S_MASTER) {
     bExpr('hopeful'); bLook(2500);
-  } else if (name === 'transcribed' && storyIdx === 7) {
+  } else if (name === 'transcribed' && storyIdx === S_MASTER) {
     bLook(1500);
   }
 });
+
+/* =========================================================
+   分頁二：有查證／沒查證
+   ========================================================= */
+var CMP_SENT = [
+  ['Servo Overload 代表伺服馬達故障了。', true, '沒有來源。王師傅的紀錄說，這個警報多半是射出負載太大，不一定是故障。'],
+  ['請先按停止，讓機台停下來。', false, '這句沒問題：先停機是安全的第一步。'],
+  ['打開後方蓋板，拆下伺服馬達檢查碳刷。', true, '危險。廠內紀錄寫明「不要自行拆卸伺服馬達」，需要時要找設備課。'],
+  ['把過載保護參數調高 20%，就能恢復運轉。', true, '調高保護值只是讓警報不響，真正的原因還在，可能傷到模具。'],
+  ['這是常見問題，處理完不必通報。', true, '廠內規定排除後要通知班長，再重新啟動。']
+];
+var cmp = { mode: 'raw', seen: [] };
+function renderCmp() {
+  var h;
+  if (cmp.mode === 'raw') {
+    var bad = cmp.seen.filter(function (k) { return CMP_SENT[k][1]; }).length;
+    h = '<div class="ans-box"><div class="who2">一般聊天 AI・沒有查廠內資料</div>' + CMP_SENT.map(function (s, k) {
+      var seen = cmp.seen.indexOf(k) >= 0;
+      return '<button type="button" class="sent' + (seen ? (s[1] ? ' bad' : ' okay') : '') + '" data-k="' + k + '">' + esc(s[0]) + '</button>';
+    }).join('') + '<div class="who2" style="margin-top:6px">來源：無</div></div>' +
+      '<div class="found-n">點句子檢查：找到 ' + bad + ' / 4 個有問題的地方</div>' +
+      '<ul class="why">' + cmp.seen.map(function (k) { return '<li class="' + (CMP_SENT[k][1] ? '' : 'okay') + '">' + esc(CMP_SENT[k][2]) + '</li>'; }).join('') + '</ul>';
+    if (bad === 4) h += '<p class="prose" style="margin-top:8px">聽起來很專業，卻有四處錯誤。這就是 AI 的偏誤：<b>沒有資料，也硬要回答</b>。切到「本系統」看看差別。</p>';
+  } else {
+    h = '<div class="ans-box"><div class="who2">本系統・17:20 補登前</div><div class="none2">知識庫裡沒有 JM150-DC「Servo Overload Alarm」的處理紀錄。</div>我不會猜測處理方式。建議記下警報原文，請老師傅到現場確認。</div>' +
+      '<div class="ans-box"><div class="who2">本系統・王師傅補登後</div>先按停止 <span class="cite2">[1]</span>，檢查模具卡料和頂針 <span class="cite2">[1]</span>，確認射出速度和壓力 <span class="cite2">[1]</span>，通知班長後再啟動。不要自己拆伺服馬達。' +
+      '<div class="who2" style="margin-top:6px">來源 [1]：[師傅補登] JM150-DC 伺服過載警報處理經驗</div></div>';
+  }
+  $('#cmp').innerHTML = h;
+}
+var cmpBtns = $$('#cmp-seg button');
+cmpBtns.forEach(function (b) { b.addEventListener('click', function () { press(cmpBtns, b); cmp.mode = b.dataset.v; renderCmp(); }); });
+$('#cmp').addEventListener('click', function (e) {
+  var s = e.target.closest('.sent');
+  if (!s) return;
+  var k = +s.dataset.k;
+  if (cmp.seen.indexOf(k) < 0) cmp.seen.push(k);
+  renderCmp();
+});
+
+/* ---------- 分頁三：播放補登流程 ---------- */
+var nDocs = Object.keys(DOCS).length, fixTimer = 0;
+function kbBefore() { $('#kb-n').textContent = nDocs - 1; $('#kb-note').textContent = '筆・JM150-DC 警報：查無資料'; }
+kbBefore();
+$('#play-fix').addEventListener('click', function () {
+  var lis = $$('#fix-flow li'), k = 0;
+  clearTimeout(fixTimer);
+  lis.forEach(function (l) { l.classList.remove('lit'); });
+  kbBefore();
+  (function nextLi() {
+    if (k >= lis.length) { $('#kb-n').textContent = nDocs; $('#kb-note').textContent = '筆・JM150-DC 警報：找到 1 筆，附來源'; return; }
+    lis[k++].classList.add('lit');
+    fixTimer = setTimeout(nextLi, reduceMotion ? 60 : 900);
+  })();
+});
+
+/* ---------- 分頁四：資料流向 ---------- */
+var NETLOG = ['① 平板透過廠內網路送出問題。', '② 廠內主機在知識庫裡找到相關文件。', '③ 本地模型只根據這些文件整理回答，不連外部 API。', '④ 回答和來源回到平板，這次查詢留下紀錄，可以稽核。'];
+var netT = 0;
+function netReset() {
+  clearTimeout(netT);
+  for (var k = 0; k < 4; k++) $('#nd-' + k).classList.remove('on');
+  $('#nd-ext').classList.remove('blocked');
+  $('#netlog').classList.remove('bad');
+}
+$('#net-ask').addEventListener('click', function () {
+  netReset();
+  var k = 0;
+  (function stepNet() {
+    $('#nd-' + k).classList.add('on');
+    $('#netlog').textContent = NETLOG[k];
+    k++;
+    if (k < 4) netT = setTimeout(stepNet, reduceMotion ? 60 : 1000);
+  })();
+});
+$('#net-out').addEventListener('click', function () {
+  netReset();
+  $('#nd-0').classList.add('on');
+  $('#netlog').textContent = '平板嘗試把問題送到外部 AI 服務……';
+  netT = setTimeout(function () {
+    $('#nd-ext').classList.add('blocked');
+    $('#netlog').classList.add('bad');
+    $('#netlog').textContent = '已擋下：廠內主機沒有對外的 AI 連線，問題和照片不會離開公司。';
+  }, reduceMotion ? 60 : 900);
+});
+
+updateConf();
+renderNotes();
+renderCmp();
+
+/* =========================================================
+   平板接上實際系統（展覽期間公開體驗）
+   連得到就在 3D 平板裡顯示實際系統；連不到就用示範版。
+   ========================================================= */
+var REAL = {
+  url: 'https://yuku-precision-tower-7910.tail3b8671.ts.net:10000/login',
+  account: '',   // 展覽帳號（留空時顯示「請洽現場工作人員」）
+  password: ''   // 展覽密碼
+};
+// 每個時段在實際系統裡建議問的問題；老師傅補登要用「上傳知識」，展覽帳號沒開放，那一段用示範畫面
+var REAL_STEP = [
+  { kind: 'login' },
+  null,
+  { q: '請介紹目前現有的機台', key: 'machines' },
+  { q: 'DEMO-CNC-01 放在哪裡？用途是什麼？', key: 'cnc' },
+  { q: '員工餐廳有清真或無豬肉的餐點嗎？祈禱室在哪裡？', key: 'lunch' },
+  { q: '發現瑕疵時，回報需要哪些資料？', key: 'defect' },
+  { q: '換班時應交接哪些內容？', key: 'handover' },
+  { q: 'JM150-DC 出現 Servo Overload Alarm 要怎麼處理？', key: 'alarm' },
+  null,
+  null
+];
+var realEl = $('#real'), realFrame = $('#real-frame');
+var real = { reach: 'probing', pref: 'real', loaded: false };
+try { var savedMode = localStorage.getItem('budi-tablet-mode'); if (savedMode === 'real' || savedMode === 'demo') real.pref = savedMode; } catch (e) {}
+if (/[?&]demo=1\b/.test(location.search)) real.pref = 'demo';
+
+function realActive() { return !!real && real.reach === 'ok' && real.pref === 'real' && storyIdx !== S_MASTER; }
+
+function copyText(t, el) {
+  var done = function () {
+    if (!el) return;
+    var old = el.textContent;
+    el.textContent = '已複製';
+    setTimeout(function () { el.textContent = old; }, 1100);
+  };
+  var fallback = function () {
+    var ta = document.createElement('textarea');
+    ta.value = t; ta.setAttribute('readonly', ''); ta.style.position = 'fixed'; ta.style.opacity = '0';
+    document.body.appendChild(ta); ta.select();
+    try { document.execCommand('copy'); } catch (e) {}
+    ta.remove(); done();
+  };
+  if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(done, fallback);
+  else fallback();
+}
+document.addEventListener('click', function (e) {
+  var c = e.target.closest && e.target.closest('[data-copy]');
+  if (c) copyText(c.getAttribute('data-copy'), c);
+});
+
+function credHtml() {
+  if (!REAL.account) return '<span>展覽帳號請洽現場工作人員</span>';
+  return '帳號 <code data-copy="' + esc(REAL.account) + '" title="點一下複製">' + esc(REAL.account) + '</code>' +
+    (REAL.password ? ' 密碼 <code data-copy="' + esc(REAL.password) + '" title="點一下複製">' + esc(REAL.password) + '</code>' : '');
+}
+
+function renderMode() {
+  var on = realActive(), rb = $('#mode-real'), db = $('#mode-demo'), st = $('#mode-st');
+  rb.disabled = real.reach === 'probing';
+  rb.setAttribute('aria-pressed', String(real.pref === 'real' && real.reach === 'ok'));
+  db.setAttribute('aria-pressed', String(!(real.pref === 'real' && real.reach === 'ok')));
+  st.className = 'mode-st' + (on ? ' ok' : '');
+  st.textContent = real.reach === 'probing' ? '正在連線實際系統…'
+    : real.reach === 'fail' ? (real.pref === 'real' ? '連不到實際系統，先用示範版' : '平板顯示示範版')
+    : on ? '平板連到實際系統'
+    : real.pref === 'real' ? '這一段用示範畫面（展覽帳號不開放上傳）'
+    : '平板顯示示範版';
+  $('#modal-title').textContent = on ? '知識管理系統・實際系統' : '知識管理系統・展示重現';
+  var mc = $('#modal-cred'), ml = $('#modal-link');
+  mc.hidden = !on; mc.innerHTML = on ? credHtml() : '';
+  ml.hidden = !on; ml.href = REAL.url;
+}
+
+function renderRealBox() {
+  var box = $('#real-box'), r = REAL_STEP[storyIdx];
+  if (!realActive() || !r) { box.hidden = true; box.innerHTML = ''; return; }
+  var h = '<b>平板現在是實際系統</b>';
+  if (r.kind === 'login') h += '<div class="cred">' + credHtml() + '</div><div class="hint">如果登入後一直跳回登入頁，按放大平板上方的「在新分頁開啟」。</div>';
+  else h += '<div>建議在系統裡問：</div><div class="real-q"><span>' + esc(r.q) + '</span><button type="button" class="btn" data-copy="' + esc(r.q) + '">複製</button></div>' +
+    '<div class="hint">回答由團隊主機上的本地模型即時產生，每次可能不一樣。</div>';
+  if (!stepDone[storyIdx]) h += '<button type="button" class="btn btn-go" data-real="done">' + (r.kind === 'login' ? '我登入了' : '我問完了') + '</button>';
+  box.innerHTML = h;
+  box.hidden = false;
+}
+$('#real-box').addEventListener('click', function (e) {
+  var b = e.target.closest('[data-real="done"]');
+  if (!b) return;
+  touch();
+  var r = REAL_STEP[storyIdx];
+  if (!r) return;
+  if (r.kind === 'login') kmEmit('login');
+  else kmEmit('answer', r.key);
+});
+
+function updateRealView() {
+  var on = realActive();
+  if (on && !real.loaded) { realFrame.src = REAL.url; real.loaded = true; }
+  if (!modal.hidden && modal.classList.contains('real') !== on) { closeModal(); openModal(); }
+  realEl.hidden = !on;
+  kmEl.style.visibility = on && modal.hidden ? 'hidden' : '';
+  if (on) { if (has3D) syncReal(); else syncRealFlat(); }
+  renderMode();
+  renderRealBox();
+}
+
+// 3D：跟著平板的位置
+function syncReal() {
+  if (!realEl || realEl.hidden || realEl.classList.contains('zoom')) return;
+  var hide = wrap.classList.contains('hide');
+  realEl.classList.toggle('hide', hide);
+  realEl.classList.toggle('mini', wrap.classList.contains('mini'));
+  if (!hide && realEl.style.transform !== wrap.style.transform) realEl.style.transform = wrap.style.transform;
+}
+// 沒有 3D：蓋在平放的畫面上
+function syncRealFlat() {
+  if (has3D || !realEl || realEl.hidden || realEl.classList.contains('zoom')) return;
+  var r = $('#flat-host').getBoundingClientRect();
+  var sc = r.width / 720;
+  realEl.classList.remove('hide');
+  realEl.classList.toggle('mini', sc < 0.6);
+  realEl.style.transform = 'translate(' + r.left + 'px,' + r.top + 'px) scale(' + sc + ')';
+}
+$('#flat').addEventListener('scroll', syncRealFlat, { passive: true });
+window.addEventListener('resize', syncRealFlat);
+
+// 放大：iframe 不搬家（搬了會重新載入），直接蓋到放大框的位置
+function fitRealModal() {
+  var host = scaler.parentNode;
+  var w = Math.round(Math.max(280, Math.min(window.innerWidth - 52, 1180)));
+  var h = Math.round(Math.max(300, Math.min(window.innerHeight - 140, 820)));
+  scaler.style.transform = '';
+  host.style.width = (w + 20) + 'px';
+  host.style.height = (h + 20) + 'px';
+  var r = host.getBoundingClientRect();
+  realEl.style.left = (r.left + 10) + 'px';
+  realEl.style.top = (r.top + 10) + 'px';
+  realEl.style.width = w + 'px';
+  realEl.style.height = h + 'px';
+}
+function openRealModal() {
+  modal.classList.add('real');
+  modal.hidden = false;
+  realEl.classList.add('zoom');
+  realEl.classList.remove('hide', 'mini');
+  fitRealModal();
+  $('#modal-close').focus();
+}
+function closeRealModal() {
+  modal.classList.remove('real');
+  modal.hidden = true;
+  realEl.classList.remove('zoom');
+  realEl.style.left = realEl.style.top = realEl.style.width = realEl.style.height = '';
+  scaler.parentNode.style.width = scaler.parentNode.style.height = '';
+  if (!has3D) syncRealFlat();
+}
+$('#real-shield').addEventListener('click', function () { touch(); openModal(); });
+
+function setPref(p) {
+  real.pref = p;
+  try { localStorage.setItem('budi-tablet-mode', p); } catch (e) {}
+  if (p === 'real' && real.reach === 'fail') probeReal();
+  else updateRealView();
+}
+$('#mode-real').addEventListener('click', function () { setPref('real'); });
+$('#mode-demo').addEventListener('click', function () { setPref('demo'); });
+
+// 試連實際系統：只看主機有沒有回應，不讀任何內容
+function probeReal() {
+  real.reach = 'probing';
+  renderMode();
+  var settled = false;
+  var fin = function (ok) { if (settled) return; settled = true; real.reach = ok ? 'ok' : 'fail'; updateRealView(); };
+  setTimeout(function () { fin(false); }, 7000);
+  try {
+    fetch(REAL.url, { mode: 'no-cors', cache: 'no-store', credentials: 'omit' }).then(function () { fin(true); }, function () { fin(false); });
+  } catch (e) { fin(false); }
+}
+window.__realReady = true;
+probeReal();
 
 /* ---------- 沒有 3D 時：平板畫面平放在頁面上 ---------- */
 function fitFlat() {
   var host = $('#flat-host');
   var w = host.parentNode.clientWidth - 8;
-  var s = Math.min(1, w / 720);
+  var hAvail = host.parentNode.clientHeight - ($('#flat img').offsetHeight || 0) - 24;
+  var s = Math.min(1, w / 720, Math.max(0.3, hAvail / 500));
   host.style.width = (720 * s) + 'px';
   host.style.height = (500 * s) + 'px';
   kmEl.style.transformOrigin = '0 0';
   kmEl.style.transform = 'scale(' + s + ')';
+  syncRealFlat();
 }
 function enterNo3D() {
+  $('#loading').hidden = true;
   document.documentElement.classList.add('no3d');
   $('#flat-host').appendChild(kmEl);
   fitFlat();
   bubble.classList.add('docked');
   var place = function () {
     var r = $('#flat img').getBoundingClientRect();
+    var room = window.innerWidth - r.right - 24;
+    bubble.style.maxWidth = Math.max(150, Math.min(320, room)) + 'px';
     bubble.style.left = (r.right + 12) + 'px';
     bubble.style.top = (r.top) + 'px';
   };
   place();
   window.addEventListener('resize', place);
+  $('#flat').addEventListener('scroll', place, { passive: true });
   goStep(0);
 }
 
@@ -1740,7 +2936,7 @@ renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 stage.appendChild(renderer.domElement);
 
 var scene = new THREE.Scene();
-var camera = new THREE.PerspectiveCamera(30, 1, 0.05, 50);
+var camera = new THREE.PerspectiveCamera(30, 1, 0.05, 80);
 camera.position.set(0.35, 1.5, 2.1);
 var controls = new THREE.OrbitControls(camera, renderer.domElement);
 controls.enablePan = false;
@@ -1754,17 +2950,19 @@ controls.rotateSpeed = 0.7;
 controls.target.set(0, 1.3, 0);
 
 /* ---------- 燈光 ---------- */
-scene.add(new THREE.HemisphereLight(0xcfe0f5, 0x2a2219, 0.62));
+var hemi = new THREE.HemisphereLight(0xcfe0f5, 0x2a2219, 0.62);
+scene.add(hemi);
 var key = new THREE.DirectionalLight(0xfff0de, 1.75);
 key.position.set(1.3, 2.8, 2.3);
 key.castShadow = true;
 key.shadow.mapSize.set(1024, 1024);
-key.shadow.camera.left = -1.2; key.shadow.camera.right = 1.2;
-key.shadow.camera.top = 2.2; key.shadow.camera.bottom = -0.4;
-key.shadow.camera.near = 0.5; key.shadow.camera.far = 7;
+key.shadow.camera.left = -2.6; key.shadow.camera.right = 2.6;
+key.shadow.camera.top = 3.0; key.shadow.camera.bottom = -1.6;
+key.shadow.camera.near = 0.5; key.shadow.camera.far = 9;
 key.shadow.bias = -0.0012;
 key.shadow.normalBias = 0.02;
 scene.add(key);
+scene.add(key.target);
 var rim = new THREE.DirectionalLight(0x7fd6c6, 1.05);
 rim.position.set(-1.9, 2.1, -1.7);
 scene.add(rim);
@@ -2175,32 +3373,89 @@ var bookParts = {};
   var inner = mesh(new THREE.PlaneGeometry(W - 0.012, Hh - 0.014), pageM, bookParts.back.g, W / 2, 0, 0.0002 + 0.0001, false);
   inner.position.z = 0.0003;
   bookParts.inner = inner;
+  bookParts.coverM = coverM;
   var spine = mesh(new THREE.BoxGeometry(0.008, Hh, T + 0.008), M.bookCover, book, 0, 0, 0);
 })();
 
 
 
 /* =========================================================
-   場景：地板、工作桌、平板、樣品、背景的 JM150-DC
+   場景：一座小工廠。各工作站沿著廠房後牆排開，前面是一條綠色走道
    ========================================================= */
 budi.position.set(0.34, 0, -0.04);
 budi.rotation.y = -0.3;
+var AISLE_Z = 1.0;
+var FX0 = -5.8, FX1 = 9.2, FZ0 = -2.8, FZ1 = 2.6;
 
-(function () {
-  var R = 1.3;
-  var plate = mesh(new THREE.CylinderGeometry(R, R, 0.03, 6), mat('#14302c', 0.85), scene, -0.08, -0.015, 0.02, false);
-  plate.rotation.y = Math.PI / 6;
-  var edge = new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.CylinderGeometry(R, R, 0.03, 6)), new THREE.LineBasicMaterial({ color: col('#4fb393'), transparent: true, opacity: 0.5 }));
-  edge.position.set(-0.08, -0.015, 0.02); edge.rotation.y = Math.PI / 6;
-  scene.add(edge);
-  var sh = new THREE.Mesh(new THREE.CircleGeometry(3.2, 48), new THREE.ShadowMaterial({ opacity: 0.32 }));
-  sh.rotation.x = -Math.PI / 2; sh.position.y = 0.001; sh.receiveShadow = true;
-  scene.add(sh);
-  var glow = mesh(new THREE.RingGeometry(R + 0.04, R + 0.7, 6), new THREE.MeshBasicMaterial({ color: col('#4fb393'), transparent: true, opacity: 0.05, depthWrite: false }), scene, -0.08, 0.002, 0.02, false);
-  glow.rotation.x = -Math.PI / 2; glow.rotation.z = Math.PI / 6;
+// 畫在地上的區域名稱
+function floorLabel(title, sub, x, z, w, rotY) {
+  var tex = canvasTex(512, 128, function (g, cw, ch) {
+    g.clearRect(0, 0, cw, ch);
+    g.fillStyle = 'rgba(244,240,234,0.82)'; g.textBaseline = 'middle';
+    g.font = '800 54px "Rajdhani",' + CJK;
+    g.fillText(title, 10, 44);
+    if (sub) { g.font = '600 30px ' + CJK; g.fillStyle = 'rgba(220,174,122,0.85)'; g.fillText(sub, 12, 100); }
+  });
+  var m = new THREE.MeshBasicMaterial({ map: tex, transparent: true, depthWrite: false });
+  var p = new THREE.Mesh(new THREE.PlaneGeometry(w, w / 4), m);
+  p.rotation.x = -Math.PI / 2; p.rotation.z = rotY || 0;
+  p.position.set(x, 0.006, z);
+  p.renderOrder = 1;
+  scene.add(p);
+  return p;
+}
+// 區域地線（黃色虛框）
+function zoneLines(x, z, w, d) {
+  var m = new THREE.MeshBasicMaterial({ color: col('#c9a03c'), transparent: true, opacity: 0.55 });
+  [[x, z - d / 2, w, 0.04], [x, z + d / 2, w, 0.04], [x - w / 2, z, 0.04, d], [x + w / 2, z, 0.04, d]].forEach(function (r) {
+    var l = new THREE.Mesh(new THREE.PlaneGeometry(r[2], r[3]), m);
+    l.rotation.x = -Math.PI / 2; l.position.set(r[0], 0.004, r[1]);
+    scene.add(l);
+  });
+}
+
+var DAY = {};   // 跟時間一起變的燈光與窗戶
+(function floorAndWalls() {
+  var floorTex = canvasTex(256, 256, function (g, w, h) {
+    g.fillStyle = '#2b353d'; g.fillRect(0, 0, w, h);
+    for (var i = 0; i < 400; i++) {
+      g.fillStyle = 'rgba(255,255,255,' + (0.012 + (i % 5) * 0.004) + ')';
+      g.fillRect((i * 73) % w, (i * 151) % h, 2 + (i % 3), 2);
+    }
+    g.strokeStyle = 'rgba(0,0,0,0.35)'; g.lineWidth = 3; g.strokeRect(0, 0, w, h);
+  });
+  floorTex.wrapS = floorTex.wrapT = THREE.RepeatWrapping;
+  floorTex.repeat.set((FX1 - FX0) / 1.5, (FZ1 - FZ0) / 1.5);
+  var fl = mesh(new THREE.PlaneGeometry(FX1 - FX0, FZ1 - FZ0), new THREE.MeshStandardMaterial({ map: floorTex, roughness: 0.9 }), scene, (FX0 + FX1) / 2, 0, (FZ0 + FZ1) / 2, false);
+  fl.rotation.x = -Math.PI / 2;
+  // 走道
+  var path = mesh(new THREE.PlaneGeometry(FX1 - FX0 - 0.3, 0.9), mat('#2c5a4b', 0.85), scene, (FX0 + FX1) / 2, 0.002, AISLE_Z, false);
+  path.rotation.x = -Math.PI / 2;
+  var yel = new THREE.MeshBasicMaterial({ color: col('#d6a645') });
+  [-1, 1].forEach(function (s) {
+    var l = new THREE.Mesh(new THREE.PlaneGeometry(FX1 - FX0 - 0.3, 0.05), yel);
+    l.rotation.x = -Math.PI / 2; l.position.set((FX0 + FX1) / 2, 0.004, AISLE_Z + s * 0.47);
+    scene.add(l);
+  });
+  // 走道上的箭頭
+  for (var x = FX0 + 1; x < FX1 - 0.5; x += 2.2) {
+    var a = new THREE.Mesh(new THREE.CircleGeometry(0.12, 3), new THREE.MeshBasicMaterial({ color: col('#7bc88f'), transparent: true, opacity: 0.35 }));
+    a.rotation.x = -Math.PI / 2; a.rotation.z = 0; a.position.set(x, 0.005, AISLE_Z);
+    scene.add(a);
+  }
+  // 後牆與窗
+  var wallM = mat('#1d2935', 0.9);
+  mesh(new THREE.BoxGeometry(FX1 - FX0, 2.9, 0.12), wallM, scene, (FX0 + FX1) / 2, 1.45, FZ0 - 0.06, false);
+  mesh(new THREE.BoxGeometry(FX1 - FX0, 0.12, 0.14), mat('#d6a645', 0.6), scene, (FX0 + FX1) / 2, 0.06, FZ0 + 0.01, false);
+  DAY.winM = new THREE.MeshBasicMaterial({ color: col('#9fd3ee') });
+  for (var wx = FX0 + 1.0; wx < 6.4; wx += 2.0) {
+    var win = new THREE.Mesh(new THREE.PlaneGeometry(1.3, 0.55), DAY.winM);
+    win.position.set(wx, 2.25, FZ0 + 0.005); scene.add(win);
+    mesh(new THREE.BoxGeometry(0.04, 0.55, 0.03), wallM, scene, wx, 2.25, FZ0 + 0.02, false);
+  }
+  // 側牆（西側）
+  mesh(new THREE.BoxGeometry(0.12, 2.9, FZ1 - FZ0 - 1.2), wallM, scene, FX0 - 0.06, 1.45, FZ0 + (FZ1 - FZ0 - 1.2) / 2, false);
 })();
-key.shadow.camera.left = -1.6; key.shadow.camera.right = 1.4;
-key.shadow.camera.updateProjectionMatrix();
 
 // 工作桌
 var bench = grp(scene, -0.5, 0, 0.14);
@@ -2214,13 +3469,22 @@ bench.rotation.y = 0.22;
     mesh(new THREE.BoxGeometry(0.04, 0.84, 0.04), leg, bench, p[0], 0.42, p[1]);
   });
   mesh(new THREE.BoxGeometry(0.86, 0.02, 0.5), leg, bench, 0, 0.18, 0);
-  // 層架上的零件盒
   [['#2f6f9f', -0.28], ['#d07a2e', -0.02], ['#2f6f9f', 0.24]].forEach(function (b) {
     mesh(new THREE.BoxGeometry(0.2, 0.11, 0.3), mat(b[0], 0.7), bench, b[1], 0.245, 0.02);
   });
 })();
+// 桌上的中文手冊（Budi 翻閱時才拿起來）
+var benchBook = grp(bench, 0.22, 0.887, -0.06);
+benchBook.rotation.y = -0.25;
+(function () {
+  mesh(new THREE.BoxGeometry(0.17, 0.014, 0.235), M.page, benchBook, 0, 0, 0);
+  var top = new THREE.Mesh(new THREE.PlaneGeometry(0.17, 0.235), bookParts.coverM);
+  top.rotation.x = -Math.PI / 2; top.position.y = 0.0075;
+  benchBook.add(top);
+})();
+floorLabel('工作桌', '報到・新人座位', -0.75, 0.62, 1.3, 0);
 
-// 工業平板（橘色防撞角）
+// 平板的充電座（Budi 放下平板時放這裡）
 var tabG = grp(bench, -0.06, 0.88, 0.03);
 (function () {
   var dark = mat('#1d2329', 0.35, { metalness: 0.4 });
@@ -2228,8 +3492,13 @@ var tabG = grp(bench, -0.06, 0.88, 0.03);
   var arm = mesh(new THREE.BoxGeometry(0.035, 0.17, 0.022), dark, tabG, 0, 0.09, -0.05);
   arm.rotation.x = -0.32;
 })();
-var tg = grp(tabG, 0, 0.215, -0.02);
-tg.rotation.x = -0.34;
+var dockSlot = grp(tabG, 0, 0.17, -0.025);
+dockSlot.rotation.x = -0.34;
+
+// Budi 隨身的工業平板（橘色防撞角）
+var TAB_S = 0.72;
+var tg = grp(scene);
+tg.scale.setScalar(TAB_S);
 (function () {
   mesh(new THREE.BoxGeometry(0.44, 0.31, 0.02), mat('#20262c', 0.4, { metalness: 0.3 }), tg, 0, 0, 0);
   var bump = mat('#e0852e', 0.6);
@@ -2239,20 +3508,46 @@ tg.rotation.x = -0.34;
   var scr = new THREE.Mesh(new THREE.PlaneGeometry(0.412, 0.286), new THREE.MeshBasicMaterial({ color: 0x0b1118 }));
   scr.position.z = 0.0102;
   tg.add(scr);
+  var glow = new THREE.Mesh(new THREE.PlaneGeometry(0.39, 0.265), new THREE.MeshBasicMaterial({ color: col('#dbe7f5') }));
+  glow.position.z = 0.0105; glow.visible = false;
+  tg.add(glow);
+  tg.userData.glow = glow;
 })();
-scene.updateMatrixWorld(true);
-TAB = {
-  g: tg,
-  c: new THREE.Vector3(0, 0, 0.0103).applyMatrix4(tg.matrixWorld),
-  n: new THREE.Vector3(0, 0, 1).transformDirection(tg.matrixWorld),
-  corners: [[-0.206, 0.143], [0.206, 0.143], [-0.206, -0.143], [0.206, -0.143]].map(function (p) {
-    return new THREE.Vector3(p[0], p[1], 0.0103).applyMatrix4(tg.matrixWorld);
-  })
-};
+var TAB_CORNERS = [[-0.206, 0.143], [0.206, 0.143], [-0.206, -0.143], [0.206, -0.143]];
+TAB = { g: tg, c: new THREE.Vector3(), n: new THREE.Vector3(0, 0, 1), corners: [0, 1, 2, 3].map(function () { return new THREE.Vector3(); }) };
+function updateTAB() {
+  tg.updateMatrixWorld(true);
+  TAB.c.set(0, 0, 0.0103).applyMatrix4(tg.matrixWorld);
+  TAB.n.set(0, 0, 1).transformDirection(tg.matrixWorld);
+  TAB_CORNERS.forEach(function (p, i) { TAB.corners[i].set(p[0], p[1], 0.0103).applyMatrix4(tg.matrixWorld); });
+}
 
-// 樣品：JM150-DC 做的雙色手柄，邊緣有一道刮痕
-var sample = grp(bench, 0.27, 0.905, 0.1);
-sample.rotation.y = 0.7;
+// 品檢台（B1）：檢驗燈、三次元量測台、樣品
+var qc = grp(scene, -2.15, 0, -1.45);
+(function () {
+  var steel = mat('#55626d', 0.45, { metalness: 0.3 });
+  mesh(new THREE.BoxGeometry(1.3, 0.05, 0.75), mat('#cfd6da', 0.5), qc, 0, 0.88, 0);
+  [[-0.6, -0.33], [0.6, -0.33], [-0.6, 0.33], [0.6, 0.33]].forEach(function (p) { mesh(new THREE.BoxGeometry(0.05, 0.86, 0.05), steel, qc, p[0], 0.43, p[1]); });
+  // 量測台：花崗岩底座＋門型架
+  mesh(new THREE.BoxGeometry(0.5, 0.1, 0.42), mat('#2c2f33', 0.35), qc, -0.32, 0.955, -0.1);
+  [-0.22, 0.22].forEach(function (dx) { mesh(new THREE.BoxGeometry(0.04, 0.34, 0.06), mat('#e7e9ea', 0.4), qc, -0.32 + dx, 1.17, -0.1); });
+  mesh(new THREE.BoxGeometry(0.5, 0.05, 0.08), mat('#e7e9ea', 0.4), qc, -0.32, 1.36, -0.1);
+  mesh(new THREE.CylinderGeometry(0.012, 0.012, 0.2, 10), mat('#888', 0.3, { metalness: 0.6 }), qc, -0.3, 1.24, -0.1);
+  // 檢驗燈
+  var lampArm = mesh(new THREE.BoxGeometry(0.03, 0.55, 0.03), steel, qc, 0.45, 1.17, -0.3);
+  var head = mesh(new THREE.CylinderGeometry(0.11, 0.13, 0.05, 24), steel, qc, 0.35, 1.44, -0.15);
+  head.rotation.x = 0.35;
+  var bulb = mesh(new THREE.CircleGeometry(0.1, 24), new THREE.MeshBasicMaterial({ color: col('#fff6dc') }), qc, 0.35, 1.415, -0.14, false);
+  bulb.rotation.x = Math.PI / 2 + 0.35;
+  var spot = new THREE.PointLight(0xfff3d6, 0.6, 1.6, 2);
+  spot.position.set(0.3, 1.3, -0.05); qc.add(spot);
+})();
+floorLabel('B1 品檢台', 'DEMO-CMM-03', -2.35, -0.45, 1.3, 0);
+zoneLines(-2.15, -1.35, 1.9, 1.5);
+
+// 樣品：JM150-DC 做的雙色手柄，邊緣有一道刮痕（放在品檢台上）
+var sample = grp(qc, 0.12, 0.93, 0.12);
+sample.rotation.y = 0.5;
 (function () {
   var body = mesh(capsule(0.024, 0.021, 0.15, 18), mat('#3a3f45', 0.5), sample, 0, 0, 0);
   body.rotation.z = Math.PI / 2; body.position.x = 0.075;
@@ -2260,9 +3555,163 @@ sample.rotation.y = 0.7;
   grip.rotation.z = Math.PI / 2; grip.position.x = 0.02;
   var scratch = mesh(new THREE.BoxGeometry(0.045, 0.0025, 0.003), new THREE.MeshBasicMaterial({ color: 0xf4efe6 }), sample, -0.06, 0.0205, 0.006, false);
   scratch.rotation.y = 0.25;
+  sample.scale.setScalar(1.6);
 })();
 
-// 背景：JM150-DC 雙色射出成型機
+// A1 加工展示區：DEMO-CNC-01
+var cnc = grp(scene, -4.3, 0, -1.6);
+(function () {
+  var white = mat('#d9dee1', 0.55), dark = mat('#2b3640', 0.6), blue = mat('#2f6f9f', 0.6);
+  mesh(new THREE.BoxGeometry(1.5, 0.75, 1.1), dark, cnc, 0, 0.375, 0);
+  mesh(new THREE.BoxGeometry(1.5, 1.05, 1.1), white, cnc, 0, 1.275, 0);
+  mesh(new THREE.BoxGeometry(1.5, 0.12, 1.12), blue, cnc, 0, 1.86, 0);
+  // 玻璃門與裡面的主軸、工件
+  var glass = new THREE.Mesh(new THREE.PlaneGeometry(0.8, 0.62), new THREE.MeshStandardMaterial({ color: col('#9fd3ee'), transparent: true, opacity: 0.35, roughness: 0.1, metalness: 0.2 }));
+  glass.position.set(-0.18, 1.3, 0.556); cnc.add(glass);
+  mesh(new THREE.BoxGeometry(0.86, 0.04, 0.02), dark, cnc, -0.18, 1.63, 0.56, false);
+  mesh(new THREE.BoxGeometry(0.86, 0.04, 0.02), dark, cnc, -0.18, 0.97, 0.56, false);
+  mesh(new THREE.CylinderGeometry(0.06, 0.06, 0.3, 16), mat('#9aa3a8', 0.3, { metalness: 0.7 }), cnc, -0.18, 1.45, 0.2);
+  mesh(new THREE.BoxGeometry(0.3, 0.12, 0.25), mat('#c58b3b', 0.4, { metalness: 0.5 }), cnc, -0.18, 1.06, 0.2);
+  // 控制面板
+  var pnl = grp(cnc, 0.55, 1.3, 0.58);
+  mesh(new THREE.BoxGeometry(0.3, 0.42, 0.06), mat('#1b2025', 0.5), pnl, 0, 0, 0);
+  var tex = canvasTex(128, 160, function (g, w, h) {
+    g.fillStyle = '#0c1a14'; g.fillRect(0, 0, w, h);
+    g.fillStyle = '#4ade80'; g.font = '700 20px "Rajdhani",' + CJK; g.fillText('DEMO', 10, 28); g.fillText('CNC-01', 10, 52);
+    g.fillStyle = '#9ae6b4'; g.font = '500 15px ' + CJK; g.fillText('展示模式', 10, 84); g.fillText('刀具停止', 10, 106);
+    for (var i = 0; i < 6; i++) { g.fillStyle = i % 2 ? '#f0b44c' : '#56b6c2'; g.fillRect(10 + i * 18, 130, 12, 12); }
+  });
+  var sc = new THREE.Mesh(new THREE.PlaneGeometry(0.25, 0.32), new THREE.MeshBasicMaterial({ map: tex }));
+  sc.position.z = 0.032; pnl.add(sc);
+  // 銘牌
+  var plt = canvasTex(256, 64, function (g, w, h) {
+    g.fillStyle = '#2f6f9f'; g.fillRect(0, 0, w, h);
+    g.fillStyle = '#fff'; g.font = '700 34px "Rajdhani",' + CJK; g.textBaseline = 'middle'; g.fillText('DEMO-CNC-01', 14, 33);
+  });
+  var pl = new THREE.Mesh(new THREE.PlaneGeometry(0.62, 0.155), new THREE.MeshBasicMaterial({ map: plt }));
+  pl.position.set(-0.15, 1.86, 0.565); cnc.add(pl);
+})();
+floorLabel('A1 加工展示區', 'DEMO-CNC-01', -4.35, -0.35, 1.5, 0);
+zoneLines(-4.25, -1.35, 2.3, 1.7);
+
+// 交接看板
+var board = grp(scene, 2.35, 0, -1.9);
+(function () {
+  var leg = mat('#8a949b', 0.4, { metalness: 0.5 });
+  [-0.68, 0.68].forEach(function (dx) {
+    mesh(new THREE.BoxGeometry(0.04, 1.9, 0.04), leg, board, dx, 0.95, 0);
+    mesh(new THREE.BoxGeometry(0.06, 0.03, 0.5), leg, board, dx, 0.015, 0);
+  });
+  mesh(new THREE.BoxGeometry(1.46, 1.0, 0.04), mat('#c7ced3', 0.4), board, 0, 1.35, 0);
+  var tex = canvasTex(512, 350, function (g, w, h) {
+    g.fillStyle = '#f7f8f6'; g.fillRect(0, 0, w, h);
+    g.fillStyle = '#1d4ed8'; g.font = '800 36px ' + CJK; g.textBaseline = 'top'; g.fillText('換班交接表', 22, 16);
+    g.fillStyle = '#6b7280'; g.font = '600 20px "Rajdhani",' + CJK; g.fillText('SHIFT HANDOVER  16:50', 250, 26);
+    var rows = ['當班進度', '未完成事項', '異常追蹤編號', '待確認文件', '下一班負責人'];
+    rows.forEach(function (r, i) {
+      var y = 78 + i * 52;
+      g.strokeStyle = '#cbd5e1'; g.lineWidth = 2; g.strokeRect(22, y, 34, 34);
+      g.fillStyle = '#111827'; g.font = '600 26px ' + CJK; g.fillText(r, 70, y + 3);
+      g.strokeStyle = '#94a3b8'; g.beginPath(); g.moveTo(250, y + 32); g.lineTo(488, y + 32); g.stroke();
+    });
+    g.fillStyle = '#ef4444'; g.beginPath(); g.arc(470, 40, 12, 0, Math.PI * 2); g.fill();
+  });
+  var face = new THREE.Mesh(new THREE.PlaneGeometry(1.38, 0.93), new THREE.MeshStandardMaterial({ map: tex, roughness: 0.5 }));
+  face.position.set(0, 1.35, 0.022); board.add(face);
+  mesh(new THREE.BoxGeometry(1.3, 0.03, 0.08), leg, board, 0, 0.83, 0.04);
+})();
+floorLabel('交接看板', 'SHIFT HANDOVER', 2.2, -0.45, 1.3, 0);
+
+// 員工餐廳：打菜台、餐盒（綠色＝無豬肉、黃色＝素食）、中文菜單、祈禱室指示
+var canteen = grp(scene, 4.75, 0, -1.75);
+(function () {
+  var steel = mat('#b8c1c7', 0.3, { metalness: 0.6 });
+  mesh(new THREE.BoxGeometry(2.1, 0.88, 0.8), steel, canteen, 0, 0.44, 0);
+  mesh(new THREE.BoxGeometry(2.14, 0.04, 0.84), mat('#d5dbdf', 0.25, { metalness: 0.6 }), canteen, 0, 0.9, 0);
+  // 保溫餐盆
+  [['#b5562f', -0.75], ['#e2b23c', -0.25], ['#5f9b4c', 0.25], ['#8a4a2a', 0.75]].forEach(function (f) {
+    mesh(new THREE.BoxGeometry(0.44, 0.05, 0.34), mat('#8f989e', 0.25, { metalness: 0.7 }), canteen, f[1], 0.935, -0.12);
+    mesh(new THREE.BoxGeometry(0.4, 0.03, 0.3), mat(f[0], 0.8), canteen, f[1], 0.96, -0.12, false);
+  });
+  // 防護玻璃
+  var g2 = new THREE.Mesh(new THREE.PlaneGeometry(2.0, 0.34), new THREE.MeshStandardMaterial({ color: col('#cfefff'), transparent: true, opacity: 0.25, roughness: 0.05 }));
+  g2.position.set(0, 1.2, 0.12); g2.rotation.x = -0.3; canteen.add(g2);
+  // 前緣的餐盒（綠、黃標籤）
+  for (var i = 0; i < 8; i++) {
+    var x = -0.86 + i * 0.245, green = i < 5;
+    mesh(new THREE.BoxGeometry(0.19, 0.06, 0.14), mat('#f2efe8', 0.6), canteen, x, 0.95, 0.28);
+    mesh(new THREE.BoxGeometry(0.1, 0.004, 0.06), new THREE.MeshBasicMaterial({ color: col(green ? '#3ccf6e' : '#f0c03c') }), canteen, x, 0.983, 0.28, false);
+  }
+  // 牆上的中文菜單
+  var tex = canvasTex(512, 300, function (g, w, h) {
+    g.fillStyle = '#25303a'; g.fillRect(0, 0, w, h);
+    g.fillStyle = '#f6dcae'; g.font = '800 40px ' + CJK; g.textBaseline = 'top'; g.fillText('今日菜單', 24, 18);
+    var items = [['滷肉飯', '#f0c03c', false], ['宮保雞丁', '#3ccf6e', true], ['素炒高麗菜', '#f0c03c', true], ['紅燒魚', '#3ccf6e', true], ['糖醋排骨', '#f0c03c', false]];
+    items.forEach(function (it, k) {
+      var y = 82 + k * 42;
+      g.fillStyle = '#f4f0ea'; g.font = '600 30px ' + CJK; g.fillText(it[0], 60, y);
+      g.fillStyle = it[2] ? it[1] : 'rgba(255,255,255,0.18)';
+      g.beginPath(); g.arc(36, y + 16, 9, 0, Math.PI * 2); g.fill();
+      g.fillStyle = '#98a3b0'; g.font = '600 26px "Rajdhani",' + CJK; g.fillText('$ ' + (70 + k * 15), 380, y + 2);
+    });
+  });
+  var menu = new THREE.Mesh(new THREE.PlaneGeometry(1.5, 0.88), new THREE.MeshBasicMaterial({ map: tex }));
+  menu.position.set(0, 1.95, -0.95); canteen.add(menu);
+  // 祈禱室指示牌
+  var sign = canvasTex(256, 96, function (g, w, h) {
+    g.fillStyle = '#2f8f74'; g.fillRect(0, 0, w, h);
+    g.fillStyle = '#fff'; g.font = '700 30px ' + CJK; g.textBaseline = 'middle'; g.fillText('祈禱室 →', 16, 32);
+    g.font = '600 24px ' + CJK; g.fillText('B 棟 2 樓', 16, 72);
+  });
+  var sg = new THREE.Mesh(new THREE.PlaneGeometry(0.6, 0.225), new THREE.MeshBasicMaterial({ map: sign }));
+  sg.position.set(1.35, 1.75, -0.95); canteen.add(sg);
+  // 餐桌與圓凳
+  var tbl = grp(scene, 5.85, 0, -0.55);
+  mesh(new THREE.BoxGeometry(0.85, 0.04, 0.6), mat('#c98f5a', 0.6), tbl, 0, 0.74, 0);
+  mesh(new THREE.CylinderGeometry(0.04, 0.05, 0.72, 10), mat('#444', 0.5), tbl, 0, 0.36, 0);
+  [[-0.32, 0.5], [0.32, 0.5], [-0.32, -0.5], [0.32, -0.5]].forEach(function (p) {
+    mesh(new THREE.CylinderGeometry(0.15, 0.15, 0.05, 16), mat('#2f6f9f', 0.6), tbl, p[0], 0.45, p[1] * 0.75);
+    mesh(new THREE.CylinderGeometry(0.03, 0.03, 0.43, 8), mat('#444', 0.5), tbl, p[0], 0.215, p[1] * 0.75);
+  });
+})();
+floorLabel('員工餐廳', '午休 12:00–13:00', 4.4, -0.4, 1.3, 0);
+
+// 宿舍（下班後）：隔間牆、床、書桌、檯燈、日記本
+var dorm = grp(scene, 0, 0, 0);
+(function () {
+  var wall = mat('#33404c', 0.9);
+  mesh(new THREE.BoxGeometry(0.1, 2.4, 2.3), wall, dorm, 6.8, 1.2, FZ0 + 1.15, false);
+  var wood = mesh(new THREE.PlaneGeometry(FX1 - 6.85, 2.3), mat('#6b4a32', 0.8), dorm, (6.85 + FX1) / 2, 0.003, FZ0 + 1.15, false);
+  wood.rotation.x = -Math.PI / 2;
+  // 床
+  mesh(new THREE.BoxGeometry(0.95, 0.35, 1.9), mat('#5b4636', 0.7), dorm, 8.55, 0.175, -1.75);
+  mesh(new THREE.BoxGeometry(0.9, 0.12, 1.85), mat('#e8e2d6', 0.9), dorm, 8.55, 0.41, -1.75);
+  mesh(new THREE.BoxGeometry(0.88, 0.08, 1.0), mat('#4f7fa8', 0.9), dorm, 8.55, 0.49, -1.3);
+  mesh(new THREE.BoxGeometry(0.55, 0.1, 0.3), mat('#ffffff', 0.9), dorm, 8.55, 0.52, -2.45);
+  // 書桌、椅子
+  mesh(new THREE.BoxGeometry(1.0, 0.04, 0.55), mat('#c98f5a', 0.6), dorm, 7.55, 0.74, -2.42);
+  [[-0.46, -0.24], [0.46, -0.24], [-0.46, 0.24], [0.46, 0.24]].forEach(function (p) { mesh(new THREE.BoxGeometry(0.04, 0.72, 0.04), mat('#5a4030', 0.6), dorm, 7.55 + p[0], 0.36, -2.42 + p[1]); });
+  mesh(new THREE.BoxGeometry(0.42, 0.04, 0.42), mat('#2f6f9f', 0.6), dorm, 7.2, 0.45, -1.85);
+  // 檯燈
+  mesh(new THREE.CylinderGeometry(0.07, 0.08, 0.02, 16), mat('#222', 0.4), dorm, 7.9, 0.77, -2.55);
+  mesh(new THREE.CylinderGeometry(0.01, 0.01, 0.34, 8), mat('#222', 0.4), dorm, 7.9, 0.94, -2.55);
+  DAY.lampM = new THREE.MeshBasicMaterial({ color: col('#7a6a50') });
+  mesh(new THREE.ConeGeometry(0.1, 0.12, 20, 1, true), DAY.lampM, dorm, 7.85, 1.1, -2.5, false);
+  DAY.lamp = new THREE.PointLight(0xffb36b, 0, 3.2, 2);
+  DAY.lamp.position.set(7.8, 1.05, -2.35); dorm.add(DAY.lamp);
+  // 日記本（打開）
+  var pg = mat('#f4efe4', 0.9);
+  var b1 = mesh(new THREE.BoxGeometry(0.17, 0.012, 0.23), pg, dorm, 7.45, 0.768, -2.38); b1.rotation.z = 0.06;
+  var b2 = mesh(new THREE.BoxGeometry(0.17, 0.012, 0.23), pg, dorm, 7.62, 0.768, -2.38); b2.rotation.z = -0.06;
+  mesh(new THREE.BoxGeometry(0.36, 0.006, 0.25), mat('#2f8f74', 0.6), dorm, 7.535, 0.761, -2.38);
+  // 小窗
+  var w = new THREE.Mesh(new THREE.PlaneGeometry(0.9, 0.6), DAY.winM); w.position.set(8.1, 1.75, FZ0 + 0.005); dorm.add(w);
+})();
+floorLabel('員工宿舍', '下班後', 7.65, -0.45, 1.2, 0);
+zoneLines(-0.35, -1.55, 3.2, 1.6);
+floorLabel('JM150-DC', '射出成型區', -1.45, -0.45, 1.3, 0);
+
+// JM150-DC 雙色射出成型機（射出成型區）
 var machine = grp(scene, -0.35, 0, -1.75);
 machine.rotation.y = 0.08;
 var MACH = {};
@@ -2329,7 +3778,7 @@ function drawPanel(alarm, blink) {
   MACH.panelTex.needsUpdate = true;
 }
 function updateMachine(t) {
-  var alarm = storyIdx === 6 || (storyIdx === 7 && !km.approved);
+  var alarm = storyIdx === S_ALARM || (storyIdx === S_MASTER && !km.approved);
   var blink = Math.floor(t * 2.4) % 2 === 0;
   var key2 = alarm + '|' + (alarm ? blink : '');
   if (key2 !== MACH.alarm) { MACH.alarm = key2; drawPanel(alarm, blink); }
@@ -2576,8 +4025,24 @@ function setJoints(t, look, dt) {
   J.lSh.position.y = J.lSh.userData.baseY + br * 0.003 + cur.shrug * 0.032;
   J.rSh.position.y = J.rSh.userData.baseY + br * 0.003 + cur.shrug * 0.032;
   J.lHip.rotation.z -= sway * 0.02; J.rHip.rotation.z -= sway * 0.02;
+  var rTw = cur.rT;
+  if (walkW > 0.01) {
+    var sn = Math.sin(gaitP), cs = Math.cos(gaitP), gw = walkW;
+    J.lHip.rotation.x += -0.42 * sn * gw;
+    J.rHip.rotation.x += 0.42 * sn * gw;
+    J.lKn.rotation.x += (0.06 + 0.75 * Math.pow(Math.max(0, cs), 1.4)) * gw;
+    J.rKn.rotation.x += (0.06 + 0.75 * Math.pow(Math.max(0, -cs), 1.4)) * gw;
+    J.lAn.rotation.x += -0.2 * Math.max(0, cs) * gw;
+    J.rAn.rotation.x += -0.2 * Math.max(0, -cs) * gw;
+    J.hips.position.y -= 0.03 * Math.abs(sn) * gw;
+    J.hips.rotation.y += 0.07 * sn * gw;
+    J.spine.rotation.y -= 0.09 * sn * gw;
+    J.spine.rotation.x += 0.05 * gw;
+    rTw = [cur.rT[0], cur.rT[1], cur.rT[2] + 0.15 * sn * gw];
+  }
   var wl = solveArm(armL, cur.lT, cur.lP).clone();
-  solveArm(armR, cur.rT, cur.rP);
+  wristL.copy(wl);
+  solveArm(armR, rTw, cur.rP);
 
   // 手指
   [[armL, cur.lCurl, cur.lCurl, cur.lThumb], [armR, cur.rCurl, cur.rIdx, cur.rThumb]].forEach(function (a) {
@@ -2598,6 +4063,8 @@ function setJoints(t, look, dt) {
   bookParts.front.g.rotation.y = -op * 1.35;
   bookParts.back.g.rotation.y = op * 1.35;
   bookParts.inner.visible = op > 0.05;
+  book.visible = cur.bAbs > 0.35;
+  benchBook.visible = !book.visible;
 
   // 視線
   H.getWorldPosition(headPos);
@@ -2605,6 +4072,9 @@ function setJoints(t, look, dt) {
   var T;
   if (lookOverride && now < lookOverride.until) {
     T = tmpV.set(lookOverride.x, lookOverride.y, lookOverride.z);
+  } else if (walk && !walk.turning) {
+    T = tmpV.set(Math.sin(budi.rotation.y), 0, Math.cos(budi.rotation.y)).multiplyScalar(3).add(budi.position);
+    T.y = 1.45;
   } else if (look === 'book') {
     book.getWorldPosition(tmpV); tmpV.y += 0.05;
     T = tmpV;
@@ -2693,9 +4163,209 @@ function setJoints(t, look, dt) {
 
 
 /* =========================================================
-   點擊 3D 物件：Budi、手冊、平板、樣品、機台
+   Budi 走動：工作站、走路、手上的平板
    ========================================================= */
-var pickables = [budi, tg, sample, machine];
+var V3 = THREE.Vector3;
+// 每個地點：Budi 站的位置、面向的設備、鏡頭從哪一側看（side）
+var STATIONS = {
+  home:    { x: 0.34,  z: -0.04, yaw: -0.3, side: 1 },
+  machine: { x: 0.95,  z: -0.78, face: [0.73, -1.4], side: 1 },
+  cnc:     { x: -3.4,  z: -0.5,  face: [-3.75, -1.05], side: 1 },
+  qc:      { x: -1.95, z: -0.58, face: [-2.03, -1.33], side: 1 },
+  board:   { x: 2.2,   z: -0.82, face: [2.35, -1.9], side: -1 },
+  canteen: { x: 4.5,   z: -0.68, face: [4.6, -1.45], side: 1 },
+  dorm:    { x: 7.45,  z: -1.55, face: [7.5, -2.4], side: 1 }
+};
+Object.keys(STATIONS).forEach(function (k) {
+  var S = STATIONS[k];
+  if (S.face) S.yaw = Math.atan2(S.face[0] - S.x, S.face[1] - S.z);
+});
+// 每個時段平板在哪：use＝舉在胸前操作、park＝放回工作桌的座上、carry＝夾在左手臂
+var STEP_TAB = ['use', 'park', 'use', 'use', 'use', 'use', 'use', 'use', 'use', 'carry'];
+var budiAt = 'home', tabMode = 'use';
+function angDiff(a, b) { var d = a - b; while (d > Math.PI) d -= Math.PI * 2; while (d < -Math.PI) d += Math.PI * 2; return d; }
+function dampAng(a, b, k, dt) { return a + angDiff(b, a) * (1 - Math.exp(-k * dt)); }
+
+/* ---------- 平板的三種位置 ---------- */
+var wristL = new V3();
+var ONE = new V3(1, 1, 1);
+var USE_P = new V3(0, 0.2, 0.31);
+var USE_Q = new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(
+  new V3(-1, 0, 0), new V3(0, 0.47, 0.88).normalize(), new V3(0, 0.88, -0.47).normalize()));
+var CARRY_Q = new THREE.Quaternion().setFromEuler(new THREE.Euler(0, 0.9, Math.PI / 2, 'XYZ'));
+var CARRY_OFF = new V3(0.068, 0.05, -0.086);
+var USE = {
+  lT: [0.152, 0.17, 0.27], lP: [1, -1, -0.3], lWr: [0.35, -1.0, 0.25],
+  rT: [-0.152, 0.17, 0.27], rP: [-1, -1, -0.3], rWr: [0.35, 1.0, -0.25],
+  lCurl: 0.6, rCurl: 0.6, rIdx: 0.55, lThumb: 0.3, rThumb: 0.3,
+  head: [0.26, 0, 0], neck: [0.08, 0, 0]
+};
+var _tp = new V3(), _tq = new THREE.Quaternion(), _ts = new V3(), _tm = new THREE.Matrix4(), _tl = new THREE.Matrix4(), _cp = new V3();
+var tabSnap = true, tabSettled = false, tabModeNow = 'use', tabModeAt = 0;
+function tabletTarget() {
+  var mode = (gesture && gesture.name === 'read') ? 'park' : tabMode;
+  if (walk) mode = 'carry';
+  if (mode === 'park' && budiAt !== 'home') mode = 'carry';
+  if (mode === 'park') {
+    dockSlot.updateMatrixWorld(true);
+    dockSlot.matrixWorld.decompose(_tp, _tq, _ts);
+    return mode;
+  }
+  J.spine.updateMatrixWorld(true);
+  if (mode === 'use') _tl.compose(USE_P, USE_Q, ONE);
+  else { _cp.copy(wristL).add(CARRY_OFF); _tl.compose(_cp, CARRY_Q, ONE); }
+  _tm.multiplyMatrices(J.spine.matrixWorld, _tl);
+  _tm.decompose(_tp, _tq, _ts);
+  return mode;
+}
+function updateTablet(dt) {
+  budi.updateMatrixWorld(true);
+  var m = tabletTarget();
+  if (m !== tabModeNow) { tabModeNow = m; tabModeAt = tAll; }
+  if (tabSnap) { tg.position.copy(_tp); tg.quaternion.copy(_tq); tabSnap = false; }
+  else {
+    // 換位置時慢慢移過去；移好之後就黏在手上
+    var k = 1 - Math.exp(-(tAll - tabModeAt < 0.9 ? 8 : 60) * dt);
+    tg.position.lerp(_tp, k); tg.quaternion.slerp(_tq, k);
+  }
+  tabSettled = tabModeNow !== 'carry' && tg.position.distanceTo(_tp) < 0.015;
+  tg.userData.glow.visible = tabModeNow !== 'carry';
+  updateTAB();
+}
+
+/* ---------- 走路 ---------- */
+var walk = null, walkW = 0, gaitP = 0, WALK_V = 1.55;
+var lastBudi = new V3().copy(budi.position);
+function pathTo(st) {
+  var B = STATIONS[st], p0 = budi.position.clone(), pts = [p0];
+  if (Math.abs(p0.x - B.x) > 0.05) {
+    if (Math.abs(p0.z - AISLE_Z) > 0.05) pts.push(new V3(p0.x, 0, AISLE_Z));
+    pts.push(new V3(B.x, 0, AISLE_Z));
+  }
+  pts.push(new V3(B.x, 0, B.z));
+  var len = 0;
+  for (var k = 1; k < pts.length; k++) len += pts[k].distanceTo(pts[k - 1]);
+  return { pts: pts, len: len };
+}
+function walkTo(st, i) {
+  return new Promise(function (res) {
+    if (walk) { var old = walk; walk = null; old.res(false); }
+    var P = pathTo(st);
+    walk = { pts: P.pts, len: P.len, s: 0, st: st, i: i, res: res, turning: P.len < 0.02, t: 0 };
+    $('#skip-walk').hidden = false;
+  });
+}
+function arrive() {
+  var w = walk;
+  walk = null;
+  $('#skip-walk').hidden = true;
+  budiAt = w.st;
+  tabMode = STEP_TAB[storyIdx];
+  if (state.view === 'follow') setView('both');
+  w.res(true);
+}
+function teleport(st) {
+  var S = STATIONS[st];
+  budi.position.set(S.x, 0, S.z);
+  budi.rotation.y = S.yaw;
+  budiAt = st;
+  walkW = 0;
+  tabSnap = true;
+}
+function skipWalk() {
+  if (!walk) return;
+  touch();
+  teleport(walk.st);
+  dcTween(DC.to, 0);
+  setView('both', true);
+  arrive();
+}
+$('#skip-walk').addEventListener('click', skipWalk);
+function updateWalk(dt) {
+  if (!walk) { walkW = damp(walkW, 0, 7, dt); return; }
+  if (!walk.turning) {
+    var ramp = Math.min(1, 0.35 + walk.s / 0.6, 0.3 + (walk.len - walk.s) / 0.7);
+    var ds = WALK_V * ramp * dt;
+    walk.s = Math.min(walk.len, walk.s + ds);
+    var acc = 0, P = walk.pts;
+    for (var k = 1; k < P.length; k++) {
+      var L = P[k].distanceTo(P[k - 1]);
+      if (walk.s <= acc + L || k === P.length - 1) {
+        var u = L > 1e-6 ? Math.min(1, (walk.s - acc) / L) : 1;
+        budi.position.lerpVectors(P[k - 1], P[k], u);
+        if (L > 1e-6) budi.rotation.y = dampAng(budi.rotation.y, Math.atan2(P[k].x - P[k - 1].x, P[k].z - P[k - 1].z), 9, dt);
+        break;
+      }
+      acc += L;
+    }
+    gaitP += ds / 0.7 * Math.PI;
+    walkW = damp(walkW, 1, 8, dt);
+    if (walk.s >= walk.len - 1e-4) walk.turning = true;
+  } else {
+    walkW = damp(walkW, 0, 9, dt);
+    var S = STATIONS[walk.st];
+    budi.rotation.y = dampAng(budi.rotation.y, S.yaw, 6, dt);
+    walk.t += dt;
+    if (Math.abs(angDiff(budi.rotation.y, S.yaw)) < 0.04 || walk.t > 1.3) arrive();
+  }
+}
+// 鏡頭跟著 Budi 平移（保留使用者自己轉的角度）
+var _bd = new V3();
+function followCam() {
+  _bd.subVectors(budi.position, lastBudi);
+  lastBudi.copy(budi.position);
+  if (_bd.lengthSq() < 1e-10 || _bd.lengthSq() > 4) return;   // 瞬移時不跟（之後會直接切鏡頭）
+  if (!walk && state.view !== 'follow') return;
+  controls.target.add(_bd); camera.position.add(_bd);
+  if (camAnim) { camAnim.fT.add(_bd); camAnim.tT.add(_bd); camAnim.fP.add(_bd); camAnim.tP.add(_bd); }
+}
+
+travelHook = function (i, walkOk) {
+  var st = STEP_STATION[i];
+  if (st === budiAt && !walk) { tabMode = STEP_TAB[i]; return Promise.resolve(true); }
+  if (!walkOk || reduceMotion) {
+    if (walk) { var old = walk; walk = null; $('#skip-walk').hidden = true; old.res(false); }
+    teleport(st);
+    tabMode = STEP_TAB[i];
+    setView(i === 1 ? 'budi' : 'both', true);
+    return Promise.resolve(true);
+  }
+  tabMode = 'carry';
+  var p = walkTo(st, i);
+  dcTween(tMin(STEPS[i].time), Math.max(1.1, walk.len / WALK_V + 0.8));
+  bExpr('neutral');
+  bView('follow');
+  return p;
+};
+
+/* ---------- 時間與燈光：早上偏冷白、中午最亮、傍晚轉橘、下班後點起宿舍檯燈 ---------- */
+var LIGHTS = [
+  [480, '#fff0de', 1.75, 0.62, '#9fd3ee'],
+  [720, '#fffaf2', 2.0, 0.72, '#c4e9ff'],
+  [1000, '#ffd9ac', 1.7, 0.56, '#ffd49a'],
+  [1080, '#ff9a5c', 1.15, 0.36, '#34456e']
+];
+var _c1 = new THREE.Color(), _c2 = new THREE.Color(), dayKey = -1;
+function applyDay(m) {
+  var mk = Math.round(m);
+  if (mk === dayKey) return;
+  dayKey = mk;
+  var a = LIGHTS[0], b = LIGHTS[LIGHTS.length - 1];
+  for (var k = 0; k < LIGHTS.length - 1; k++) if (m >= LIGHTS[k][0] && m <= LIGHTS[k + 1][0]) { a = LIGHTS[k]; b = LIGHTS[k + 1]; break; }
+  var u = b[0] === a[0] ? 0 : Math.max(0, Math.min(1, (m - a[0]) / (b[0] - a[0])));
+  key.color.copy(col(a[1])).lerp(_c1.copy(col(b[1])), u);
+  key.intensity = a[2] + (b[2] - a[2]) * u;
+  hemi.intensity = a[3] + (b[3] - a[3]) * u;
+  DAY.winM.color.copy(col(a[4])).lerp(_c2.copy(col(b[4])), u);
+  var lamp = Math.max(0, Math.min(1, (m - 1050) / 30));
+  DAY.lamp.intensity = lamp * 2.2;
+  DAY.lampM.color.copy(col('#7a6a50')).lerp(_c1.copy(col('#ffe2a8')), lamp);
+}
+
+/* =========================================================
+   點擊 3D 物件：Budi、手冊、平板、樣品、機台、各區設備
+   ========================================================= */
+var pickables = [budi, tg, sample, machine, benchBook, cnc, canteen, board, dorm, qc];
 function pick(e) {
   var r = renderer.domElement.getBoundingClientRect();
   ndc.set(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1);
@@ -2704,10 +4374,16 @@ function pick(e) {
   if (!hits.length) return null;
   var o = hits[0].object;
   while (o) {
-    if (o === book) return 'book';
+    if (o === book && book.visible) return 'book';
+    if (o === benchBook) return 'book';
     if (o === tg) return 'tablet';
     if (o === sample) return 'sample';
     if (o === machine) return 'machine';
+    if (o === cnc) return 'cnc';
+    if (o === canteen) return 'canteen';
+    if (o === board) return 'board';
+    if (o === dorm) return 'dorm';
+    if (o === qc) return 'qc';
     if (o === budi) return 'budi';
     o = o.parent;
   }
@@ -2715,13 +4391,19 @@ function pick(e) {
 }
 var pokeN = 0;
 async function poke(kind) {
-  if (kind === 'tablet' && isNarrow()) { openModal(); return; }
+  if (walk) return;
+  if (kind === 'tablet' && isNarrow() && tabSettled) { openModal(); return; }
+  if (kind === 'qc') kind = 'sample';
   var my = ++token;
   state.busy = true; touch();
   var line, ex, gs;
-  if (kind === 'book') { line = LINES.book; ex = 'confused'; gs = 'read'; }
+  if (kind === 'book') { line = LINES.book; ex = 'confused'; gs = budiAt === 'home' ? 'read' : null; }
+  else if (kind === 'cnc') { line = LINES.cncPoke; ex = 'aha'; gs = 'point'; }
+  else if (kind === 'canteen') { line = LINES.food; ex = storyIdx >= 4 ? 'happy' : 'confused'; gs = 'point'; }
+  else if (kind === 'board') { line = LINES.board; ex = 'focused'; gs = 'point'; }
+  else if (kind === 'dorm') { line = LINES.dorm; ex = 'happy'; gs = null; }
   else if (kind === 'tablet') { line = LINES.tablet; ex = 'hopeful'; gs = 'point'; }
-  else if (kind === 'sample') { line = LINES.sample; ex = 'worried'; gs = 'point'; }
+  else if (kind === 'sample') { line = LINES.sample; ex = 'worried'; gs = 'point'; if (storyIdx === 5 && !G[5].hit) { G[5].hit = true; renderGame(); } }
   else if (kind === 'machine') { line = LINES.machine; ex = 'aha'; gs = 'nod'; }
   else {
     var opts = [[LINES.poke1, 'hopeful', 'nod'], [LINES.poke2, 'happy', null], [LINES.poke3, 'aha', null]];
@@ -2741,12 +4423,15 @@ async function poke(kind) {
 /* =========================================================
    鏡頭
    ========================================================= */
-controls.minAzimuthAngle = -0.8;
-controls.maxAzimuthAngle = 0.6;
-controls.maxDistance = 6;
-controls.minDistance = 0.45;
+controls.maxDistance = 30;
+controls.minDistance = 0.35;
+controls.maxPolarAngle = 1.6;
 var view = { w: 1, h: 1, ox: 0, oy: 0, fx: 0, fy: 0, fw: 1, fh: 1 };
-var V3 = THREE.Vector3;
+function botCut() {
+  // 電腦版：左下角的時鐘會蓋住畫面下緣
+  if (isNarrow()) return 0;
+  return Math.max(0, view.h - $('#dayclock').getBoundingClientRect().top);
+}
 function hdrCut() {
   // 電腦版：作品卡蓋住左上角，看平板時把畫面往下移開
   if (isNarrow()) return 0;
@@ -2754,23 +4439,47 @@ function hdrCut() {
 }
 function tabletDist() {
   var tanH = Math.tan(camera.fov * Math.PI / 360);
-  var hFit = 0.155 / (tanH * (view.fh - hdrCut()) / view.h);
-  var wFit = 0.22 / (tanH * view.fw / view.h);
-  return Math.max(hFit, wFit) * 1.34;
+  var hFit = 0.155 * TAB_S / (tanH * (view.fh - hdrCut() - botCut()) / view.h);
+  var wFit = 0.22 * TAB_S / (tanH * view.fw / view.h);
+  return Math.max(hFit, wFit) * 1.12;
+}
+function budiAxes() {
+  var y = budi.rotation.y, S = STATIONS[budiAt] || STATIONS.home;
+  return { f: new V3(Math.sin(y), 0, Math.cos(y)), r: new V3(-Math.cos(y), 0, Math.sin(y)).multiplyScalar(S.side || 1), S: S };
 }
 var VIEWS = {
-  both: function () { return { t: new V3(-0.12, 0.98, 0.05), dir: new V3(0.12, 0.2, 1), d: isNarrow() ? 5.0 : 4.0 }; },
-  budi: function () { return { t: new V3(0.32, 1.38, -0.04), dir: new V3(-0.22, 0.12, 1), d: isNarrow() ? 3.0 : 2.35 }; },
+  both: function () {
+    if (budiAt === 'home' && !walk) return { t: new V3(-0.12, 0.98, 0.05), dir: new V3(0.12, 0.2, 1), d: isNarrow() ? 5.0 : 4.0 };
+    var A = budiAxes(), bp = budi.position;
+    var fp = new V3(A.S.face[0], 1.0, A.S.face[1]);
+    var t = new V3(bp.x, 1.1, bp.z).lerp(fp, 0.35);
+    var dir = A.f.clone().multiplyScalar(-0.85).addScaledVector(A.r, 0.6).add(new V3(0, 0.5, 0));
+    return { t: t, dir: dir, d: isNarrow() ? 4.6 : 3.6 };
+  },
+  budi: function () {
+    if (budiAt === 'home' && !walk) return { t: new V3(0.32, 1.38, -0.04), dir: new V3(-0.22, 0.12, 1), d: isNarrow() ? 3.0 : 2.35 };
+    var A = budiAxes(), bp = budi.position;
+    var dir = A.f.clone().multiplyScalar(0.5).add(A.r).add(new V3(0, 0.14, 0));
+    return { t: new V3(bp.x, 1.38, bp.z), dir: dir, d: isNarrow() ? 3.0 : 2.35 };
+  },
+  factory: function () { return { t: new V3(1.7, 0.2, -0.4), dir: new V3(0.0, 0.8, 1), d: isNarrow() ? 34 : 25 }; },
+  follow: function () {
+    var bp = budi.position;
+    return { t: new V3(bp.x, 0.95, bp.z - 0.3), dir: new V3(0.06, 0.5, 1), d: isNarrow() ? 8 : 6.4 };
+  },
+  // 看平板＝從 Budi 的眼睛看出去（鏡頭沿著螢幕法線，畫面才是正的）
   tablet: function () {
     var d = tabletDist(), dir = TAB.n.clone().normalize();
     var up = new V3(0, 1, 0).addScaledVector(dir, -dir.y).normalize();
     var perPx = 2 * d * Math.tan(camera.fov * Math.PI / 360) / view.h;
-    return { t: TAB.c.clone().addScaledVector(up, hdrCut() / 2 * perPx), dir: dir, d: d };
+    return { t: TAB.c.clone().addScaledVector(up, (hdrCut() - botCut()) / 2 * perPx), dir: dir, d: d };
   }
 };
 var camAnim = null;
 function setView(name, instant) {
   state.view = name;
+  // 看平板時，電腦版的時鐘縮小，讓出畫面
+  document.body.classList.toggle('tabview', name === 'tablet');
   var v = VIEWS[name]();
   var toT = v.t;
   var toP = toT.clone().add(v.dir.normalize().multiplyScalar(v.d));
@@ -2787,9 +4496,10 @@ function resize() {
   var hdr = $('.hdr').getBoundingClientRect();
   if (narrow) {
     view.fx = 0; view.fw = w;
-    view.fy = hdr.bottom; view.fh = Math.max(120, panel.top - hdr.bottom);
+    var ctop = $('#dayclock').getBoundingClientRect().top;
+    view.fy = hdr.bottom; view.fh = Math.max(120, Math.min(panel.top, ctop) - hdr.bottom);
   } else {
-    view.fx = 0; view.fw = panel.left; view.fy = 0; view.fh = h;
+    view.fx = 0; view.fw = root.dataset.sheet === 'min' ? w : panel.left; view.fy = 0; view.fh = h;
   }
   view.ox = w / 2 - (view.fx + view.fw / 2);
   view.oy = h / 2 - (view.fy + view.fh / 2);
@@ -2838,7 +4548,7 @@ function homography(w, h, P) {
 }
 var _pv = new THREE.Vector3(), _cv = new THREE.Vector3(), lastMat = '';
 function positionScreen() {
-  if (!modal.hidden) { wrap.classList.add('hide'); return; }
+  if (!modal.hidden || !tabSettled) { wrap.classList.add('hide'); return; }
   _cv.copy(camera.position).sub(TAB.c);
   var facing = _cv.dot(TAB.n) > 0.02;
   var pts = [], ok2 = facing;
@@ -2868,26 +4578,49 @@ function positionOverlays() {
   var narrow = isNarrow();
   var hdr = $('.hdr').getBoundingClientRect();
   var panel = $('.panel').getBoundingClientRect();
+  var tools = $('#tools').getBoundingClientRect(), clockR = $('#dayclock').getBoundingClientRect();
+  // 手機：對話框不能伸到右側的鏡頭按鈕底下
+  var toolsOpen = !$('#tools').classList.contains('closed');
+  var right = narrow ? (toolsOpen ? Math.min(view.w, tools.left - 6) : view.w) : panel.left;
+  var lim = Math.min(320, right - 24);
+  // 電腦／平板：Budi 的頭在作品卡旁邊時，對話框縮窄塞進作品卡和面板之間
+  var gapR = right - hdr.right - 26, prevH = bubble.offsetHeight || 80;
+  if (!narrow && y - prevH < hdr.bottom + 6 && x + 50 - 160 < hdr.right + 8 && gapR >= 190) lim = Math.min(lim, gapR);
+  bubble.style.maxWidth = Math.max(150, lim) + 'px';
   var bw = bubble.offsetWidth, bh = bubble.offsetHeight;
-  var right = narrow ? view.w : panel.left;
+  var floorY = narrow ? Math.min(panel.top, clockR.top) : Math.min(view.h, clockR.top + 28, tools.top + 28);
   var off = x < view.fx + 10 || x > right - 10 || y > view.fy + view.fh;
   var docked = off;
-  var bx, by;
+  var bx, by, side = false;
   if (docked) {
     // Budi 不在畫面上（例如看平板時），對話框停在左下角
     bx = 16 + (narrow ? 0 : 4);
-    by = (narrow ? panel.top - 12 : view.h - 74) - bh;
+    var clockTop = $('#dayclock').getBoundingClientRect().top;
+    by = Math.min(narrow ? panel.top : view.h, clockTop) - 12 - bh;
     if (!narrow) by = Math.max(hdr.bottom + 12, by);
   } else {
     var minX = 12 + bw / 2, maxX = right - 12 - bw / 2;
     var minY = (narrow ? hdr.bottom : 12) + 10 + bh;
     bx = Math.max(minX, Math.min(maxX, x + (narrow ? 0 : 50)));
-    by = Math.max(minY, Math.min(view.h - 40, y));
-    if (!narrow && by - bh < hdr.bottom + 6) bx = Math.min(maxX, Math.max(bx, hdr.right + 14 + bw / 2));
-    if (narrow && y < minY + 4) { bx = view.w / 2; by = panel.top - 54; }
+    by = Math.max(minY, Math.min(floorY - (narrow ? 12 : 40), y));
+    if (!narrow && by - bh < hdr.bottom + 6 && bx - bw / 2 < hdr.right + 8) {
+      var alt = hdr.right + 14 + bw / 2;
+      if (alt <= maxX) bx = alt; else by = hdr.bottom + 10 + bh;   // 右邊放不下就移到作品卡下方
+    }
+    if (narrow && y < minY + 4) { bx = Math.max(minX, Math.min(maxX, right / 2)); by = floorY - 12; }
+    // 電腦／橫向：頭上方放不下時，改放在頭的旁邊，不要蓋住臉
+    if (!narrow && y < minY - 4) {
+      var sx = x + 70 + bw / 2;
+      if (sx + bw / 2 > right - 12) sx = x - 70 - bw / 2;
+      if (sx - bw / 2 >= 12) {
+        bx = sx; by = Math.max(minY, Math.min(floorY - 40, y + bh / 2)); side = true;
+        if (by - bh < hdr.bottom + 6 && bx - bw / 2 < hdr.right + 8) by = hdr.bottom + 10 + bh;   // 不壓到作品卡
+      }
+      else side = false;
+    } else side = false;
   }
   bubble.classList.toggle('docked', docked);
-  bubble.classList.toggle('below', !docked && narrow && y < (hdr.bottom + 14 + bh));
+  bubble.classList.toggle('below', side || (!docked && narrow && y < (hdr.bottom + 14 + bh)));
   bubble.style.left = bx + 'px';
   bubble.style.top = by + 'px';
   if (!docked) {
@@ -2902,7 +4635,7 @@ function positionOverlays() {
 
 function idleBrain() {
   var now = performance.now();
-  if (state.busy || gesture) return;
+  if (state.busy || gesture || walk) return;
   var quiet = now - state.lastInput;
   if (quiet > 9000 && now > idleLook.until + 5000 && Math.random() < 0.004) {
     if (Math.random() < 0.5) {
@@ -2925,6 +4658,8 @@ function idleBrain() {
 function frame() {
   var dt = Math.min(0.1, clock.getDelta());
   tAll += dt;
+  updateWalk(dt);
+  followCam();
   if (camAnim) {
     camAnim.t += dt;
     var k = ease(camAnim.t / camAnim.dur);
@@ -2933,25 +4668,37 @@ function frame() {
     if (camAnim.t >= camAnim.dur) camAnim = null;
   }
   controls.update();
+  stance = (tabMode === 'use' && !walk) ? USE : BASE;
   var look = applyPose(dt);
   setJoints(tAll, look, dt);
+  updateTablet(dt);
   idleBrain();
   updateMachine(tAll);
+  applyDay(DC.cur);
+  key.position.set(budi.position.x + 1.3, 2.8, budi.position.z + 2.3);
+  key.target.position.set(budi.position.x, 0.8, budi.position.z);
+  // 鏡頭靠近 Budi 的頭（看平板時）就把頭藏起來，變成 Budi 的視角
+  J.neck.visible = state.view !== 'tablet' && camera.position.distanceTo(headPos) > 0.34;
   renderer.render(scene, camera);
+  if (!frame.shown) { frame.shown = true; $('#loading').hidden = true; }
   camera.updateMatrixWorld();
   positionScreen();
+  syncReal();
   positionOverlays();
   requestAnimationFrame(frame);
 }
 controls.addEventListener('start', function () { camAnim = null; touch(); });
 
 window.budi = {
-  step: goStep, expr: setExpr, gesture: startGesture, view: setView, km: km, cur: cur,
+  step: goStep, expr: setExpr, gesture: startGesture, view: setView, km: km, cur: cur, skip: skipWalk,
+  where: function () { return budiAt; }, walking: function () { return !!walk; }, tab: function () { return [tabModeNow, tabSettled]; },
   camera: camera, controls: controls, g: function () { return gesture && gesture.name; }
 };
 
 /* ---------- 開場 ---------- */
 wrap.appendChild(kmEl);
+budi.updateMatrixWorld(true);
+updateTablet(0);
 resize();
 setView('both', true);
 requestAnimationFrame(frame);
@@ -2959,3 +4706,5 @@ goStep(0);
 
 })();
 </script>
+
+</body></html>

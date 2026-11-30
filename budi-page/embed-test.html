@@ -52,7 +52,7 @@ small, .mute { color: var(--mute); }
 <body>
 <main>
   <h1>平板嵌入測試</h1>
-  <p class="lead">用來確認：Budi 頁面裡的 3D 平板能不能直接顯示真正的知識管理系統。請在<b>展場要用的那台平板</b>（已加入 Tailscale）上打開這一頁，照下面五項檢查，最後把結果複製回傳。</p>
+  <p class="lead">用來確認：Budi 頁面裡的 3D 平板能不能直接顯示真正的知識管理系統。系統開放公開連線後，用<b>沒有加入 Tailscale 的裝置</b>（例如關掉 Wi-Fi 的手機，或家裡的電腦）打開這一頁，照下面五項檢查，最後把結果複製回傳。最好 iPad Safari 和電腦 Chrome 各測一次。</p>
 
   <section class="card">
     <h2>系統網址</h2>
@@ -112,13 +112,13 @@ small, .mute { color: var(--mute); }
   function check(url) {
     setStatus('', '檢查連線中…');
     var done = false;
-    var timer = setTimeout(function () { if (!done) { done = true; setStatus('bad', '連不到系統（8 秒沒有回應）。這台裝置可能沒有加入 Tailscale，或系統主機沒開。'); } }, 8000);
+    var timer = setTimeout(function () { if (!done) { done = true; setStatus('bad', '連不到系統（8 秒沒有回應）。系統可能還沒開放公開連線（Funnel），或系統主機沒開。'); } }, 8000);
     fetch(url, { mode: 'no-cors', cache: 'no-store', credentials: 'include' }).then(function () {
       if (done) return; done = true; clearTimeout(timer);
       setStatus('ok', '連得到系統主機。接著看下面的框有沒有正常顯示。');
     }).catch(function () {
       if (done) return; done = true; clearTimeout(timer);
-      setStatus('bad', '連不到系統主機。這台裝置可能沒有加入 Tailscale，或系統主機沒開。');
+      setStatus('bad', '連不到系統主機。系統可能還沒開放公開連線（Funnel），或系統主機沒開。');
     });
   }
 
