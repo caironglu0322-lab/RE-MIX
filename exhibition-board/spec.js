@@ -1,7 +1,7 @@
 // 《編織我們的數位未來》互動展板｜施工圖共用尺寸（單位：cm，x 由正面左緣起算，h 由地面起算）
 // 尺寸只改這裡，施工圖的圖面與表格會一起更新。
 window.SPEC = {
-  version: 'v4',
+  version: 'v5',
   date: '2026-11-30',
   project: '《編織我們的數位未來》互動展板',
   exhibition: 'RE-MIX 展覽',
@@ -26,6 +26,11 @@ window.SPEC = {
   lumber: { face: 6, depth: 4.5 },
   studX: [3, 92.5, 147],
   railH: [3, 40, 87, 109, 135, 160, 200, 217],
+
+  // 封板（v5）：背面整片封板，側邊與頂邊收邊，看不到背框
+  skin: 0.9,                 // 背封板厚（9 mm 夾板）
+  footBoltH: [8, 35],        // 腳座立料螺栓高度（另有斜撐上端）
+  footUpright: 45,           // 腳座立料高
 
   // 支架
   foot: { back: 60, front: 3, braceTop: 150 },
