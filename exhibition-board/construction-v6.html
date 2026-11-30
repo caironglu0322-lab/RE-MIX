@@ -453,7 +453,7 @@ function page3() {
       <h2 style="margin-top:2.5mm">底框與支撐</h2>
       <ul class="small">
         <li>角料 ${S.base.w} × ${S.base.h} cm：底框（側料 2、中料 1、後料 1）、後立柱 2、頂部後橫撐 1，與側板組成箱型。</li>
-        <li>中間斜撐：由底框中料後段接到中間直料離地 ${S.braceTop} cm。</li>
+        <li>中間斜撐：<b>下端在底框中料後段（靠牆側），上端接中間直料離地 ${S.braceTop} cm</b>，防止面板中間被拉線往前凸。觀眾往前拉時斜撐<b>受拉</b>（約為拉力的 4 倍），兩端須以 M10 貫穿螺栓＋角鐵固定，不可只用釘；底框中料後端以角鐵鎖到底框後料，避免被拉起。</li>
         <li>配重合計 ≥ ${Wt} kg（3 份），放在底框內後段，以束帶固定；底框下貼防滑墊。</li>
         <li>穩定性：離地 ${S.pullTest.h} cm 處施加約 ${S.pullTest.force} N 水平向前拉力，<b>不傾倒、後緣不離地</b>。</li>
         <li class="muted">參考：${S.pullTest.force} N × ${S.pullTest.h / 100} m ≈ ${S.pullTest.force * S.pullTest.h / 100} N·m；配重 ${Wt} kg × 約 0.38 m ≈ ${Math.round(Wt * 9.8 * 0.38)} N·m，另加自重約 110 N·m。展場允許時可將頂部後橫撐以 L 型鐵件固定於牆面（選配 H3），可減少配重。</li>
@@ -640,7 +640,7 @@ function page5() {
       ['底框', `角料 ${S.base.w}×${S.base.h} cm：側料 2、中料 1、後料 1，深 ${S.side.depth} cm`, '式', 1],
       ['後立柱', `角料 ${S.base.w}×${S.base.h} cm，長約 ${B.h - S.base.h * 2}`, '支', 2],
       ['頂部後橫撐', `角料 ${S.base.w}×${S.base.h} cm，長 ${B.w}`, '支', 1],
-      ['中間斜撐', `底框中料後段 → 中間直料離地 ${S.braceTop} cm`, '支', 1],
+      ['中間斜撐', `下端底框中料後段 → 上端中間直料離地 ${S.braceTop} cm；受拉，兩端螺栓＋角鐵`, '支', 1],
       ['五金', '螺栓、角鐵、螺絲等（側板、底框可拆）', '式', 1],
       ['配重', `合計 ≥ ${S.counterweightTotal} kg，分 3 份，放底框內後段以束帶固定`, '式', 1],
       ['防滑墊', '底框下方，保護展場地面', '式', 1],
