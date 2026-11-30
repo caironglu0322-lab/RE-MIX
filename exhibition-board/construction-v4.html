@@ -1,0 +1,616 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<title>互動展板施工圖 v4</title>
+<link rel="stylesheet" href="fonts/fontsource-noto-sans-tc-5.0.12/package/400.css">
+<link rel="stylesheet" href="fonts/fontsource-noto-sans-tc-5.0.12/package/700.css">
+<link rel="stylesheet" href="fonts/fontsource-noto-serif-tc-5.0.12/package/700.css">
+<script src="spec.js"></script>
+<style>
+  @page { size: 420mm 297mm; margin: 0; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; background: #fff; }
+  body { font-family: 'Noto Sans TC', sans-serif; color: #1e1e1e; font-size: 3.1mm; line-height: 1.5; }
+  .sheet { width: 420mm; height: 297mm; position: relative; overflow: hidden; page-break-after: always; break-after: page; background: #fff; }
+  .sheet:last-child { page-break-after: auto; break-after: auto; }
+  .frame { position: absolute; left: 10mm; top: 8mm; right: 8mm; bottom: 8mm; border: 0.5mm solid #1e1e1e; }
+  .content { position: absolute; left: 14mm; top: 12mm; right: 12mm; bottom: 28mm; }
+  .tb { position: absolute; left: 10mm; right: 8mm; bottom: 8mm; height: 16mm; border-top: 0.5mm solid #1e1e1e; display: grid;
+        grid-template-columns: 1fr 60mm 38mm 26mm 36mm 30mm 30mm; font-size: 2.6mm; }
+  .tb > div { border-left: 0.25mm solid #1e1e1e; padding: 1.2mm 2.5mm; display: flex; flex-direction: column; justify-content: center; }
+  .tb > div:first-child { border-left: none; }
+  .tb .k { color: #777; font-size: 2.2mm; line-height: 1.2; }
+  .tb .v { font-weight: 700; font-size: 3.2mm; line-height: 1.3; }
+  .tb .proj { font-family: 'Noto Serif TC', serif; font-size: 4.2mm; font-weight: 700; }
+  h1 { font-family: 'Noto Serif TC', serif; font-size: 11mm; margin: 0; line-height: 1.2; letter-spacing: 0.3mm; }
+  h2 { font-size: 4.2mm; margin: 0 0 2mm; padding-bottom: 1mm; border-bottom: 0.35mm solid #1e1e1e; }
+  h3 { font-size: 3.4mm; margin: 3mm 0 1mm; }
+  p { margin: 0 0 1.5mm; }
+  ol, ul { margin: 0; padding-left: 5mm; }
+  li { margin-bottom: 0.8mm; }
+  table { border-collapse: collapse; width: 100%; }
+  th, td { border: 0.2mm solid #555; padding: 0.9mm 1.6mm; text-align: left; vertical-align: top; }
+  th { background: #eeeae4; font-weight: 700; }
+  td.n, th.n { text-align: center; }
+  td.r { text-align: right; }
+  .tag { display: inline-block; font-size: 2.4mm; padding: 0 1.4mm; border-radius: 0.8mm; background: #1e1e1e; color: #fff; font-weight: 700; margin-right: 1mm; }
+  .tag.out { background: #fff; color: #1e1e1e; border: 0.25mm dashed #1e1e1e; }
+  .warn { color: #b8322a; font-weight: 700; }
+  .muted { color: #777; }
+  .box { border: 0.3mm solid #1e1e1e; padding: 3mm 4mm; }
+  .box.dash { border-style: dashed; }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 6mm; }
+  .flow { display: flex; gap: 1.2mm; align-items: stretch; }
+  .flow div { flex: 1; border: 0.3mm solid #1e1e1e; padding: 1.5mm 1.8mm; font-size: 2.7mm; line-height: 1.35; position: relative; }
+  .flow div > b:first-child { display: block; font-size: 3.6mm; }
+  .flow div.own { border-style: dashed; color: #555; }
+  svg text { font-family: 'Noto Sans TC', sans-serif; }
+  .small { font-size: 2.7mm; }
+  .blank { display: inline-block; min-width: 30mm; border-bottom: 0.25mm solid #1e1e1e; }
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script>
+const S = window.SPEC, H = window.HOLES;
+const B = S.board;
+const f1 = v => (Math.round(v * 10) / 10).toString();
+const TOTAL = 5;
+
+/* ---------- 圖框 ---------- */
+function sheet(no, title, scale, body) {
+  return `<section class="sheet"><div class="frame"></div><div class="content">${body}</div>
+  <div class="tb">
+    <div><span class="k">案名</span><span class="proj">${S.project}</span></div>
+    <div><span class="k">圖名</span><span class="v">${title}</span></div>
+    <div><span class="k">用途</span><span class="v">廠商估價／施工</span></div>
+    <div><span class="k">比例</span><span class="v">${scale}</span></div>
+    <div><span class="k">單位</span><span class="v">cm（另註者除外）</span></div>
+    <div><span class="k">版本／日期</span><span class="v">${S.version}　${S.date}</span></div>
+    <div><span class="k">圖號</span><span class="v">RM-WB-0${no}　${no}/${TOTAL}</span></div>
+  </div></section>`;
+}
+
+/* ---------- SVG 小工具（座標單位：紙面 mm） ---------- */
+const st = {
+  thick: 'stroke:#1e1e1e;stroke-width:0.6;fill:none',
+  mid: 'stroke:#1e1e1e;stroke-width:0.35;fill:none',
+  thin: 'stroke:#1e1e1e;stroke-width:0.18;fill:none',
+  dim: 'stroke:#444;stroke-width:0.15;fill:none',
+  center: 'stroke:#b8322a;stroke-width:0.15;fill:none;stroke-dasharray:3 0.8 0.6 0.8',
+  hidden: 'stroke:#666;stroke-width:0.25;fill:none;stroke-dasharray:1.2 0.8',
+  seam: 'stroke:#b8322a;stroke-width:0.35;fill:none;stroke-dasharray:2.5 1.2',
+};
+const L = (x1, y1, x2, y2, s = st.thin) => `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" style="${s}"/>`;
+const R = (x, y, w, h, s = st.thin, rx = 0) => `<rect x="${Math.min(x, x + w)}" y="${Math.min(y, y + h)}" width="${Math.abs(w)}" height="${Math.abs(h)}" rx="${rx}" style="${s}"/>`;
+const C = (cx, cy, r, s = st.thin) => `<circle cx="${cx}" cy="${cy}" r="${r}" style="${s}"/>`;
+const T = window.T0 = (x, y, s, size = 2.4, anchor = 'middle', extra = '') =>
+  `<text x="${x}" y="${y}" font-size="${size}" text-anchor="${anchor}" ${extra}>${s}</text>`;
+const tick = (x, y) => L(x - 0.9, y + 0.9, x + 0.9, y - 0.9, 'stroke:#1e1e1e;stroke-width:0.3');
+// 水平尺寸：x1→x2，尺寸線在 y，引出線從 yFrom 拉到 y
+function dimH(x1, x2, y, label, yFrom = null, size = 2.3) {
+  let o = L(x1 - 1.2, y, x2 + 1.2, y, st.dim) + tick(x1, y) + tick(x2, y);
+  if (yFrom !== null) { const d = y < yFrom ? -1 : 1; o += L(x1, yFrom + d * 0.8, x1, y + d * 1.2, st.dim) + L(x2, yFrom + d * 0.8, x2, y + d * 1.2, st.dim); }
+  return o + T((x1 + x2) / 2, y - 0.9, label, size);
+}
+function dimV(y1, y2, x, label, xFrom = null, size = 2.3) {
+  let o = L(x, y1 - 1.2, x, y2 + 1.2, st.dim) + tick(x, y1) + tick(x, y2);
+  if (xFrom !== null) { const d = x < xFrom ? -1 : 1; o += L(xFrom + d * 0.8, y1, x + d * 1.2, y1, st.dim) + L(xFrom + d * 0.8, y2, x + d * 1.2, y2, st.dim); }
+  const cx = x - 0.9, cy = (y1 + y2) / 2;
+  return o + `<text x="${cx}" y="${cy}" font-size="${size}" text-anchor="middle" transform="rotate(-90 ${cx} ${cy})">${label}</text>`;
+}
+const svg = (w, h, inner) => `<svg width="${w}mm" height="${h}mm" viewBox="0 0 ${w} ${h}" xmlns="http://www.w3.org/2000/svg">${inner}</svg>`;
+const crossC = (cx, cy, r) => L(cx - r, cy, cx + r, cy, st.center) + L(cx, cy - r, cx, cy + r, st.center);
+
+/* ======================= 第 1 頁：總說明 ======================= */
+function page1() {
+  const nA = H.filter(h => h.d === S.answerD).length, nE = H.length - nA;
+  const body = `
+  <div style="display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:5mm">
+    <div>
+      <div class="muted" style="letter-spacing:0.6mm;font-size:3mm">${S.exhibition}　展場互動裝置</div>
+      <h1>${S.project}　施工圖</h1>
+      <div style="font-size:4mm;margin-top:1mm">落地自立展牆製作＋大圖輸出裱貼　｜　估價及施工用</div>
+    </div>
+    <div class="box" style="font-size:2.8mm;width:118mm">
+      <b>版本說明</b>：本版（${S.version}）取代先前之「施工圖 v3」。
+      與 v3 差異：<b>大圖輸出與裱貼改由本案廠商承作</b>；鑽孔、面板、背框、支架內容不變。
+    </div>
+  </div>
+
+  <div class="grid2" style="grid-template-columns: 1.05fr 1fr;">
+    <div>
+      <h2>一、工程概要</h2>
+      <table class="small">
+        <tr><th style="width:30mm">成品尺寸</th><td>寬 ${B.w} × 高 ${B.h} cm，直式，<b>印刷面做到地面</b>；含背框總厚約 ${f1(B.ply + S.lumber.depth)} cm</td></tr>
+        <tr><th>數量</th><td>1 座</td></tr>
+        <tr><th>擺放方式</th><td>落地自立，不靠牆（背面可見）；以 3 組 L 型腳座＋斜撐支撐</td></tr>
+        <tr><th>使用方式</th><td>觀眾拉毛線繞過板面上的木棍，展板會承受<b>向前拉力</b>，須有防傾措施</td></tr>
+        <tr><th>展場條件</th><td>天花板高 300 cm；展板可橫放搬運（150 × 220 cm）</td></tr>
+        <tr><th>展場地址／進場</th><td><span class="blank"></span>　進場日期 <span class="blank"></span>　開展日期 <span class="blank"></span></td></tr>
+      </table>
+
+      <h2 style="margin-top:5mm">二、發包範圍</h2>
+      <div class="grid2" style="gap:4mm">
+        <div class="box">
+          <div style="margin-bottom:1.5mm"><span class="tag">本案廠商負責</span></div>
+          <ol class="small">
+            <li>大圖輸出（含色樣打樣）與護膜</li>
+            <li>面板裁切、拼接、拼縫補土砂磨</li>
+            <li>大圖裱貼於面板、修邊、板側收邊</li>
+            <li>鑽孔 ${H.length} 孔（Ø${S.answerD * 10} mm × ${nA}、Ø${S.endD * 10} mm × ${nE}）</li>
+            <li>背框製作組立</li>
+            <li>L 型腳座、斜撐、配重、五金</li>
+            <li>廠內試組、穩定性測試</li>
+            <li>運送、現場組立（撤展另列選配）</li>
+          </ol>
+        </div>
+        <div class="box dash">
+          <div style="margin-bottom:1.5mm"><span class="tag out">不在本案範圍（業主自理）</span></div>
+          <ol class="small">
+            <li>板面上的圓木棍（答案 9 根、起終點 10 根）之購買、裁切、磨圓、安裝及背面鎖固</li>
+            <li>毛線等互動線材</li>
+            <li>印刷原稿設計（業主提供完稿檔）</li>
+          </ol>
+          <p class="small" style="margin-top:2mm">圖面上以<b>虛線</b>標示之木棍僅供參考位置，<b>請勿報價</b>。</p>
+        </div>
+      </div>
+
+      <h2 style="margin-top:5mm">三、業主提供</h2>
+      <table class="small">
+        <tr><th style="width:30mm">印刷完稿檔</th><td><code>board-print-154x224cm.pdf</code>：1:1，154 × 224 cm（含四邊各 ${B.bleed} cm 出血），成品 ${B.w} × ${B.h} cm</td></tr>
+        <tr><th>樣品木棍</th><td>Ø${S.answerD * 10} mm、Ø${S.endD * 10} mm 各 1 段，<b>鑽孔前</b>交廠商實測直徑、選鑽頭</td></tr>
+        <tr><th>色樣簽認</th><td>業主於打樣後 <span class="blank" style="min-width:12mm"></span> 個工作天內回覆</td></tr>
+      </table>
+    </div>
+
+    <div>
+      <h2>四、施工順序</h2>
+      <div class="flow" style="flex-wrap:wrap;row-gap:1.5mm">
+        ${[
+          ['1', '面板', '夾板裁切、拼接；背框組立'],
+          ['2', '表面處理', '拼縫補土、砂磨、底漆，板面須平整'],
+          ['3', '打樣', 'A4 色樣，<b>業主簽認後</b>才正式輸出'],
+          ['4', '輸出裱貼', '一整張貼覆、無氣泡，修齊板邊'],
+          ['5', '鑽孔', '先試鑽，再<b>從正面</b>鑽 19 孔'],
+          ['6', '試組測試', '裝腳座斜撐配重，做拉力測試'],
+          ['7', '廠內驗收', '業主到廠或以照片影片驗收'],
+          ['8', '運送組立', '拆腳座平放運送，現場組立調整'],
+        ].map(([n, t, d]) => `<div style="flex:0 0 calc(25% - 1mm)"><b>${n}　${t}</b>${d}</div>`).join('')}
+        <div class="own" style="flex:0 0 100%"><b style="display:inline;font-size:3mm">之後：業主自行安裝木棍、備妥線材</b>（不在本案範圍）</div>
+      </div>
+      <p class="small warn" style="margin-top:2mm">※ 順序重點：「先裱貼印刷 → 再鑽孔」。鑽孔以印刷上的圓心為準，並用座標核對。</p>
+
+      <h2 style="margin-top:4mm">五、圖說索引</h2>
+      <table class="small">
+        <tr><th style="width:24mm">圖號</th><th>內容</th></tr>
+        <tr><td>RM-WB-01</td><td>總說明（本頁）</td></tr>
+        <tr><td>RM-WB-02</td><td>正面圖：鑽孔位置、孔位表、拼縫位置</td></tr>
+        <tr><td>RM-WB-03</td><td>背框圖、側面圖（腳座斜撐）、平面圖</td></tr>
+        <tr><td>RM-WB-04</td><td>詳圖、印刷裱貼規格、鑽孔要點、驗收標準</td></tr>
+        <tr><td>RM-WB-05</td><td>估價明細表（請廠商填寫）</td></tr>
+      </table>
+
+      <h2 style="margin-top:4mm">六、報價請註明</h2>
+      <ul class="small">
+        <li>各項單價、複價，稅金另列；報價有效期限</li>
+        <li>工期（自收到完稿檔起算之工作天）、可交貨日期</li>
+        <li>付款條件、保固範圍（展期內面板脫膠、印刷起泡、支架鬆動）</li>
+        <li>如有更合適的材料或做法（例如支架改鐵件、配重方式），請另列替代方案與價差</li>
+      </ul>
+      <div style="display:flex;gap:6mm;margin-top:3mm;align-items:flex-start">
+        ${thumbSvg()}
+        <div class="small" style="padding-top:2mm">
+          <b>整體示意</b>（正面，詳 RM-WB-02）<br>
+          ・面板 ${B.w} × ${B.h} cm，印刷做到地面<br>
+          ・紅虛線：面板拼縫 x = ${S.seamX} cm<br>
+          ・圓孔：${H.length} 個貫穿孔<br>
+          ・背後：背框＋3 組腳座斜撐（詳 RM-WB-03）
+        </div>
+      </div>
+    </div>
+  </div>`;
+  return sheet(1, '總說明', '—', body);
+}
+
+/* ======================= 正面／背面立面共用 ======================= */
+// k：mm / cm；mirror=true 為背面視角
+function elevation(ox, oy, k, mirror, labels = true) {
+  const X = x => ox + (mirror ? B.w - x : x) * k;
+  const Y = h => oy + (B.h - h) * k;
+  const Z = S.zones;
+  const T = labels ? window.T0 : () => '';
+  let o = '';
+  if (!mirror) {
+    // 版面分區（示意）
+    o += R(X(0), Y(B.h), B.w * k, (B.h - Z.titleFrom) * k, 'fill:#f3efe8;stroke:none');
+    o += T(X(B.w / 2), Y(201), '標題／說明文字（印刷）', 2.3, 'middle', 'fill:#888');
+    o += R(X(0), Y(Z.footer), B.w * k, Z.footer * k, 'fill:#dcd8d2;stroke:none');
+    o += R(X(0), Y(Z.kick), B.w * k, Z.kick * k, 'fill:#c9c4bd;stroke:none');
+    o += T(X(B.w / 2), Y(45), '深色頁尾（印刷）：線材色票、提醒文字', 2.3, 'middle', 'fill:#666');
+    o += T(X(B.w / 2), Y(7), '踢腳區（印深色）', 2.1, 'middle', 'fill:#666');
+    // 起終點橫條
+    [S.startH, S.endH].forEach(h => o += R(X(Z.barX[0]), Y(h + Z.barHt / 2), (Z.barX[1] - Z.barX[0]) * k, Z.barHt * k, 'fill:#e6e1d9;stroke:#999;stroke-width:0.15', Z.barHt * k / 2));
+    // 答案色圈
+    const col = ['#c9d6e3', '#ead9c0', '#cfe0cf'];
+    S.answerH.forEach(h => S.answerX.forEach((x, c) => o += C(X(x), Y(h), Z.circleD / 2 * k, `fill:${col[c]};stroke:#999;stroke-width:0.15`)));
+    // 問題卡
+    S.answerH.forEach((h, i) => {
+      o += R(X(Z.cardX[0]), Y(h + Z.cardHt / 2), (Z.cardX[1] - Z.cardX[0]) * k, Z.cardHt * k, 'fill:#ece6dc;stroke:#999;stroke-width:0.15', 1);
+      o += T(X((Z.cardX[0] + Z.cardX[1]) / 2), Y(h) + 0.8, `問題卡 0${i + 1}（印刷）`, 2.2, 'middle', 'fill:#777');
+    });
+    o += T(X(Z.cardX[0] + 2), Y(S.startH) + 0.8, '起點（印刷文字）', 2.1, 'start', 'fill:#777');
+    o += T(X(Z.cardX[0] + 2), Y(S.endH) + 0.8, '終點（印刷文字）', 2.1, 'start', 'fill:#777');
+  } else {
+    // 背框
+    const F = S.lumber.face;
+    const fill = 'fill:#e9dcc6;stroke:#1e1e1e;stroke-width:0.3';
+    S.studX.forEach(x => o += R(X(x - F / 2 * (mirror ? -1 : 1)), Y(B.h), F * k, B.h * k, fill));
+    S.railH.forEach(h => {
+      for (let i = 0; i < 2; i++) {
+        const a = S.studX[i] + F / 2, b = S.studX[i + 1] - F / 2;
+        o += R(Math.min(X(a), X(b)), Y(h + F / 2), (b - a) * k, F * k, fill);
+      }
+    });
+    // 孔位淨空範圍
+    H.forEach(p => o += C(X(p.x), Y(p.h), S.clear * k, 'fill:rgba(184,50,42,0.06);stroke:#b8322a;stroke-width:0.18;stroke-dasharray:1 0.7'));
+  }
+  // 拼縫
+  o += L(X(S.seamX), Y(B.h) - 2, X(S.seamX), Y(0) + 2, st.seam);
+  // 外框
+  o += R(Math.min(X(0), X(B.w)), Y(B.h), B.w * k, B.h * k, labels ? st.thick : st.mid);
+  // 孔
+  H.forEach(p => {
+    const r = p.d / 2 * k;
+    if (!mirror && p.d === S.endD) o += C(X(p.x), Y(p.h), S.zones.markerD / 2 * k, 'fill:#fff;stroke:#999;stroke-width:0.15');
+    o += C(X(p.x), Y(p.h), r, `fill:#fff;stroke:#1e1e1e;stroke-width:${labels ? 0.45 : 0.25}`) + (labels ? crossC(X(p.x), Y(p.h), r + 1.6) : '');
+    const ty = p.d === S.answerD ? Y(p.h) - r - 1.4 : Y(p.h) + (p.h === S.startH ? -r - 1.2 : r + 3.2);
+    o += T(X(p.x) + (p.d === S.answerD ? 0 : 0), ty, p.id, 2.3, 'middle', 'font-weight="700"');
+  });
+  // 地面線
+  o += L(X(0) - 8 * (mirror ? -1 : 1), Y(0), X(B.w) + 8 * (mirror ? -1 : 1), Y(0), st.mid);
+  for (let i = -6; labels && i < B.w * k + 6; i += 2.2) {
+    const x0 = Math.min(X(0), X(B.w)) + i;
+    o += L(x0, Y(0), x0 - 1.4, Y(0) + 1.4, 'stroke:#1e1e1e;stroke-width:0.12');
+  }
+  return { o, X, Y };
+}
+
+function thumbSvg() {
+  const k = 0.26, ox = 8, oy = 3;
+  const { o, X, Y } = elevation(ox, oy, k, false, false);
+  const d = o + dimH(X(0), X(B.w), Y(0) + 4, `${B.w}`, Y(0), 2) + dimV(Y(0), Y(B.h), X(0) - 4, `${B.h}`, X(0), 2);
+  return svg(B.w * k + 12, B.h * k + 10, d);
+}
+
+/* ======================= 第 2 頁：正面鑽孔圖 ======================= */
+function page2() {
+  const k = 1, ox = 40, oy = 20;
+  const { o, X, Y } = elevation(ox, oy, k, false);
+  let d = o;
+  const top = Y(B.h), bot = Y(0);
+  // 上方：答案孔 x 鏈 + 拼縫 + 總寬
+  const ax = [0, ...S.answerX, B.w];
+  for (let i = 0; i < ax.length - 1; i++) d += dimH(X(ax[i]), X(ax[i + 1]), top - 6, f1(ax[i + 1] - ax[i]), top);
+  d += T(X(0) - 2, top - 6.6, '答案孔', 2.1, 'end', 'fill:#555');
+  d += dimH(X(0), X(S.seamX), top - 11, `${f1(S.seamX)}（拼縫，正面量）`, top);
+  d += dimH(X(S.seamX), X(B.w), top - 11, f1(B.w - S.seamX), top);
+  d += dimH(X(0), X(B.w), top - 16, `${B.w}　成品寬`, top);
+  // 下方：起終點孔 x 鏈
+  const ex = [0, ...S.endX];
+  for (let i = 0; i < ex.length - 1; i++) d += dimH(X(ex[i]), X(ex[i + 1]), bot + 8, f1(ex[i + 1] - ex[i]), bot + 2);
+  d += T(X(S.endX.at(-1)) + 2, bot + 7.4, '← 起點 S1–S5／終點 E1–E5 同此 x', 2.1, 'start', 'fill:#555');
+  d += T(X(B.w / 2), bot + 15, '正面圖（由觀眾側看）　比例 1:10', 3.2, 'middle', 'font-weight="700"');
+  // 左側：孔高鏈
+  const hs = [0, S.endH, ...[...S.answerH].reverse(), S.startH, B.h];
+  for (let i = 0; i < hs.length - 1; i++) d += dimV(Y(hs[i]), Y(hs[i + 1]), X(0) - 7, f1(hs[i + 1] - hs[i]), X(0));
+  // 左外：離地高度累計
+  [S.endH, ...S.answerH, S.startH].forEach(h => d += T(X(0) - 14, Y(h) + 0.9, `h=${h}`, 2.2, 'end', 'font-weight="700"') + L(X(0) - 13.6, Y(h), X(0) - 9, Y(h), st.dim));
+  d += dimV(Y(0), Y(B.h), X(0) - 26, `${B.h}　成品高（印刷做到地面）`, X(0));
+  // 右側：分區高度
+  d += dimV(Y(0), Y(S.zones.kick), X(B.w) + 6, f1(S.zones.kick), X(B.w));
+  d += dimV(Y(S.zones.kick), Y(S.zones.footer), X(B.w) + 6, f1(S.zones.footer - S.zones.kick), X(B.w));
+  d += T(X(B.w) + 9, Y(S.zones.footer / 2), '深色頁尾 0–70', 2.1, 'start', 'fill:#555');
+  // 拼縫標註
+  d += T(X(S.seamX) + 1, Y(B.h) - 3, '拼縫', 2.2, 'start', 'fill:#b8322a;font-weight="700"');
+
+  const rows = H.map(p => `<tr><td class="n"><b>${p.id}</b></td><td>${p.use}</td><td class="n">${f1(p.x)}</td><td class="n">${f1(B.w - p.x)}</td><td class="n">${p.h}</td><td class="n">Ø${p.d * 10}</td></tr>`).join('');
+  const body = `<div style="display:flex;gap:6mm">
+    <div style="flex:0 0 222mm">${svg(222, 257, d)}</div>
+    <div style="flex:1">
+      <h2>孔位表（共 ${H.length} 孔，全部貫穿）</h2>
+      <table class="small" style="font-size:2.6mm">
+        <tr><th class="n">孔號</th><th>用途</th><th class="n">x 正面<br>離左緣</th><th class="n">x′ 背面<br>離左緣</th><th class="n">h<br>離地</th><th class="n">孔徑 mm</th></tr>
+        ${rows}
+      </table>
+      <p class="small muted" style="margin-top:1mm">x′ = ${B.w} − x（從背面看左右相反，背面放樣請用 x′）。</p>
+      <h3>鑽孔要點（詳 RM-WB-04）</h3>
+      <ol class="small">
+        <li><b>先裱貼印刷，再從正面鑽孔</b>，以印刷圓心為準，用座標核對，位置誤差 <b>±3 mm</b>。圓心與座標相差超過 5 mm 時，請先停工聯繫業主。</li>
+        <li>孔徑以<b>業主樣品木棍實測直徑</b>為準：木棍可用手壓入、不晃動。先在廢料試鑽。</li>
+        <li>孔中心半徑 <b>${S.clear} cm</b> 內背面不得有釘、螺絲或背框木料（業主要從背面鎖固木棍）。</li>
+        <li>虛線以外的木棍、線材不在本案範圍。</li>
+      </ol>
+    </div></div>`;
+  return sheet(2, '正面圖・鑽孔位置', '1:10', body);
+}
+
+/* ======================= 第 3 頁：背框、側面、平面 ======================= */
+function page3() {
+  const k = 0.8, ox = 30, oy = 26;
+  const { o, X, Y } = elevation(ox, oy, k, true);
+  let d = o;
+  const top = Y(B.h), bot = Y(0);
+  // 直料 x′
+  const sx = S.studX.map(x => B.w - x).sort((a, b) => a - b);
+  const chain = [0, ...sx, B.w];
+  for (let i = 0; i < chain.length - 1; i++) d += dimH(ox + chain[i] * k, ox + chain[i + 1] * k, top - 6, f1(chain[i + 1] - chain[i]), top);
+  d += T(ox - 2, top - 6.6, '直料中心 x′', 2.1, 'end', 'fill:#555');
+  d += dimH(ox, ox + B.w * k, top - 12, `${B.w}`, top);
+  d += T(ox + B.w * k, top - 15.5, '正面左緣在此側 →', 2.1, 'end', 'fill:#b8322a');
+  // 橫料高度
+  const rh = [0, ...S.railH, B.h];
+  for (let i = 0; i < rh.length - 1; i++) d += dimV(Y(rh[i]), Y(rh[i + 1]), ox - 7, f1(rh[i + 1] - rh[i]), ox);
+  S.railH.forEach(h => d += T(ox - 11, Y(h) + 0.9, `${h}`, 2.2, 'end', 'font-weight="700"'));
+  d += T(ox - 11, top - 2, '橫料中心 h', 2.1, 'end', 'fill:#555');
+  // 圖例
+  d += T(ox + B.w * k / 2, bot + 10, '背面圖・背框（由背面看，左右與正面相反）　比例 1:12.5', 3.2, 'middle', 'font-weight="700"');
+
+  // 側面圖
+  const k2 = 0.8, sx0 = 210, sy0 = 26; // 前面板面 z=0 在 sx0+10
+  const Zx = z => sx0 + 14 + z * k2, Yh = h => sy0 + (B.h - h) * k2;
+  const pl = B.ply, dep = S.lumber.depth, Fo = S.foot;
+  let s = '';
+  s += R(Zx(0), Yh(B.h), pl * k2, B.h * k2, 'fill:#cfc7bb;stroke:#1e1e1e;stroke-width:0.35');
+  s += R(Zx(pl), Yh(B.h), dep * k2, B.h * k2, 'fill:#e9dcc6;stroke:#1e1e1e;stroke-width:0.3');
+  // 腳座底料
+  const fh = 9;
+  s += R(Zx(pl), Yh(fh), (Fo.back - pl) * k2, fh * k2, 'fill:#d9c49f;stroke:#1e1e1e;stroke-width:0.4');
+  // 斜撐
+  const bx1 = Fo.back - 4, bx2 = pl + dep;
+  s += `<polygon points="${Zx(bx1)},${Yh(fh)} ${Zx(bx1 - 6)},${Yh(fh)} ${Zx(bx2)},${Yh(Fo.braceTop - 6)} ${Zx(bx2)},${Yh(Fo.braceTop)}" style="fill:#d9c49f;stroke:#1e1e1e;stroke-width:0.4"/>`;
+  // 配重
+  s += R(Zx(26), Yh(fh + 7), 18 * k2, 7 * k2, 'fill:#888;stroke:#1e1e1e;stroke-width:0.3', 1);
+  s += T(Zx(35), Yh(fh + 7) - 1.4, `配重 ≥${S.counterweight} kg`, 2.1);
+  // 螺栓
+  [[pl + dep / 2, 4.5], [pl + dep / 2, 30], [pl + dep / 2, Fo.braceTop - 3]].forEach(([z, h]) => s += C(Zx(z), Yh(h), 0.8, 'fill:#1e1e1e'));
+  // 木棍（虛線，不在範圍）
+  [S.startH, ...S.answerH, S.endH].forEach(h => {
+    const len = h === S.startH || h === S.endH ? 8 : 10, dd = h === S.startH || h === S.endH ? S.endD : S.answerD;
+    s += R(Zx(-len), Yh(h + dd / 2), (len + pl) * k2, dd * k2, st.hidden);
+  });
+  s += T(Zx(-11), Yh(S.answerH[0]) - 4, '木棍（業主自理）', 2, 'end', 'fill:#666');
+  // 地面
+  s += L(Zx(-16), Yh(0), Zx(Fo.back + 6), Yh(0), st.mid);
+  for (let x = Zx(-16); x < Zx(Fo.back + 6); x += 2.2) s += L(x, Yh(0), x - 1.4, Yh(0) + 1.4, 'stroke:#1e1e1e;stroke-width:0.12');
+  // 尺寸
+  s += dimH(Zx(0), Zx(Fo.back), Yh(0) + 8, `${Fo.back}　腳座深（由板面起算）`, Yh(0));
+  s += dimV(Yh(0), Yh(Fo.braceTop), Zx(Fo.back) + 7, `${Fo.braceTop}　斜撐上端`, Zx(bx2));
+  s += dimV(Yh(0), Yh(B.h), Zx(-16) - 3, `${B.h}`, Zx(0));
+  s += dimH(Zx(0), Zx(pl + dep), Yh(B.h) - 5, `${f1(pl + dep)}`, Yh(B.h), 2);
+  s += T(Zx(0) - 1, Yh(B.h) - 9.5, `面板 ${pl} ＋ 背框 ${dep}`, 2, 'start');
+  s += T(Zx(-2), Yh(25), '正面（觀眾側）', 2.3, 'end', 'fill:#b8322a');
+  s += T(Zx(22), Yh(B.h) + 40, '向前拉力', 2.2, 'start', 'fill:#b8322a');
+  s += `<path d="M ${Zx(20)} ${Yh(B.h) + 41} L ${Zx(-6)} ${Yh(B.h) + 41}" style="stroke:#b8322a;stroke-width:0.4" marker-end="url(#ar)"/>`;
+  s += T((Zx(-16) + Zx(Fo.back + 6)) / 2, Yh(0) + 18, '側面圖（腳座＋斜撐，3 組相同）　1:12.5', 3.2, 'middle', 'font-weight="700"');
+
+  // 平面圖（由上往下看） 1:25
+  const k3 = 0.4, px0 = 312, py0 = 172;
+  const PX = x => px0 + x * k3, PZ = z => py0 + z * k3; // z 向下為往後
+  let pv = '';
+  pv += R(PX(0), PZ(0), B.w * k3, pl * k3, 'fill:#cfc7bb;stroke:#1e1e1e;stroke-width:0.3');
+  S.studX.forEach(x => {
+    pv += R(PX(x - 3), PZ(pl), 6 * k3, dep * k3, 'fill:#e9dcc6;stroke:#1e1e1e;stroke-width:0.25');
+    const side = x > B.w / 2 ? -1 : 1, fx = x + side * 3 + (side < 0 ? -4.5 : 0);
+    pv += R(PX(fx), PZ(pl), 4.5 * k3, (Fo.back - pl) * k3, 'fill:#d9c49f;stroke:#1e1e1e;stroke-width:0.3');
+  });
+  pv += dimH(PX(0), PX(B.w), PZ(0) - 3, `${B.w}`, PZ(0), 2);
+  pv += dimV(PZ(0), PZ(Fo.back), PX(B.w) + 5, `${Fo.back}`, PX(B.w), 2);
+  pv += T(PX(B.w / 2), PZ(Fo.back) + 5, '平面圖（由上往下看，下方為背面）　1:25', 2.8, 'middle', 'font-weight="700"');
+  pv += T(PX(0), PZ(0) - 6.5, '正面（觀眾側）', 2, 'start', 'fill:#b8322a');
+
+  const defs = `<defs><marker id="ar" viewBox="0 0 6 6" refX="5" refY="3" markerWidth="5" markerHeight="5" orient="auto"><path d="M0,0 L6,3 L0,6 z" fill="#b8322a"/></marker></defs>`;
+  const notes = `
+    <div style="position:absolute;left:300mm;top:2mm;width:94mm">
+      <h2>背框</h2>
+      <ul class="small">
+        <li>角料 ${S.lumber.face} × ${S.lumber.depth} cm（${S.lumber.face} cm 寬面貼板）。</li>
+        <li><b>直料 3 支</b>，長 ${B.h}，中心在正面 x = ${S.studX.join('、')}（背面 x′ = ${sx.map(f1).join('、')}）。中間直料兼作拼縫背襯，兩片面板都要固定在上面。</li>
+        <li><b>橫料 8 支</b>，中心離地 ${S.railH.join('、')}；每支被中間直料分為左右兩段（長約 ${f1(S.studX[1] - S.studX[0] - S.lumber.face)} 與 ${f1(S.studX[2] - S.studX[1] - S.lumber.face)}）。</li>
+        <li class="warn">橫料高度已避開孔位，不可移到孔中心 ±${S.clear} cm 內；圖中紅色虛線圓為淨空範圍，範圍內不得有木料、釘子、螺絲。</li>
+        <li>背框與面板以木工膠＋由背面鎖入螺絲固定，<b>螺絲不得穿出或頂凸正面</b>（螺絲長 ≤ 角料深 ＋ 1.2 cm）。</li>
+      </ul>
+      <h2 style="margin-top:3mm">支架</h2>
+      <ul class="small">
+        <li><b>3 組 L 型腳座＋斜撐</b>，裝在 3 支直料後方。底料建議 4.5 × 9 cm 以上，自板面向後深 ${Fo.back} cm；斜撐上端接直料離地約 ${Fo.braceTop} cm。</li>
+        <li>腳座不突出正面；如需前擋，突出 ≤ ${Fo.front} cm 並倒圓角。</li>
+        <li>以 M10 螺栓＋墊片組裝，<b>腳座、斜撐可拆</b>，方便平放運輸。</li>
+        <li>每組底料後段加配重 ≥ ${S.counterweight} kg（鐵板或沙包，需固定、不外露尖角）；展場允許時可改以地面固定。</li>
+        <li>底料下方貼防滑墊，保護展場地面。</li>
+        <li>穩定性要求：組立後於離地 ${S.pullTest.h} cm 處施加約 ${S.pullTest.force} N（約 15 kgf）水平向前拉力，<b>不傾倒、腳座不離地</b>。</li>
+        <li class="muted">參考：${S.pullTest.force} N × ${S.pullTest.h / 100} m ≈ ${S.pullTest.force * S.pullTest.h / 100} N·m；配重 ${S.counterweight} kg × 3 × 約 0.5 m 力臂 ≈ ${Math.round(S.counterweight * 3 * 9.8 * 0.5)} N·m，另加自重。廠商可依實際做法調整，替代方案請於報價中說明。</li>
+      </ul>
+    </div>`;
+  const body = `<div style="position:relative;height:100%">${svg(394, 257, defs + d + s + pv)}${notes}</div>`;
+  return sheet(3, '背框・側面・平面', '1:12.5／1:25', body);
+}
+
+/* ======================= 第 4 頁：詳圖與規格 ======================= */
+function page4() {
+  // 詳圖 1：孔位剖面 1:2（5 mm / cm）
+  const k = 5, x0 = 40, y0 = 58;
+  const Zx = z => x0 + z * k, Yv = v => y0 + v * k; // v：相對孔中心向下為正，範圍 -8..8
+  let a = '';
+  const pl = B.ply, r = S.answerD / 2;
+  // 面板（上下兩段）
+  a += R(Zx(0), Yv(-8), pl * k, (8 - r) * k, 'fill:#cfc7bb;stroke:#1e1e1e;stroke-width:0.35');
+  a += R(Zx(0), Yv(r), pl * k, (8 - r) * k, 'fill:#cfc7bb;stroke:#1e1e1e;stroke-width:0.35');
+  // 印刷貼紙＋護膜
+  a += L(Zx(0) - 0.6, Yv(-8), Zx(0) - 0.6, Yv(-r) - 0.5, 'stroke:#4a6fa5;stroke-width:0.9');
+  a += L(Zx(0) - 0.6, Yv(r) + 0.5, Zx(0) - 0.6, Yv(8), 'stroke:#4a6fa5;stroke-width:0.9');
+  // 倒角
+  a += `<polygon points="${Zx(0)},${Yv(-r) - 0.5} ${Zx(0)},${Yv(-r)} ${Zx(0) + 0.5},${Yv(-r)}" style="fill:#fff"/>`;
+  // 背框（離孔外）
+  a += R(Zx(pl), Yv(-8), S.lumber.depth * k * 0.6, 1.2 * k, 'fill:#e9dcc6;stroke:#1e1e1e;stroke-width:0.3');
+  // 淨空
+  a += L(Zx(pl) + 1, Yv(-S.clear), Zx(pl) + 20, Yv(-S.clear), st.dim) + L(Zx(pl) + 1, Yv(S.clear), Zx(pl) + 20, Yv(S.clear), st.dim);
+  a += dimV(Yv(-S.clear), Yv(S.clear), Zx(pl) + 18, `淨空 Ø${S.clear * 2} cm`, null, 2.2);
+  a += T(Zx(pl) + 22, Yv(0) - 1, '此範圍背面', 2.2, 'start') + T(Zx(pl) + 22, Yv(0) + 2.2, '不得有木料、釘、螺絲', 2.2, 'start');
+  // 木棍虛線
+  a += R(Zx(-6), Yv(-r), (6 + pl) * k, S.answerD * k, st.hidden);
+  a += T(Zx(-6), Yv(-r) - 1.5, '木棍位置（業主自理，不在本案）', 2.1, 'start', 'fill:#666');
+  a += T(Zx(pl) + S.lumber.depth * k * 0.6 + 1.5, Yv(-7.2), '背框（須在淨空範圍外）', 2.1, 'start');
+  a += crossC(Zx(pl / 2), Yv(0), 3);
+  a += L(Zx(-6.5), Yv(0), Zx(pl) + 12, Yv(0), st.center);
+  // 尺寸
+  a += dimH(Zx(0), Zx(pl), Yv(-8) - 3, `${pl * 10} mm 以上`, Yv(-8), 2.1);
+  a += dimV(Yv(-r), Yv(r), Zx(pl) + 5, `Ø40／Ø30 mm`, null, 2.1);
+  a += T(Zx(0) - 2, Yv(8) + 5, '印刷貼紙＋霧面護膜', 2.1, 'end', 'fill:#4a6fa5');
+  a += T(Zx(pl) + 1.5, Yv(r) + 4, '孔緣倒角約 1 mm', 2, 'start');
+  a += T(Zx(-6), Yv(-8) - 9, '正面 ←', 2.2, 'start', 'fill:#b8322a');
+  a += T(70, 110, '詳圖 1　孔位剖面　1:2', 3, 'middle', 'font-weight="700"');
+
+  // 詳圖 2：拼縫剖面（平面方向）1:2
+  const x1 = 18, y1 = 140, k2 = 5;
+  const PX = x => x1 + (x + 9) * k2, PY = z => y1 + z * k2; // x 相對拼縫，z 向下為背面
+  let b = '';
+  b += R(PX(-9), PY(0), 9 * k2, pl * k2, 'fill:#cfc7bb;stroke:#1e1e1e;stroke-width:0.35');
+  b += R(PX(0), PY(0), 9 * k2, pl * k2, 'fill:#cfc7bb;stroke:#1e1e1e;stroke-width:0.35');
+  b += R(PX(-3), PY(pl), 6 * k2, S.lumber.depth * k2, 'fill:#e9dcc6;stroke:#1e1e1e;stroke-width:0.35');
+  b += L(PX(-9), PY(0) - 0.6, PX(9), PY(0) - 0.6, 'stroke:#4a6fa5;stroke-width:0.9');
+  b += C(PX(0), PY(0) + 0.6, 0.6, 'fill:#b8322a;stroke:none');
+  [[-1.6], [1.6]].forEach(([x]) => b += L(PX(x), PY(pl + S.lumber.depth), PX(x), PY(0.6), 'stroke:#1e1e1e;stroke-width:0.5;stroke-dasharray:0.8 0.4'));
+  b += dimH(PX(-3), PX(3), PY(pl + S.lumber.depth) + 4, '直料 6', PY(pl + S.lumber.depth), 2.1);
+  b += T(PX(0), PY(0) - 3.5, `拼縫 x = ${S.seamX}：補土、砂磨、底漆，面須平整`, 2.2, 'middle', 'fill:#b8322a');
+  b += T(PX(9) + 2, PY(0) - 0.2, '整張印刷連續貼覆', 2.1, 'start', 'fill:#4a6fa5');
+  b += T(PX(9) + 2, PY(pl / 2) + 1.6, `夾板 ${pl * 10} mm 以上`, 2.1, 'start');
+  b += T(PX(3) + 2, PY(pl + S.lumber.depth / 2) + 1, '膠合＋背鎖螺絲（不穿出正面）', 2.1, 'start');
+  b += T(PX(0), PY(pl + S.lumber.depth) + 13, '詳圖 2　拼縫剖面（由上往下看）　1:2', 3, 'middle', 'font-weight="700"');
+  b += T(PX(-9) - 1, PY(0) + 2.4, '左片 92.5', 2, 'end') + T(PX(-9) - 1, PY(0) + 5, '（正面左側）', 2, 'end', 'fill:#777');
+
+  const body = `<div style="display:flex;gap:6mm;height:100%">
+    <div style="flex:0 0 150mm">${svg(150, 200, a + b)}
+    </div>
+    <div style="flex:1;display:grid;grid-template-columns:1fr 1fr;gap:6mm">
+      <div>
+        <h2>印刷與裱貼</h2>
+        <ul class="small">
+          <li><b>檔案</b>：業主提供 PDF，1:1，${B.w + B.bleed * 2} × ${B.h + B.bleed * 2} cm（含四邊各 ${B.bleed} cm 出血）。</li>
+          <li><b>材質</b>：背膠噴墨貼紙（霧面）＋霧面防刮冷裱護膜。展品會被觸摸、被線摩擦，需耐刮；霧面避免展場燈光反光。廠商可建議同級材料。</li>
+          <li><b>一整張輸出，不拼接</b>：使用 ${S.printRoll} cm 寬卷材，寬向 ${B.w + B.bleed * 2} cm，以一整張蓋過面板拼縫。若設備無法做到，請在報價中註明拼接位置，並避開孔位、問題卡與標題文字。</li>
+          <li><b>打樣</b>：正式輸出前提供 A4 色樣，需含 A 藍、B 黃褐、C 綠三個答案色、六種線材色票及米色底，<b>業主簽認後</b>才正式輸出。</li>
+          <li><b>裱貼</b>：板面先補土砂磨、除塵；貼覆無氣泡、皺摺、刮痕；拼縫處不可浮凸或透出縫線。</li>
+          <li><b>修邊</b>：出血沿板邊修齊；四周板側（含背框側面）以深色漆或封邊條收邊。</li>
+          <li><b>踢腳區</b>（離地 0–${S.zones.kick} cm）為深色印刷，易被踢到，護膜須完整覆蓋到底邊。</li>
+        </ul>
+        <h2 style="margin-top:4mm">驗收標準</h2>
+        <table class="small" style="font-size:2.6mm">
+          <tr><th style="width:22mm">項目</th><th>標準</th></tr>
+          <tr><td>外形</td><td>${B.w} × ${B.h} cm，誤差 ±3 mm；組立後板面鉛直，誤差 ±5 mm</td></tr>
+          <tr><td>板面</td><td>平整，無螺絲凸點；拼縫處印刷不浮凸、不裂</td></tr>
+          <tr><td>印刷</td><td>無氣泡、皺摺、刮傷；顏色符合簽認色樣</td></tr>
+          <tr><td>鑽孔</td><td>${H.length} 孔位置 ±3 mm；樣品木棍可手壓入、不晃動；孔緣印刷無撕裂</td></tr>
+          <tr><td>淨空</td><td>每孔中心半徑 ${S.clear} cm 內背面無木料、釘、螺絲</td></tr>
+          <tr><td>穩定</td><td>離地 ${S.pullTest.h} cm 處施加約 ${S.pullTest.force} N 向前拉力，不傾倒、腳座不離地；左右輕推無明顯晃動</td></tr>
+          <tr><td>拆裝</td><td>腳座與斜撐可拆卸，面板可平放搬運</td></tr>
+        </table>
+      </div>
+      <div>
+        <h2>鑽孔施工要點</h2>
+        <ol class="small">
+          <li><b>鑽孔前</b>：業主交付樣品木棍（Ø${S.answerD * 10}、Ø${S.endD * 10} mm 各 1 段）。以卡尺量實際直徑（市售常有 ±0.5–1 mm 誤差），選同尺寸木工鑽頭（佛斯特納或自由錐），先在同材質廢料試鑽：<b>木棍可用手壓入、不晃動</b>即可。</li>
+          <li><b>裱貼印刷後</b>從正面鑽孔，以印刷圓心定位，並以 RM-WB-02 座標核對，位置誤差 ±${S.holeTol * 10} mm。</li>
+          <li>保護印刷面：正面貼紙膠帶、先以刀片沿孔緣劃開護膜，低速鑽入；背面墊廢木板，避免出口爆裂。</li>
+          <li>孔緣倒角約 1 mm，清除毛邊與粉屑。</li>
+          <li>全部貫穿；孔中心半徑 ${S.clear} cm 內背面保持淨空。</li>
+        </ol>
+      <div class="box small" style="margin-top:5mm">
+        <b>板材拼接</b>：常見夾板寬 ${S.sheetWidth} cm，需兩片拼接。拼縫放在正面 x = ${S.seamX} cm（左片 ${S.seamX}＋右片 ${f1(B.w - S.seamX)}），
+        位於繞線區與問題卡之間，避開所有孔位、問題卡與起終點橫條。高度 ${B.h} cm 可由 244 cm 長板裁出，不需上下拼接。
+      </div>
+      </div>
+    </div></div>`;
+  return sheet(4, '詳圖・規格・驗收', '1:2', body);
+}
+
+/* ======================= 第 5 頁：估價明細表 ======================= */
+function page5() {
+  const area = ((B.w + B.bleed * 2) * (B.h + B.bleed * 2) / 10000).toFixed(2);
+  const perim = ((B.w + B.h) * 2 / 100).toFixed(1);
+  const nA = H.filter(h => h.d === S.answerD).length, nE = H.length - nA;
+  const lb = `${S.lumber.face}×${S.lumber.depth}`;
+  const groups = [
+    ['A', '大圖輸出與裱貼', [
+      ['大圖輸出', `背膠噴墨貼紙，${B.w + B.bleed * 2}×${B.h + B.bleed * 2} cm（含出血），${S.printRoll} cm 卷材一整張不拼接`, 'm²', area],
+      ['護膜', '霧面防刮冷裱膜', 'm²', area],
+      ['色樣打樣', 'A4，含主色與六色線材色票；業主簽認', '式', 1],
+      ['裱貼、修邊', '貼覆於面板（含拼縫處），出血沿板邊修齊', '式', 1],
+    ]],
+    ['B', '面板', [
+      ['夾板面板', `${B.ply * 10} mm 以上，裁切 ${B.w}×${B.h}，兩片拼接（拼縫 x=${S.seamX}）`, '片', 2],
+      ['表面處理', '拼縫補土、砂磨、底漆', '式', 1],
+      ['板側收邊', '四周側邊（含背框側面）深色漆或封邊條', 'm', perim],
+    ]],
+    ['C', '背框', [
+      ['直料', `角料 ${lb} cm，長 ${B.h}`, '支', S.studX.length],
+      ['橫料', `角料 ${lb} cm，每支分左右兩段（約 ${f1(S.studX[1] - S.studX[0] - S.lumber.face)}＋${f1(S.studX[2] - S.studX[1] - S.lumber.face)}）`, '支', S.railH.length],
+      ['組立固定', '膠合＋背鎖螺絲，不穿出正面；孔周 5 cm 淨空', '式', 1],
+    ]],
+    ['D', '鑽孔', [
+      [`Ø${S.answerD * 10} mm 貫穿孔`, '答案 A1–C3', '孔', nA],
+      [`Ø${S.endD * 10} mm 貫穿孔`, '起點 S1–S5、終點 E1–E5', '孔', nE],
+      ['試鑽、選鑽頭', '以業主樣品木棍實測', '式', 1],
+    ]],
+    ['E', '支架', [
+      ['L 型腳座', `底料 4.5×9 cm 以上，深 ${S.foot.back} cm，螺栓可拆`, '組', 3],
+      ['斜撐', `上端接直料離地約 ${S.foot.braceTop} cm`, '支', 3],
+      ['五金', 'M10 螺栓、墊片、角鐵等', '式', 1],
+      ['配重', `每組 ≥ ${S.counterweight} kg，固定於底料後段`, '組', 3],
+      ['防滑墊', '底料下方，保護展場地面', '式', 1],
+      ['廠內試組、穩定測試', `離地 ${S.pullTest.h} cm、約 ${S.pullTest.force} N 向前拉力`, '式', 1],
+    ]],
+    ['F', '運輸與安裝', [
+      ['運送', `面板平放（${B.w}×${B.h} cm）＋支架；地址見 RM-WB-01`, '趟', 1],
+      ['現場組立', '搬運進場、組立、調整鉛直', '式', 1],
+    ]],
+    ['G', '選配（請分開報價）', [
+      ['撤展拆除', '拆除、運回或清運', '式', 1],
+      ['背面處理', '背框及面板背面噴黑，或加封背板（展板不靠牆，背面可見）', '式', 1],
+      ['孔位背面補強', '每孔背面加 12×12 cm 夾板墊塊（同步鑽穿），增加木棍固定強度；施作前需業主確認', '孔', H.length],
+    ]],
+  ];
+  let rows = '';
+  groups.forEach(([g, name, items]) => {
+    rows += `<tr><td class="n" style="background:#f5f2ed"><b>${g}</b></td><td colspan="7" style="background:#f5f2ed"><b>${name}</b></td></tr>`;
+    items.forEach(([t, spec, u, q], i) => rows += `<tr><td class="n">${g}${i + 1}</td><td>${t}</td><td>${spec}</td><td class="n">${u}</td><td class="n">${q}</td><td></td><td></td><td></td></tr>`);
+  });
+  const sumRow = (label) => `<tr><td></td><td colspan="5" class="r"><b>${label}</b></td><td></td><td></td></tr>`;
+  const body = `
+    <div style="display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:2mm">
+      <h2 style="border:none;margin:0;font-size:5mm">估價明細表（請廠商填寫單價、複價）</h2>
+      <div class="small muted">數量為依圖面估算，廠商可依實際做法調整並註明。不含：木棍、線材（業主自理）。</div>
+    </div>
+    <table style="font-size:2.65mm">
+      <tr><th class="n" style="width:11mm">項次</th><th style="width:38mm">項目</th><th>規格說明</th><th class="n" style="width:12mm">單位</th><th class="n" style="width:14mm">數量</th>
+          <th class="n" style="width:26mm">單價</th><th class="n" style="width:28mm">複價</th><th style="width:44mm">備註</th></tr>
+      ${rows}
+      ${sumRow('小計（A–F）')}${sumRow('稅金 5%')}${sumRow('合計（A–F，含稅）')}${sumRow('選配 G 合計（含稅）')}
+    </table>
+    <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:4mm;margin-top:3mm;font-size:2.9mm">
+      <div>報價廠商：<span class="blank" style="min-width:58mm"></span></div>
+      <div>聯絡人／電話：<span class="blank" style="min-width:52mm"></span></div>
+      <div>工期：<span class="blank" style="min-width:20mm"></span> 工作天（自收到完稿檔起）</div>
+      <div>報價日期／有效期限：<span class="blank" style="min-width:40mm"></span></div>
+      <div>付款條件：<span class="blank" style="min-width:64mm"></span></div>
+      <div>保固：<span class="blank" style="min-width:72mm"></span></div>
+      <div>替代方案：<span class="blank" style="min-width:64mm"></span></div>
+      <div>簽章：<span class="blank" style="min-width:74mm"></span></div>
+    </div>`;
+  return sheet(5, '估價明細表', '—', body);
+}
+
+document.getElementById('root').innerHTML = page1() + page2() + page3() + page4() + page5();
+</script>
+</body>
+</html>
