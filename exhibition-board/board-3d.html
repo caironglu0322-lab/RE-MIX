@@ -1,0 +1,219 @@
+<title>編織展牆 3D</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;700&family=Noto+Serif+TC:wght@700&display=swap">
+<style>
+  /* 版面：上方說明列＋全寬 3D 畫布＋下方圖例；色彩取自展板本身的米色與深棕 */
+  :root {
+    --bg: #f3eee7; --panel: #fbf8f3; --fg: #2a2520; --muted: #75695c; --line: #ddd3c6;
+    --accent: #3f6f9e; --accent-fg: #ffffff;
+    --sans: 'Noto Sans TC', system-ui, sans-serif; --serif: 'Noto Serif TC', Georgia, serif;
+  }
+  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+    --bg: #1d1a17; --panel: #26221e; --fg: #efe8df; --muted: #a99c8d; --line: #3a342e; --accent: #8db4dc; --accent-fg: #14212e; color-scheme: dark } }
+  :root[data-theme="dark"] { --bg: #1d1a17; --panel: #26221e; --fg: #efe8df; --muted: #a99c8d; --line: #3a342e; --accent: #8db4dc; --accent-fg: #14212e; color-scheme: dark }
+  html, body { height: 100%; }
+  body { background: var(--bg); color: var(--fg); font-family: var(--sans); display: flex; flex-direction: column; }
+  header { padding-block: 14px 10px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+           display: flex; flex-wrap: wrap; gap: 8px 24px; align-items: end; justify-content: space-between; }
+  h1 { font-family: var(--serif); font-size: 1.35rem; margin: 0; text-wrap: balance; }
+  .sub { color: var(--muted); font-size: 0.85rem; margin-top: 2px; }
+  .views { display: flex; flex-wrap: wrap; gap: 6px; }
+  button { font: inherit; font-size: 0.85rem; padding: 6px 12px; border-radius: 6px; border: 1px solid var(--line); background: var(--panel); color: var(--fg); cursor: pointer; }
+  button[aria-pressed="true"] { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); }
+  button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  #stage { flex: 1; min-height: 420px; position: relative; }
+  #stage canvas { display: block; width: 100%; height: 100%; touch-action: none; }
+  footer { padding-block: 10px 14px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+           display: flex; flex-wrap: wrap; gap: 6px 18px; font-size: 0.8rem; color: var(--muted); }
+  .key { display: inline-flex; align-items: center; gap: 6px; }
+  .sw { width: 12px; height: 12px; border-radius: 2px; border: 1px solid var(--line); }
+  .dims { font-variant-numeric: tabular-nums; color: var(--fg); }
+  body.capture header, body.capture footer { display: none; }
+</style>
+
+<header>
+  <div>
+    <h1>《編織我們的數位未來》展牆　3D 示意</h1>
+    <div class="sub">靠牆擺放：兩側以側板擋起來，背面開放靠牆。拖曳旋轉、滾輪縮放。</div>
+  </div>
+  <div class="views" role="group" aria-label="視角">
+    <button id="v-front" data-view="front" aria-pressed="true">正面斜角</button>
+    <button id="v-side" data-view="side">側面</button>
+    <button id="v-back" data-view="back">背面（靠牆側）</button>
+    <button id="t-side" aria-pressed="false">透視側板</button>
+    <button id="t-wall" aria-pressed="true">顯示牆面</button>
+  </div>
+</header>
+<div id="stage"></div>
+<footer>
+  <span class="dims" id="dims"></span>
+  <span class="key"><span class="sw" style="background:#2b2622"></span>側板（廠商）</span>
+  <span class="key"><span class="sw" style="background:#d9c3a0"></span>背框、底框、斜撐（廠商）</span>
+  <span class="key"><span class="sw" style="background:#8a8580"></span>配重（廠商）</span>
+  <span class="key"><span class="sw" style="background:#e8cf9f"></span>木棍（業主自理）</span>
+</footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script src="spec.js"></script>
+<script>
+(async function () {
+  const S = window.SPEC, H = window.HOLES, P = window.PARTS, B = S.board, D = S.side.depth;
+  const q = new URLSearchParams(location.search);
+  if (q.has('capture')) document.body.classList.add('capture');
+  document.getElementById('dims').textContent =
+    `外形：寬 ${(B.w + S.side.t * 2).toFixed(1)} × 深 ${D} × 高 ${B.h} cm（印刷面 ${B.w} × ${B.h}）`;
+
+  /* ---------- 印刷面貼圖（依展板版面重繪的示意） ---------- */
+  try {
+    await Promise.all([
+      document.fonts.load('700 60px "Noto Serif TC"', '《編織我們的數位未來》起點終點RE-MIX問題'),
+      document.fonts.load('700 24px "Noto Sans TC"', '創作者的想法與意圖作品最終呈現的成果人與AI協作過程優先相信數據自身經驗重新檢視差異提升決策效率準確性保留類自主判斷定權透過機拓展思考可能如果能在幾秒內完成一幅你認為中最重要是什麼當分析結果生活不同會怎麼做參線材區挑種顏色小提醒天藍珊瑚芥黃薄荷藕紫玫粉每條都位觀眾選擇獨立慢交織成張網'),
+      document.fonts.load('400 24px "Noto Sans TC"', '每一條線都是位觀眾的選擇獨立慢交織成張網'),
+    ]);
+  } catch (e) { /* 字型載入失敗時用替代字型 */ }
+
+  const PX = 8, cv = document.createElement('canvas');
+  cv.width = B.w * PX; cv.height = B.h * PX;
+  const g = cv.getContext('2d');
+  const X = x => x * PX, Y = h => (B.h - h) * PX;
+  const serif = '"Noto Serif TC", serif', sans = '"Noto Sans TC", sans-serif';
+  g.fillStyle = '#efe6dc'; g.fillRect(0, 0, cv.width, cv.height);
+  g.fillStyle = '#2a2520';
+  g.font = `700 ${X(1.4)}px ${sans}`; g.fillText('RE-MIX ・ 展場互動', X(11.7), Y(207));
+  g.font = `700 ${X(6.2)}px ${serif}`; g.fillText('《編織我們的數位未來》', X(10), Y(196));
+  g.font = `400 ${X(2.1)}px ${sans}`;
+  g.fillText('每一條線，都是一位觀眾的選擇。', X(11.7), Y(187)); g.fillText('獨立的選擇，慢慢交織成一張網。', X(11.7), Y(183));
+  g.font = `700 ${X(1.9)}px ${sans}`; g.fillText('怎麼參與', X(94.5), Y(192));
+  g.font = `400 ${X(1.35)}px ${sans}`;
+  ['① 在下方線材區，挑一種顏色的線', '② 把線頭繞在「起點」的木釘上', '③ 由上往下，三題各選一個答案', '④ 最後在「終點」繞兩圈打結']
+    .forEach((t, i) => g.fillText(t, X(94.5), Y(188.5 - i * 2.6)));
+  const rr = (x, y, w, h, r) => { g.beginPath(); g.roundRect ? g.roundRect(x, y, w, h, r) : g.rect(x, y, w, h); g.fill(); };
+  const Z = S.zones;
+  [[S.startH, '起 點', '線頭繞這裡'], [S.endH, '終 點', '繞兩圈打結']].forEach(([h, t, s]) => {
+    g.fillStyle = '#24201c'; rr(X(Z.barX[0]), Y(h + Z.barHt / 2), X(Z.barX[1] - Z.barX[0]), X(Z.barHt), X(Z.barHt / 2));
+    g.fillStyle = '#2a2520'; g.font = `700 ${X(2.6)}px ${serif}`; g.fillText(t, X(94.5), Y(h) + X(1));
+    g.font = `400 ${X(1.2)}px ${sans}`; g.fillStyle = '#75695c'; g.fillText(s, X(104), Y(h) + X(0.6));
+    S.endX.forEach(x => { g.strokeStyle = '#efe6dc'; g.lineWidth = X(0.25); g.beginPath(); g.arc(X(x), Y(h), X(Z.markerD / 2), 0, 7); g.stroke(); });
+  });
+  const ansCol = ['#6f96bd', '#c99a5b', '#80ad85'];
+  const labels = [['創作者的想法與意圖', '作品最終呈現的成果', '人與 AI 協作的過程'],
+                  ['優先相信數據', '優先相信自身經驗', '重新檢視數據與經驗的差異'],
+                  ['提升決策的效率與準確性', '保留人類的自主判斷與決定權', '透過人機協作拓展思考的可能性']];
+  const qs = [['問題 01｜創造與再造 Re-making', '如果 AI 能在幾秒內完成一幅作品，', '你認為創作中最重要的是什麼？'],
+              ['問題 02｜數據與再發現 Re-coding', '當數據分析的結果與你的生活經驗不同，', '你會怎麼做？'],
+              ['問題 03｜應用與再想像 Re-thinking', '當 AI 參與人類的判斷與決策，', '你認為最重要的是什麼？']];
+  S.answerH.forEach((h, r) => {
+    S.answerX.forEach((x, c) => {
+      g.fillStyle = ansCol[c]; g.beginPath(); g.arc(X(x), Y(h), X(Z.circleD / 2), 0, 7); g.fill();
+      g.fillStyle = '#24201c'; g.beginPath(); g.arc(X(x + 4), Y(h + 5.5), X(1.8), 0, 7); g.fill();
+      g.fillStyle = '#fff'; g.font = `700 ${X(2.2)}px ${serif}`; g.textAlign = 'center'; g.fillText('ABC'[c], X(x + 4), Y(h + 5.5) + X(0.8));
+      g.fillStyle = '#2a2520'; g.font = `700 ${X(1.35)}px ${sans}`;
+      const t = labels[r][c]; const lines = t.length > 9 ? [t.slice(0, Math.ceil(t.length / 2)), t.slice(Math.ceil(t.length / 2))] : [t];
+      lines.forEach((l, i) => g.fillText(l, X(x), Y(h - 8) + i * X(1.9)));
+      g.textAlign = 'left';
+    });
+    g.fillStyle = '#e4d9cb'; rr(X(Z.cardX[0]), Y(h + Z.cardHt / 2), X(Z.cardX[1] - Z.cardX[0]), X(Z.cardHt), X(1));
+    g.fillStyle = '#2a2520'; g.font = `400 ${X(1.6)}px ${serif}`; g.fillText(qs[r][0], X(96.5), Y(h + 5));
+    g.font = `700 ${X(1.6)}px ${sans}`; g.fillText(qs[r][1], X(96.5), Y(h + 1)); g.fillText(qs[r][2], X(96.5), Y(h - 2));
+  });
+  g.fillStyle = '#24201c'; g.fillRect(0, Y(Z.footer), cv.width, X(Z.footer));
+  g.fillStyle = '#efe6dc'; g.font = `700 ${X(1.5)}px ${sans}`; g.fillText('線材區 — 挑一種顏色', X(11.7), Y(62));
+  ['#6cb4e0', '#e88470', '#e3b94a', '#6cc49a', '#9b90cf', '#df8bb0'].forEach((c, i) => {
+    g.fillStyle = '#6d655d'; g.beginPath(); g.arc(X(14.5 + i * 9.4), Y(55), X(3.2), 0, 7); g.fill();
+    g.fillStyle = c; g.beginPath(); g.arc(X(14.5 + i * 9.4), Y(55), X(2.5), 0, 7); g.fill();
+  });
+  g.fillStyle = '#efe6dc'; g.font = `700 ${X(1.5)}px ${sans}`; g.fillText('小提醒', X(94.5), Y(62));
+  g.font = `400 ${X(1.3)}px ${sans}`; g.fillText('每個木塊上的線請繞一圈再往下一題，', X(94.5), Y(58.5)); g.fillText('線才不會滑落。', X(94.5), Y(56.3));
+  g.font = `700 ${X(5)}px ${serif}`; g.textAlign = 'right'; g.fillText('RE-MIX', X(140), Y(32)); g.textAlign = 'left';
+  g.fillStyle = '#1b1815'; g.fillRect(0, Y(Z.kick), cv.width, X(Z.kick));
+
+  /* ---------- 場景 ---------- */
+  const stage = document.getElementById('stage');
+  const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
+  renderer.setPixelRatio(Math.min(2, window.devicePixelRatio || 1));
+  renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  renderer.outputEncoding = THREE.sRGBEncoding;
+  stage.appendChild(renderer.domElement);
+  const scene = new THREE.Scene();
+  scene.background = new THREE.Color('#e9e4dd');
+  const camera = new THREE.PerspectiveCamera(32, 1, 5, 5000);
+  const controls = new THREE.OrbitControls(camera, renderer.domElement);
+  controls.enableDamping = true; controls.maxPolarAngle = Math.PI * 0.495;
+
+  scene.add(new THREE.HemisphereLight(0xffffff, 0xb9ab98, 0.75));
+  const sun = new THREE.DirectionalLight(0xffffff, 0.75);
+  sun.position.set(-260, 420, 380); sun.castShadow = true;
+  sun.shadow.mapSize.set(2048, 2048);
+  Object.assign(sun.shadow.camera, { left: -260, right: 260, top: 300, bottom: -80, near: 10, far: 1400 });
+  scene.add(sun);
+
+  // 座標轉換：x 置中、y 向上、d → -z
+  const cx = B.w / 2;
+  const mat = c => new THREE.MeshStandardMaterial({ color: c, roughness: 0.85, metalness: 0 });
+  const M = { frame: mat('#d9c3a0'), base: mat('#cdb28a'), brace: mat('#cdb28a'), side: mat('#2b2622'), weight: mat('#8a8580'), ply: mat('#cbbfa9'), dowel: mat('#e8cf9f') };
+  const tex = new THREE.CanvasTexture(cv); tex.encoding = THREE.sRGBEncoding; tex.anisotropy = 8;
+  const printMat = new THREE.MeshStandardMaterial({ map: tex, roughness: 0.9 });
+  const sideGroup = [], wallGroup = [];
+
+  function addBox(p) {
+    const w = p.x1 - p.x0, h = p.y1 - p.y0, dd = p.d1 - p.d0;
+    let m = M[p.group] || M.frame;
+    if (p.group === 'panel') m = [M.ply, M.ply, M.ply, M.ply, printMat, M.ply];
+    const mesh = new THREE.Mesh(new THREE.BoxGeometry(w, h, dd), m);
+    mesh.position.set((p.x0 + p.x1) / 2 - cx, (p.y0 + p.y1) / 2, -(p.d0 + p.d1) / 2);
+    mesh.castShadow = mesh.receiveShadow = true;
+    scene.add(mesh);
+    if (p.group === 'side') { mesh.material = M.side.clone(); mesh.material.transparent = true; sideGroup.push(mesh); }
+  }
+  P.forEach(p => {
+    if (p.group === 'brace') {
+      const [d1, y1] = p.p1, [d2, y2] = p.p2, len = Math.hypot(d1 - d2, y1 - y2);
+      const mesh = new THREE.Mesh(new THREE.BoxGeometry(p.x1 - p.x0, len, p.th), M.brace);
+      mesh.position.set((p.x0 + p.x1) / 2 - cx, (y1 + y2) / 2, -(d1 + d2) / 2);
+      mesh.rotation.x = -Math.atan2(d1 - d2, y2 - y1);
+      mesh.castShadow = true; scene.add(mesh);
+    } else addBox(p);
+  });
+  // 木棍（業主自理）
+  H.forEach(hl => {
+    const len = hl.d === S.answerD ? 10 : 8;
+    const cyl = new THREE.Mesh(new THREE.CylinderGeometry(hl.d / 2, hl.d / 2, len + B.ply, 28), M.dowel);
+    cyl.rotation.x = Math.PI / 2;
+    cyl.position.set(hl.x - cx, hl.h, (len - B.ply) / 2);
+    cyl.castShadow = true; scene.add(cyl);
+  });
+  // 地面與牆面
+  const floor = new THREE.Mesh(new THREE.PlaneGeometry(2000, 2000), new THREE.MeshStandardMaterial({ color: '#c9bfb2', roughness: 1 }));
+  floor.rotation.x = -Math.PI / 2; floor.receiveShadow = true; scene.add(floor);
+  const wall = new THREE.Mesh(new THREE.BoxGeometry(900, 300, 4), new THREE.MeshStandardMaterial({ color: '#f4f1ec', roughness: 1 }));
+  wall.position.set(0, 150, -(D + 2)); wall.receiveShadow = true; scene.add(wall); wallGroup.push(wall);
+
+  /* ---------- 視角 ---------- */
+  const views = {
+    front: { pos: [-290, 190, 440], tgt: [8, 108, -20], wall: true },
+    side:  { pos: [-470, 150, 190], tgt: [-20, 108, -25], wall: true },
+    back:  { pos: [300, 200, -440], tgt: [0, 105, -25], wall: false },
+  };
+  let wallOn = true, sideSee = false;
+  function setWall(on) { wallOn = on; wallGroup.forEach(m => m.visible = on); document.getElementById('t-wall').setAttribute('aria-pressed', on); }
+  function setSide(see) { sideSee = see; sideGroup.forEach(m => { m.material.opacity = see ? 0.18 : 1; m.material.depthWrite = !see; }); document.getElementById('t-side').setAttribute('aria-pressed', see); }
+  function go(name) {
+    const v = views[name]; camera.position.set(...v.pos); controls.target.set(...v.tgt); controls.update();
+    setWall(v.wall);
+    document.querySelectorAll('[data-view]').forEach(b => b.setAttribute('aria-pressed', b.dataset.view === name));
+  }
+  document.querySelectorAll('[data-view]').forEach(b => b.addEventListener('click', () => go(b.dataset.view)));
+  document.getElementById('t-wall').addEventListener('click', () => setWall(!wallOn));
+  document.getElementById('t-side').addEventListener('click', () => setSide(!sideSee));
+
+  function resize() { const w = stage.clientWidth, h = stage.clientHeight; renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix(); }
+  window.addEventListener('resize', resize);
+  resize();
+  go(q.get('view') || 'front');
+  if (q.get('see') === '1') setSide(true);
+  if (q.get('wall') === '0') setWall(false);
+  (function loop() { controls.update(); renderer.render(scene, camera); requestAnimationFrame(loop); })();
+  window.__ready = true;
+})();
+</script>
