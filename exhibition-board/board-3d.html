@@ -1,4 +1,4 @@
-<title>編織展牆 施工導覽</title>
+<title>編織展牆 需求導覽</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;700&family=Noto+Serif+TC:wght@700&display=swap">
 <style>
@@ -67,7 +67,7 @@
 </style>
 
 <header>
-  <h1>《編織我們的數位未來》展牆　施工導覽</h1>
+  <h1>《編織我們的數位未來》互動牆　需求與施工方向</h1>
   <span class="dims" id="dims"></span>
 </header>
 <main>
@@ -82,7 +82,7 @@
     <div class="tip" id="tip" hidden></div>
     <div class="legend">
       <span class="key"><span class="sw" style="background:#f0b64a"></span>本步驟新增</span>
-      <span class="key"><span class="sw" style="background:#2b2622"></span>側板</span>
+      <span class="key"><span class="sw" style="background:#2b2622"></span>側邊（示意）</span>
       <span class="key"><span class="sw" style="background:#d9c3a0"></span>木料</span>
       <span class="key"><span class="sw" style="background:#8a8580"></span>配重</span>
       <span class="key"><span class="sw" style="background:#e8cf9f"></span>木棍（業主）</span>
@@ -107,7 +107,7 @@
   const q = new URLSearchParams(location.search);
   if (q.has('capture')) document.body.classList.add('capture');
   const W = (B.w + S.side.t * 2).toFixed(1);
-  document.getElementById('dims').textContent = `外形 寬 ${W} × 深 ${D} × 高 ${B.h} cm　｜　印刷面 ${B.w} × ${B.h} cm　｜　施工圖 ${S.version}`;
+  document.getElementById('dims').textContent = `印刷面 ${B.w} × ${B.h} cm　｜　${H.length} 孔　｜　模型為參考示意，做法依廠商提案`;
 
   /* ---------- 印刷面貼圖（依展板版面重繪的示意） ---------- */
   try {
@@ -176,39 +176,50 @@
   /* ---------- 施工步驟 ---------- */
   const nA = H.filter(h => h.d === S.answerD).length, nE = H.length - nA;
   const STEPS = [
-    { n: '總覽', title: '完成後的樣子', who: null, view: 'front', wall: true, lead: `靠牆落地擺放。兩側以深色側板擋起來，背面開放靠牆。觀眾把毛線從起點、經過三題的答案木棍，繞到終點打結。`,
-      specs: [['外形', `寬 ${W} × 深 ${D} × 高 ${B.h} cm`], ['印刷面', `${B.w} × ${B.h} cm，做到地面`], ['鑽孔', `${H.length} 孔（Ø40 × ${nA}、Ø30 × ${nE}）`], ['展場', '需寬 ≥ 160 cm 的牆面可靠']],
-      points: ['點右側的步驟，或用「下一步」，模型會依施工順序一件件組起來。', '拖曳旋轉、滾輪或雙指縮放，滑鼠移到零件上會顯示名稱。', '<b>廠商負責</b>：輸出裱貼、面板、背框、鑽孔、側板、底框與支撐、配重、運送組立。', '<b>業主自理</b>：木棍（19 根）與毛線。'] },
-    { n: '1', title: '面板裁切與拼接', who: 'v', view: 'front', lead: `夾板寬 ${S.sheetWidth} cm，不夠 ${B.w} cm，需要兩片拼接。`,
-      specs: [['材料', `夾板 ${B.ply * 10} mm 以上`], ['尺寸', `${B.w} × ${B.h} cm，高度一片裁出`], ['拼縫', `正面 x = ${S.seamX} cm（左 ${S.seamX}＋右 ${(B.w - S.seamX).toFixed(1)}）`]],
-      points: ['拼縫落在繞線區與問題卡之間，避開所有孔位與起終點橫條。', '拼縫背面要落在中間直料上，兩片都固定在直料。'] },
-    { n: '2', title: '背框組立', who: 'v', view: 'back', lead: `在面板背面組角料框，撐住面板、也讓孔位周圍保持淨空。`,
-      specs: [['角料', `${S.lumber.face} × ${S.lumber.depth} cm（${S.lumber.face} cm 面貼板）`], ['直料', `3 支，正面 x = ${S.studX.join('、')}`], ['橫料', `8 支，離地 ${S.railH.join('、')}，各分左右兩段`]],
-      points: [`<span class="warn">孔中心半徑 ${S.clear} cm 內不得有木料、釘子、螺絲</span>，橫料不可移動。`, '膠合＋從背面鎖螺絲，螺絲不得穿出或頂凸正面。'] },
-    { n: '3', title: '打樣、輸出與裱貼', who: 'v', view: 'front', lead: `先打色樣給業主確認，再一整張輸出、裱貼到面板上。`,
-      specs: [['檔案', `業主提供 PDF，${B.w + B.bleed * 2} × ${B.h + B.bleed * 2} cm（含 ${B.bleed} cm 出血）`], ['材質', '背膠噴墨貼紙＋霧面防刮護膜'], ['卷材', `${S.printRoll} cm 寬一整張，不拼接`]],
-      points: ['表面先補土、砂磨、底漆，拼縫處要平整。', 'A4 色樣需含 A／B／C 三色與六種線材色，<b>業主簽認後</b>才正式輸出。', '貼覆無氣泡、皺摺；出血沿板邊修齊。'] },
-    { n: '4', title: `鑽孔 ${H.length} 孔`, who: 'v', view: 'front', lead: `裱貼之後，從正面以印刷上的圓心定位鑽孔，全部貫穿。`,
-      specs: [['答案孔', `Ø40 mm × ${nA}，離地 ${S.answerH.join('、')}；x = ${S.answerX.join('、')}`], ['起終點孔', `Ø30 mm × ${nE}，離地 ${S.startH}、${S.endH}；x = ${S.endX.join('、')}`], ['誤差', '位置 ±3 mm']],
-      points: ['鑽孔前先拿業主的樣品木棍量實際直徑，在廢料試鑽：手壓得進去、不晃動即可。', '正面貼紙膠帶、先用刀片劃開護膜，低速鑽入；背面墊廢木板。', '孔緣倒角約 1 mm。印刷圓心和座標相差超過 5 mm 時先停工聯絡業主。'] },
-    { n: '5', title: '兩側側板', who: 'v', view: 'front', lead: `兩片側板貼在面板與背框的左右兩側外面，把側邊擋起來。`,
-      specs: [['材料', `夾板 ${S.side.t * 10} mm，2 片`], ['尺寸', `深 ${D} × 高 ${B.h} cm`], ['外形寬', `${W} cm`]],
-      points: ['側板前緣與印刷面切齊，前緣倒圓、不刮手。', '螺絲從內側經直料、底框、後立柱鎖入，<b>外側看不到螺絲</b>；可拆，方便運輸。', '外側與前緣塗裝，建議與頁尾同深色。'] },
-    { n: '6', title: '底框、後立柱、頂撐與中間斜撐', who: 'v', view: 'back', lead: `在側板之間組成箱型骨架。背面開放，之後會靠牆。`,
-      specs: [['角料', `${S.base.w} × ${S.base.h} cm`], ['底框', '側料 2、中料 1、後料 1'], ['後立柱', '2 支，接頂部後橫撐'], ['中間斜撐', `底框中料後段 → 中間直料離地 ${S.braceTop} cm`]],
-      points: ['中間斜撐防止面板中間被拉線往前凸。<b>觀眾往前拉時斜撐受拉</b>，約為拉力的 4 倍。', '<span class="warn">斜撐兩端用 M10 貫穿螺栓＋角鐵，不可只用釘</span>；底框中料後端用角鐵鎖到底框後料，避免被拉起。'] },
-    { n: '7', title: '配重與穩定測試', who: 'v', view: 'side', arrow: true, see: true, lead: `觀眾拉線會把展牆往前拉。底框內放配重，並在廠內實測。`,
-      specs: [['配重', `合計 ≥ ${S.counterweightTotal} kg，分 3 份`], ['位置', '底框內後段，以束帶固定'], ['測試', `離地 ${S.pullTest.h} cm 施加約 ${S.pullTest.force} N（約 15 kgf）向前拉`]],
-      points: ['合格標準：<b>不傾倒、底框後緣不離地</b>，左右輕推無明顯晃動。', '底框下貼防滑墊，保護展場地面。', '展場允許時，可把頂部後橫撐用 L 型鐵件固定在牆上，減少配重（選配）。'] },
-    { n: '8', title: '運送與現場組立', who: 'v', view: 'back', hide: ['weight'], lead: `側板、底框可拆，拆件平放運送。到現場組好後，<b>先不要靠牆</b>。`,
-      specs: [['運送', `面板 ${B.w} × ${B.h} cm 平放，側板、底框另包`], ['組立', '組回箱體、調整鉛直'], ['暫不放', '配重先不放，方便下一步移動']],
-      points: ['靠牆後背面就進不去了，所以下一步的木棍要在靠牆前裝。'] },
-    { n: '9', title: '安裝木棍', who: 'o', view: 'front', hide: ['weight'], lead: `業主從開放的背面安裝 ${H.length} 根木棍，大約 2 小時，請廠商現場配合。`,
-      specs: [['答案木棍', `Ø40 mm × ${nA}，突出板面 10 cm`], ['起終點木棍', `Ø30 mm × ${nE}，突出板面 8 cm`], ['固定', '正面插入塗膠，背面鎖螺絲＋大墊片']],
-      points: ['前端磨圓；前端 1 cm 處鋸淺溝，防止線滑掉。', '這一步是業主自理，不在廠商報價範圍。'] },
-    { n: '10', title: '靠牆定位', who: 'v', view: 'front', wall: true, lead: `推到牆前定位，放入配重並固定，調整鉛直，完成。`,
-      specs: [['靠牆', '背面貼近牆面'], ['配重', `放回 ≥ ${S.counterweightTotal} kg 並綁好`], ['驗收', '板面鉛直 ±5 mm，拉力測試不傾倒']],
-      points: ['展期中木棍若鬆脫，需把展牆從牆邊拉出來，從背面處理。', '毛線由業主預先剪成 2.5 m 一條，依六色分好。'] },
+    { n: '總覽', title: '我們要的互動牆', who: null, view: 'front', wall: true,
+      lead: `一面寬 ${B.w}、高 ${B.h} cm 的大圖印刷牆，打 ${H.length} 個孔插木棍。觀眾用毛線從起點、經過三題答案木棍繞到終點打結，展牆會一直被拉扯。`,
+      specs: [['印刷面', `${B.w} × ${B.h} cm，做到地面（已確定）`], ['孔', `${H.length} 個，約 Ø40 × ${nA}、Ø30 × ${nE}（以樣品木棍為準）`], ['使用', '持續被拉、被靠、有小孩']],
+      points: ['這個模型是<b>參考示意</b>（箱型靠牆的想法），用來說明需求；材料、厚度與結構請廠商依現有材料提案。', '點右側步驟或「下一步」，模型會依大致的施工順序組起來；滑鼠移到零件上會顯示名稱。', '廠商：展牆結構、輸出裱貼、鑽孔、支撐防傾、收邊、運送安裝。業主：木棍與毛線。'] },
+    { n: '1', title: '面板', who: 'v', view: 'front',
+      lead: '承載印刷、也要把木棍固定住的板子。',
+      specs: [['尺寸', `${B.w} × ${B.h} cm（已確定）`], ['需求', '表面平整適合裱貼；被推不明顯凹陷'], ['待提案', '材料、厚度、是否拼接']],
+      points: ['可考慮合板、密集板等，請廠商說明建議與理由。', `若需拼接，接縫可考慮放在正面 x ≈ ${S.seamX} cm（沒有孔與問題卡），並說明如何避免在印刷上露出痕跡。`] },
+    { n: '2', title: '背後骨架', who: 'v', view: 'back',
+      lead: '讓面板平整、不晃動，也是之後支撐結構的接點。',
+      specs: [['需求', '面板平整、不晃'], ['限制', '避開 19 個孔，孔背面要留操作空間'], ['待提案', '骨架材料與排列']],
+      points: ['業主要從背面固定木棍（例如螺絲加墊片），孔的周圍不要被骨架擋住。', '若面板較薄，可考慮讓骨架經過孔位、和面板一起鑽穿，增加木棍被夾住的深度（見步驟 4）。'] },
+    { n: '3', title: '打樣、輸出與裱貼', who: 'v', view: 'front',
+      lead: '業主提供 1:1 完稿檔，廠商打樣、輸出並裱貼到面板。',
+      specs: [['完稿', `${B.w + B.bleed * 2} × ${B.h + B.bleed * 2} cm（含 ${B.bleed} cm 出血）`], ['需求', '耐刮、不反光、不起泡'], ['待提案', '輸出材料、護膜、能否一整張']],
+      points: ['希望先打色樣給業主確認再正式輸出。', '印刷面會被毛線和手經常摩擦。'] },
+    { n: '4', title: `鑽孔 ${H.length} 孔`, who: 'v', view: 'front',
+      lead: '孔的位置由印刷設計決定；孔要讓木棍承受拉扯不鬆動。',
+      specs: [['位置', '依孔位圖，以印刷圓心為準，±3 mm'], ['孔徑', '依業主樣品木棍實測，手壓可入、不晃'], ['受力估計', '每根約 300 N（約 30 kgf）']],
+      points: ['我們的想法是先裱貼、再從正面鑽孔，鑽孔時保護印刷面不撕裂。', '<b>木棍被夾住越淺，孔邊越容易被壓壞。</b>面板若較薄，可考慮在孔背面加墊塊或橫料一起鑽穿；請廠商評估。', '希望先用業主的樣品木棍試鑽。'] },
+    { n: '5', title: '側邊遮蔽', who: 'v', view: 'front',
+      lead: '偏好：從側面看不到背後的骨架。',
+      specs: [['需求', '側面擋起來、邊角安全'], ['偏好', '深色，與印刷頁尾一致'], ['待提案', '材料、厚度、收邊方式']],
+      points: ['側邊在人會經過的位置，請考慮碰撞與小孩的安全（無尖角、無外露螺絲）。', '若側板也是結構的一部分，請說明。'] },
+    { n: '6', title: '支撐結構', who: 'v', view: 'back',
+      lead: '觀眾往前拉，展牆必須站得穩。模型示意的是「箱型靠牆」的想法。',
+      specs: [['需求', '不傾倒、不前後晃動'], ['想法', '甲 箱型靠牆／乙 後方腳座／丙 固定牆面'], ['待提案', '方式、深度、重量']],
+      points: ['面板中間（接縫附近）離兩側最遠，可能需要額外支撐，避免被拉得往前凸。', '模型中的底框、立柱、中間斜撐只是示意，請依您的做法提案。'] },
+    { n: '7', title: '防傾與穩定測試', who: 'v', view: 'side', arrow: true, see: true,
+      lead: '防傾可以靠配重或固定。希望交貨前實際測試。',
+      specs: [['測試想法', `離地約 ${S.pullTest.h} cm、約 15 kgf 向前拉`], ['希望結果', '不傾倒、底部不翹起'], ['待提案', '配重重量或固定方式']],
+      points: ['我們粗估箱型做法需要數十公斤配重，實際重量請廠商依結構估算。', '若展場允許固定在牆或地面，可列為另一個方案比較。', '底部不傷地面、不易滑動。'] },
+    { n: '8', title: '運送與現場組立', who: 'v', view: 'back', hide: ['weight'],
+      lead: '分件運送，現場組裝。若靠牆擺放，木棍要在靠牆前裝好。',
+      specs: [['需求', '可分件運輸、組裝時間短'], ['待提案', '拆件方式、運送尺寸、人力時間']],
+      points: ['靠牆後背面就進不去了，請和業主約好裝木棍的時間。'] },
+    { n: '9', title: '安裝木棍', who: 'o', view: 'front', hide: ['weight'],
+      lead: `業主安裝 ${H.length} 根木棍（不在廠商報價範圍）。`,
+      specs: [['露出', '約 4–10 cm（尚未定案）'], ['總長', '依廠商建議的固定深度調整'], ['固定', '例如正面插入加膠、背面螺絲加墊片']],
+      points: ['木棍露出越短，能繞的線越少；人多時線容易疊滿滑落。', '前端磨圓、近前端刻淺溝防止線滑掉。'] },
+    { n: '10', title: '定位完成', who: 'v', view: 'front', wall: true,
+      lead: '推到定位、放好配重或完成固定，調整垂直。',
+      specs: [['確認', '板面垂直、不晃'], ['確認', '拉力測試通過']],
+      points: ['展期中若木棍鬆脫，需要能從背面處理，請在提案中說明維修方式。'] },
   ];
   // 每個零件在第幾步出現
   const stageOf = p => ({ panel: 1, frame: 2, side: 5, base: 6, brace: 6, weight: 7 })[p.group] || 0;
@@ -341,11 +352,11 @@
       <div class="eyebrow">${s.n === '總覽' ? '總覽' : `步驟 ${s.n} / ${STEPS.length - 1}`}${who}</div>
       <h2>${s.title}</h2>
       <p class="lead">${s.lead}</p>
-      <h3>規格</h3>
+      <h3>需求與條件</h3>
       <dl class="specs">${s.specs.map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join('')}</dl>
-      <h3>${cur === 0 ? '怎麼看' : '施工重點'}</h3>
+      <h3>${cur === 0 ? '怎麼看' : '可考慮的做法（參考）'}</h3>
       <ul class="points">${s.points.map(p => `<li>${p}</li>`).join('')}</ul>
-      <p class="note">尺寸以施工圖 ${S.version}（RM-WB-01～06）為準。黃色為本步驟新增的零件${s.see ? '；側板已設為透明，方便看內部' : ''}。</p>`;
+      <p class="note">模型為參考示意，材料與結構依廠商提案；孔位與印刷尺寸以「製作需求與提案邀請」文件為準。黃色為本步驟新增的零件${s.see ? '；側板已設為透明，方便看內部' : ''}。</p>`;
     document.getElementById('prev').disabled = cur === 0;
     document.getElementById('next').textContent = cur === STEPS.length - 1 ? '回到總覽' : '下一步 →';
   }

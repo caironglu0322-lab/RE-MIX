@@ -1,0 +1,277 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<title>互動展牆 製作需求與提案邀請</title>
+<link rel="stylesheet" href="fonts/fontsource-noto-sans-tc-5.0.12/package/400.css">
+<link rel="stylesheet" href="fonts/fontsource-noto-sans-tc-5.0.12/package/700.css">
+<link rel="stylesheet" href="fonts/fontsource-noto-serif-tc-5.0.12/package/700.css">
+<script src="spec.js"></script>
+<style>
+  @page { size: 210mm 297mm; margin: 0; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: #fff; }
+  body { font-family: 'Noto Sans TC', sans-serif; color: #1e1e1e; font-size: 3.05mm; line-height: 1.62; }
+  .sheet { width: 210mm; height: 297mm; position: relative; overflow: hidden; break-after: page; padding: 16mm 16mm 20mm; }
+  .sheet:last-child { break-after: auto; }
+  .foot { position: absolute; left: 16mm; right: 16mm; bottom: 9mm; display: flex; justify-content: space-between; font-size: 2.4mm; color: #888; border-top: 0.2mm solid #ccc; padding-top: 1.5mm; }
+  h1 { font-family: 'Noto Serif TC', serif; font-size: 8.5mm; line-height: 1.25; margin: 0 0 2mm; }
+  h2 { font-size: 4.3mm; margin: 6mm 0 2.5mm; padding-bottom: 1mm; border-bottom: 0.35mm solid #1e1e1e; display: flex; gap: 3mm; align-items: baseline; }
+  h2 .no { font-family: 'Noto Serif TC', serif; color: #3f6f9e; }
+  h2:first-of-type { margin-top: 0; }
+  h3 { font-size: 3.4mm; margin: 3.5mm 0 1mm; }
+  p { margin: 0 0 2mm; }
+  ul, ol { margin: 0 0 2mm; padding-left: 5mm; }
+  li { margin-bottom: 0.9mm; }
+  table { border-collapse: collapse; width: 100%; font-size: 2.75mm; line-height: 1.5; }
+  th, td { border: 0.2mm solid #888; padding: 1.2mm 1.8mm; text-align: left; vertical-align: top; }
+  th { background: #eeeae4; }
+  td.c, th.c { text-align: center; }
+  .kicker { font-size: 2.8mm; letter-spacing: 0.5mm; color: #75695c; }
+  .lead { font-size: 3.5mm; color: #333; }
+  .tag { display: inline-block; font-size: 2.4mm; font-weight: 700; padding: 0.2mm 1.6mm; border-radius: 0.8mm; vertical-align: 0.3mm; }
+  .fixed { background: #1e1e1e; color: #fff; }
+  .open { border: 0.25mm solid #3f6f9e; color: #3f6f9e; }
+  .pref { border: 0.25mm dashed #b4591f; color: #b4591f; }
+  .box { border: 0.3mm solid #1e1e1e; padding: 3mm 4mm; margin: 2mm 0; }
+  .box.soft { border-color: #ccc; background: #faf8f5; }
+  .box.idea { border: 0.3mm dashed #3f6f9e; }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 5mm; }
+  .muted { color: #75695c; }
+  .small { font-size: 2.65mm; }
+  .blank { display: inline-block; min-width: 34mm; border-bottom: 0.25mm solid #1e1e1e; }
+  figure { margin: 0; }
+  figure img { width: 100%; display: block; border: 0.2mm solid #ccc; }
+  figcaption { font-size: 2.5mm; color: #75695c; margin-top: 1mm; }
+  .opt { display: grid; grid-template-columns: 22mm 1fr 1fr; border: 0.2mm solid #888; border-bottom: none; font-size: 2.75mm; }
+  .opt > div { padding: 1.4mm 2mm; border-bottom: 0.2mm solid #888; border-left: 0.2mm solid #888; }
+  .opt > div:nth-child(3n+1) { border-left: none; font-weight: 700; background: #f5f2ed; }
+  .opt .hd { background: #eeeae4; font-weight: 700; }
+  .check li { list-style: none; position: relative; }
+  .check li::before { content: '□'; position: absolute; left: -4.5mm; }
+  svg text { font-family: 'Noto Sans TC', sans-serif; }
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script>
+const S = window.SPEC, H = window.HOLES, B = S.board;
+const nA = H.filter(h => h.d === S.answerD).length, nE = H.length - nA;
+const TOTAL = 5;
+const page = (n, body) => `<section class="sheet">${body}<div class="foot"><span>${S.project}｜製作需求與提案邀請</span><span>${S.date}　${n} / ${TOTAL}</span></div></section>`;
+
+/* 正面孔位圖（固定條件） */
+function holeMap() {
+  const k = 0.72, ox = 16, oy = 10, X = x => ox + x * k, Y = h => oy + (B.h - h) * k;
+  const L = (a, b, c, d, s = 'stroke:#444;stroke-width:0.15') => `<line x1="${a}" y1="${b}" x2="${c}" y2="${d}" style="${s}"/>`;
+  const T = (x, y, t, sz = 2.2, an = 'middle', ex = '') => `<text x="${x}" y="${y}" font-size="${sz}" text-anchor="${an}" ${ex}>${t}</text>`;
+  const Z = S.zones;
+  let o = `<rect x="${X(0)}" y="${Y(B.h)}" width="${B.w * k}" height="${B.h * k}" style="fill:#f3efe8;stroke:#1e1e1e;stroke-width:0.5"/>`;
+  o += `<rect x="${X(0)}" y="${Y(Z.footer)}" width="${B.w * k}" height="${Z.footer * k}" style="fill:#d6d1ca"/>`;
+  o += T(X(B.w / 2), Y(200), '標題、說明（印刷）', 2, 'middle', 'fill:#888') + T(X(B.w / 2), Y(35), '深色頁尾（印刷）', 2, 'middle', 'fill:#777');
+  S.answerH.forEach((h, i) => o += `<rect x="${X(Z.cardX[0])}" y="${Y(h + 10)}" width="${(Z.cardX[1] - Z.cardX[0]) * k}" height="${20 * k}" rx="0.8" style="fill:#e8e1d6;stroke:#aaa;stroke-width:0.15"/>` + T(X(117), Y(h) + 0.8, `問題 0${i + 1}`, 2, 'middle', 'fill:#888'));
+  [S.startH, S.endH].forEach(h => o += `<rect x="${X(Z.barX[0])}" y="${Y(h + 2.5)}" width="${(Z.barX[1] - Z.barX[0]) * k}" height="${5 * k}" rx="${2.5 * k}" style="fill:#ddd6cb"/>`);
+  o += L(X(S.seamX), Y(B.h), X(S.seamX), Y(0), 'stroke:#b8322a;stroke-width:0.25;stroke-dasharray:1.5 1');
+  H.forEach(p => {
+    o += `<circle cx="${X(p.x)}" cy="${Y(p.h)}" r="${p.d / 2 * k}" style="fill:#fff;stroke:#1e1e1e;stroke-width:0.4"/>`;
+    o += T(X(p.x), Y(p.h) - p.d / 2 * k - 1, p.id, 2, 'middle', 'font-weight="700"');
+  });
+  // 尺寸
+  const tick = (x, y) => L(x - 0.7, y + 0.7, x + 0.7, y - 0.7, 'stroke:#1e1e1e;stroke-width:0.25');
+  const dimH = (a, b, y, t) => L(X(a), y, X(b), y) + tick(X(a), y) + tick(X(b), y) + T((X(a) + X(b)) / 2, y - 0.8, t, 2);
+  const dimV = (a, b, x, t) => { const cy = (Y(a) + Y(b)) / 2; return L(x, Y(a), x, Y(b)) + tick(x, Y(a)) + tick(x, Y(b)) + `<text x="${x - 0.8}" y="${cy}" font-size="2" text-anchor="middle" transform="rotate(-90 ${x - 0.8} ${cy})">${t}</text>`; };
+  o += dimH(0, B.w, Y(B.h) - 4, `${B.w} cm`);
+  o += dimV(0, B.h, X(0) - 9, `${B.h} cm（印刷做到地面）`);
+  [S.endH, ...S.answerH, S.startH].forEach(h => o += T(X(0) - 1.5, Y(h) + 0.7, `${h}`, 2, 'end', 'fill:#3f6f9e;font-weight="700"'));
+  const ax = [0, ...S.answerX]; for (let i = 0; i < ax.length - 1; i++) o += dimH(ax[i], ax[i + 1], Y(0) + 4, `${ax[i + 1] - ax[i]}`);
+  o += T(X(S.answerX.at(-1)) + 2, Y(0) + 3.4, '← 答案孔 x', 2, 'start', 'fill:#555');
+  const ex = [0, ...S.endX]; for (let i = 0; i < ex.length - 1; i++) o += dimH(ex[i], ex[i + 1], Y(0) + 9, `${ex[i + 1] - ex[i]}`);
+  o += T(X(S.endX.at(-1)) + 2, Y(0) + 8.4, '← 起終點孔 x', 2, 'start', 'fill:#555');
+  o += T(X(S.seamX) + 1, Y(B.h) + 4, '板材若需拼接，建議接縫在此附近', 1.8, 'start', 'fill:#b8322a');
+  return `<svg width="130mm" height="182mm" viewBox="0 0 130 182">${o}</svg>`;
+}
+
+/* 第 1 頁 */
+const p1 = page(1, `
+  <div class="kicker">${S.exhibition}　展場互動裝置</div>
+  <h1>《編織我們的數位未來》<br>互動展牆　製作需求與提案邀請</h1>
+  <p class="lead">我們需要一面寬 ${B.w} cm、高 ${B.h} cm 的互動牆：表面是大圖印刷，上面打 ${H.length} 個孔讓我們插木棍，觀眾會用毛線在木棍之間繞線、拉扯。
+  這份文件說明<b>我們要達成什麼</b>，材料、厚度與結構做法<b>想請廠商依現有材料與經驗提出建議</b>。文中的做法都是參考想法，不是指定規格。</p>
+
+  <div class="grid2" style="grid-template-columns: 1fr 62mm; align-items: start;">
+    <div>
+      <h2><span class="no">一</span>觀眾怎麼使用</h2>
+      <ol>
+        <li>挑一種顏色的毛線，把線頭繞在「起點」的木棍上。</li>
+        <li>由上往下回答三個問題，每題把線繞過自己選的答案木棍（A／B／C）。</li>
+        <li>最後在「終點」的木棍繞兩圈打結。</li>
+      </ol>
+      <p>展期中線會越繞越多，木棍會一直被<b>往下、往旁邊、往前拉</b>；觀眾也可能倚靠、推、碰撞展牆，現場會有小孩。</p>
+    </div>
+    <figure><img src="img/3d-front.png"><figcaption>外觀參考示意（側邊、支撐做法依廠商提案）</figcaption></figure>
+  </div>
+
+  <h2><span class="no">二</span>這份文件的三種標示</h2>
+  <table>
+    <tr><td style="width:24mm"><span class="tag fixed">已確定</span></td><td>由印刷設計與互動方式決定，請照做。如有困難請提出討論。</td></tr>
+    <tr><td><span class="tag pref">偏好</span></td><td>我們目前的想法，可以依場地與成本討論調整。</td></tr>
+    <tr><td><span class="tag open">請廠商提案</span></td><td>材料、厚度、結構與做法，請依您能提供的材料提出建議與理由。</td></tr>
+  </table>
+
+  <h2><span class="no">三</span>發包範圍</h2>
+  <div class="grid2">
+    <div class="box">
+      <b>請廠商負責</b>
+      <ul class="small" style="margin-top:1.5mm">
+        <li>展牆面板與背後結構</li>
+        <li>大圖輸出與裱貼（含打樣）</li>
+        <li>依孔位圖鑽孔</li>
+        <li>支撐、防傾與固定方式</li>
+        <li>側邊與外觀收邊</li>
+        <li>運送、現場安裝；撤展可另列</li>
+      </ul>
+    </div>
+    <div class="box soft">
+      <b>業主自理（不需報價）</b>
+      <ul class="small" style="margin-top:1.5mm">
+        <li>木棍 ${H.length} 根：購買、裁切、安裝到孔裡</li>
+        <li>毛線等互動線材</li>
+        <li>印刷完稿檔</li>
+      </ul>
+      <p class="small muted" style="margin:0">木棍由我們安裝，但它要靠展牆固定得住，所以<b>需要廠商建議孔的做法</b>（見第 4 頁）。</p>
+    </div>
+  </div>
+
+  <h2><span class="no">四</span>場地與時程</h2>
+  <table>
+    <tr><th style="width:30mm">展場地址</th><td><span class="blank" style="min-width:110mm"></span></td></tr>
+    <tr><th>進場／開展／撤展</th><td>進場 <span class="blank" style="min-width:24mm"></span>　開展 <span class="blank" style="min-width:24mm"></span>　撤展 <span class="blank" style="min-width:24mm"></span></td></tr>
+    <tr><th>已知條件</th><td>天花板高約 300 cm；展牆可橫放搬運；擺放位置是否有牆可靠、可否固定在牆或地面：<span class="blank" style="min-width:30mm"></span></td></tr>
+    <tr><th>希望收到提案</th><td><span class="blank" style="min-width:40mm"></span> 前</td></tr>
+  </table>
+`);
+
+/* 第 2 頁：已確定的條件 */
+const rows = H.map(p => `<tr><td class="c"><b>${p.id}</b></td><td>${p.use}</td><td class="c">${p.x}</td><td class="c">${p.h}</td><td class="c">約 ${p.d * 10}</td></tr>`).join('');
+const p2 = page(2, `
+  <h2><span class="no">五</span>已確定的條件 <span class="tag fixed">已確定</span></h2>
+  <div class="grid2" style="grid-template-columns: 130mm 1fr; gap: 4mm;">
+    <div>${holeMap()}<div class="small muted">正面孔位圖（由觀眾側看，單位 cm；藍字為孔中心離地高度）</div></div>
+    <div>
+      <table style="font-size:2.5mm">
+        <tr><th class="c">孔</th><th>用途</th><th class="c">x</th><th class="c">h</th><th class="c">Ø mm</th></tr>
+        ${rows}
+      </table>
+      <p class="small muted" style="margin-top:1mm">x：離正面左緣；h：離地。單位 cm。</p>
+    </div>
+  </div>
+  <table style="margin-top:2mm">
+    <tr><th style="width:30mm">印刷面</th><td>寬 ${B.w} × 高 ${B.h} cm，直式，<b>印刷做到地面</b>。業主提供 1:1 完稿 PDF（${B.w + B.bleed * 2} × ${B.h + B.bleed * 2} cm，含四邊各 ${B.bleed} cm 出血）。</td></tr>
+    <tr><th>孔位</th><td>${H.length} 孔，全部貫穿，位置如上。以印刷上的圓心為準，誤差希望在 ±3 mm 內。</td></tr>
+    <tr><th>孔徑</th><td>目前預計答案木棍約 Ø${S.answerD * 10} mm（${nA} 根）、起終點約 Ø${S.endD * 10} mm（${nE} 根）。<b>最終以業主交付的樣品木棍實測為準</b>，目標是木棍可用手壓入、不晃動。</td></tr>
+    <tr><th>木棍突出</th><td>木棍露出板面約 4–10 cm（尚未定案），木棍總長會依廠商建議的固定深度調整。</td></tr>
+    <tr><th>孔的背面</th><td>業主需要從背面固定木棍（例如鎖螺絲加墊片），<b>孔的背面需保留操作空間</b>，請在提案中說明。</td></tr>
+  </table>
+`);
+
+/* 第 3 頁：使用情境與安全需求 */
+const p3 = page(3, `
+  <h2><span class="no">六</span>會發生的狀況與我們的要求 <span class="tag fixed">已確定</span></h2>
+  <p>展牆會被觀眾持續拉扯。下表的數字是<b>我們的估計</b>，用來說明使用強度；如果廠商有更適合的標準或經驗值，歡迎提出。</p>
+  <table>
+    <tr><th style="width:36mm">狀況</th><th style="width:50mm">我們的估計</th><th>希望達到</th></tr>
+    <tr><td>單一木棍被拉扯</td><td>小孩用力扯、或很多條線同時拉，約 300 N（約 30 kgf），方向往下、往旁邊、往前</td><td>木棍不鬆動、不拔出，孔不被壓大；展期內反覆受力後仍然牢固</td></tr>
+    <tr><td>整面牆被往前拉</td><td>離地約 150 cm 處，約 150 N（約 15 kgf）向前拉</td><td><b>不傾倒、不前後晃動</b>，底部不翹起；希望在交貨前實際測試</td></tr>
+    <tr><td>倚靠、推、碰撞</td><td>成人倚靠或手推板面、側面；推車或包包擦撞邊角</td><td>板面不明顯凹陷或晃動；邊角不易破損</td></tr>
+    <tr><td>小孩</td><td>木棍高度約 78–172 cm，正好在小孩臉部高度</td><td>沒有尖角、外露螺絲或毛邊；板邊倒圓或收邊</td></tr>
+    <tr><td>表面摩擦</td><td>毛線、手經常摩擦印刷面</td><td>印刷面耐刮、不反光、不起泡；孔緣印刷不撕裂</td></tr>
+    <tr><td>地面</td><td>展場地面可能會拖地清潔</td><td>不傷地面、不易滑動；底部不怕潮濕</td></tr>
+    <tr><td>展期與運輸</td><td>展期 <span class="blank" style="min-width:14mm"></span> 天；需運送與現場組裝</td><td>可分件運輸；現場組裝時間短</td></tr>
+  </table>
+
+  <h2><span class="no">七</span>我們目前的偏好 <span class="tag pref">偏好</span></h2>
+  <ul>
+    <li><b>靠牆擺放</b>（展場若有牆可靠）。背面不會被看到，可以不封板。</li>
+    <li><b>側面擋起來</b>，從側邊看不到背後的骨架；顏色可用深色，與印刷頁尾一致。</li>
+    <li>希望不在展場牆面或地面打孔；如果展場允許固定，可以列為另一個方案比較。</li>
+    <li>希望整體不要太厚、太重，方便搬運；但安全優先。</li>
+  </ul>
+
+  <div class="box soft small">
+    <b>為什麼特別在意「木棍的固定深度」</b><br>
+    木棍被往下拉時，是靠孔的前後兩緣夾住它。夾住的深度越淺，孔邊受的壓力越大，而且會急遽增加。我們粗估：在 300 N 拉力、木棍露出 5 cm 時，
+    若只靠約 10 mm 的板子夾住，孔邊壓力已接近一般密集板能承受的上限；若夾住深度約 20 mm 以上，壓力可降到四分之一以下。
+    因此面板若想用較薄的板材，可能需要在孔的背面另外補強，<b>請廠商評估並建議</b>。
+  </div>
+`);
+
+/* 第 4 頁：參考方向 */
+const p4 = page(4, `
+  <h2><span class="no">八</span>可以考慮的方向 <span class="tag open">請廠商提案</span></h2>
+  <p>以下是我們整理的想法，提供討論起點。<b>不需要照做</b>，請依您能取得的材料，選擇或提出更好的做法，並說明理由。</p>
+
+  <h3>1. 面板與木棍的固定</h3>
+  <div class="opt">
+    <div class="hd">想法</div><div class="hd">做法</div><div class="hd">我們想到的優缺點</div>
+    <div>甲　厚面板</div><div>面板本身夠厚，直接夾住木棍</div><div>做法單純；但較重、材料較貴</div>
+    <div>乙　薄面板＋孔位補強</div><div>面板較薄，在孔的背面加墊塊或橫料一起鑽穿，增加夾住深度</div><div>較輕；多一道工，背面要留鎖木棍的空間</div>
+    <div>丙　其他</div><div>例如在孔內加套管、使用金屬件等</div><div>請廠商建議</div>
+  </div>
+  <p class="small muted">材料可考慮合板、密集板等，請說明您建議的材料與厚度。密集板表面平滑、適合裱印刷，但較怕潮、孔邊較容易被壓壞，這部分想聽您的經驗。</p>
+
+  <h3>2. 背後結構</h3>
+  <p class="small">面板背後需要骨架讓板面平整、不晃。骨架位置請避開 19 個孔（孔背面需要操作空間）。若面板需要拼接，接縫建議在正面 x ≈ ${S.seamX} cm 附近（此處沒有孔、問題卡與起終點橫條），並請說明如何避免接縫在印刷上露出痕跡。</p>
+
+  <h3>3. 支撐與防傾</h3>
+  <div class="opt">
+    <div class="hd">想法</div><div class="hd">做法</div><div class="hd">我們想到的優缺點</div>
+    <div>甲　箱型靠牆</div><div>兩側加側板，與底座、背後骨架組成箱體，底部放配重，靠牆擺放</div><div>側面不露骨架、外觀乾淨；較佔深度（我們粗估約 40–60 cm），需配重</div>
+    <div>乙　後方腳座</div><div>背後加腳座與斜撐，腳座上放配重，可以不靠牆</div><div>擺放位置彈性大；腳座在後方會露出</div>
+    <div>丙　固定牆面</div><div>上方以五金固定在展場牆面</div><div>最省空間、配重最少；需要展場同意</div>
+  </div>
+  <p class="small muted">觀眾往前拉時，防傾主要靠配重或固定。中間位置（接縫附近）可能需要額外的支撐，避免面板中間被拉得往前凸。</p>
+
+  <div class="grid2" style="margin-top:3mm">
+    <figure><img src="img/3d-back.png"><figcaption>參考示意：箱型靠牆的背面（甲案）。實際結構依廠商提案。</figcaption></figure>
+    <figure><img src="img/3d-side.png"><figcaption>參考示意：側面擋起來的樣子。</figcaption></figure>
+  </div>
+
+  <h3>4. 印刷與鑽孔的順序</h3>
+  <p class="small">我們的想法是<b>先裱貼印刷、再從正面鑽孔</b>，以印刷圓心定位，比較不會偏；鑽孔時保護印刷面不撕裂。若您有更好的順序或做法，請說明。</p>
+`);
+
+/* 第 5 頁：請廠商回覆 */
+const p5 = page(5, `
+  <h2><span class="no">九</span>提案時請回覆 <span class="tag open">請廠商提案</span></h2>
+  <ol class="check" style="padding-left:6mm">
+    <li><b>面板</b>：建議的材料、厚度與理由；是否需要拼接、接縫怎麼處理。</li>
+    <li><b>木棍固定</b>：如何讓每根木棍承受約 300 N 不鬆動；孔背面要不要補強；建議的木棍總長與露出長度。</li>
+    <li><b>背後結構</b>：骨架材料與排列；如何避開孔位並保留背面操作空間。</li>
+    <li><b>支撐與防傾</b>：建議的方式（可參考甲／乙／丙或其他）、需要的配重或固定方式、整體深度與重量。</li>
+    <li><b>穩定性測試</b>：交貨前能否做「離地約 150 cm、約 15 kgf 向前拉」的測試。</li>
+    <li><b>側邊與外觀</b>：側面如何擋起來、收邊與顏色、邊角安全處理。</li>
+    <li><b>印刷</b>：建議的輸出材料與護膜（耐刮、霧面）、能否一整張輸出、打樣方式。</li>
+    <li><b>鑽孔</b>：鑽孔方式、如何保護印刷、能否先用業主的樣品木棍試鑽。</li>
+    <li><b>運輸與安裝</b>：怎麼拆件、運送尺寸、現場需要多少人與時間；業主何時可以裝木棍。</li>
+    <li><b>需要業主提供或配合的事項</b>，以及您覺得我們沒想到的風險。</li>
+  </ol>
+
+  <h2><span class="no">十</span>報價方式</h2>
+  <p class="small">請依您的提案分項報價。若有多個方案（例如支撐方式甲／乙），請分別列出，方便比較。</p>
+  <table>
+    <tr><th style="width:9mm" class="c">項</th><th style="width:40mm">分類</th><th>內容（依提案填寫）</th><th style="width:26mm" class="c">金額</th></tr>
+    ${['大圖輸出與裱貼', '面板（含拼接、表面處理）', '背後結構', '鑽孔（含孔位補強，如有）', '支撐、防傾、配重', '側邊與外觀收邊', '運送與現場安裝', '撤展拆除（選配）', '其他'].map((t, i) => `<tr><td class="c">${i + 1}</td><td>${t}</td><td style="height:7.5mm"></td><td></td></tr>`).join('')}
+    <tr><td></td><td colspan="2" style="text-align:right"><b>合計（請註明含稅與否）</b></td><td></td></tr>
+  </table>
+  <table style="margin-top:3mm">
+    <tr><th style="width:30mm">工期</th><td>自收到完稿檔起 <span class="blank" style="min-width:14mm"></span> 個工作天</td><th style="width:26mm">報價有效期</th><td></td></tr>
+    <tr><th>付款條件</th><td></td><th>保固範圍</th><td></td></tr>
+    <tr><th>廠商／聯絡人</th><td colspan="3"></td></tr>
+  </table>
+  <p class="small muted" style="margin-top:3mm">附件：互動牆 3D 參考示意網頁（可旋轉查看）。示意中的材料與結構僅供理解，不是指定做法。</p>
+`);
+
+document.getElementById('root').innerHTML = p1 + p2 + p3 + p4 + p5;
+</script>
+</body>
+</html>
