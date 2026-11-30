@@ -1,57 +1,102 @@
-<title>編織展牆 3D</title>
+<title>編織展牆 施工導覽</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;700&family=Noto+Serif+TC:wght@700&display=swap">
 <style>
-  /* 版面：上方說明列＋全寬 3D 畫布＋下方圖例；色彩取自展板本身的米色與深棕 */
+  /* 版面：左 3D 模型、右施工步驟（手機改上下）；色彩取自展板的米色、深棕與答案藍 */
   :root {
-    --bg: #f3eee7; --panel: #fbf8f3; --fg: #2a2520; --muted: #75695c; --line: #ddd3c6;
-    --accent: #3f6f9e; --accent-fg: #ffffff;
+    --bg: #f3eee7; --panel: #fbf8f3; --fg: #2a2520; --muted: #6f6357; --line: #ddd3c6;
+    --accent: #3f6f9e; --accent-soft: #e3ecf5; --accent-fg: #ffffff;
+    --vendor: #2b2622; --vendor-fg: #f3eee7; --owner: #b4591f; --warn: #a8321f;
     --sans: 'Noto Sans TC', system-ui, sans-serif; --serif: 'Noto Serif TC', Georgia, serif;
   }
   @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
-    --bg: #1d1a17; --panel: #26221e; --fg: #efe8df; --muted: #a99c8d; --line: #3a342e; --accent: #8db4dc; --accent-fg: #14212e; color-scheme: dark } }
-  :root[data-theme="dark"] { --bg: #1d1a17; --panel: #26221e; --fg: #efe8df; --muted: #a99c8d; --line: #3a342e; --accent: #8db4dc; --accent-fg: #14212e; color-scheme: dark }
+    --bg: #1d1a17; --panel: #26221e; --fg: #efe8df; --muted: #a99c8d; --line: #3a342e; --accent: #8db4dc; --accent-soft: #24313e; --accent-fg: #14212e;
+    --vendor: #efe8df; --vendor-fg: #1d1a17; --owner: #e59a64; --warn: #f08a76; color-scheme: dark } }
+  :root[data-theme="dark"] {
+    --bg: #1d1a17; --panel: #26221e; --fg: #efe8df; --muted: #a99c8d; --line: #3a342e; --accent: #8db4dc; --accent-soft: #24313e; --accent-fg: #14212e;
+    --vendor: #efe8df; --vendor-fg: #1d1a17; --owner: #e59a64; --warn: #f08a76; color-scheme: dark }
   html, body { height: 100%; }
   body { background: var(--bg); color: var(--fg); font-family: var(--sans); display: flex; flex-direction: column; }
-  header { padding-block: 14px 10px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
-           display: flex; flex-wrap: wrap; gap: 8px 24px; align-items: end; justify-content: space-between; }
-  h1 { font-family: var(--serif); font-size: 1.35rem; margin: 0; text-wrap: balance; }
-  .sub { color: var(--muted); font-size: 0.85rem; margin-top: 2px; }
-  .views { display: flex; flex-wrap: wrap; gap: 6px; }
-  button { font: inherit; font-size: 0.85rem; padding: 6px 12px; border-radius: 6px; border: 1px solid var(--line); background: var(--panel); color: var(--fg); cursor: pointer; }
-  button[aria-pressed="true"] { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); }
-  button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-  #stage { flex: 1; min-height: 420px; position: relative; }
+  header { padding-block: 12px 10px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+           display: flex; flex-wrap: wrap; gap: 6px 24px; align-items: baseline; justify-content: space-between; border-bottom: 1px solid var(--line); }
+  h1 { font-family: var(--serif); font-size: 1.25rem; margin: 0; text-wrap: balance; }
+  .dims { color: var(--muted); font-size: 0.82rem; font-variant-numeric: tabular-nums; }
+  main { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr) 420px; }
+  #stage { position: relative; min-height: 360px; }
   #stage canvas { display: block; width: 100%; height: 100%; touch-action: none; }
-  footer { padding-block: 10px 14px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
-           display: flex; flex-wrap: wrap; gap: 6px 18px; font-size: 0.8rem; color: var(--muted); }
-  .key { display: inline-flex; align-items: center; gap: 6px; }
-  .sw { width: 12px; height: 12px; border-radius: 2px; border: 1px solid var(--line); }
-  .dims { font-variant-numeric: tabular-nums; color: var(--fg); }
-  body.capture header, body.capture footer { display: none; }
+  .tools { position: absolute; left: max(12px, env(safe-area-inset-left, 0px)); top: 12px; display: flex; flex-wrap: wrap; gap: 6px; }
+  .tip { position: absolute; pointer-events: none; background: var(--panel); color: var(--fg); border: 1px solid var(--line); border-radius: 6px;
+         padding: 3px 8px; font-size: 0.8rem; white-space: nowrap; transform: translate(12px, 12px); }
+  .legend { position: absolute; left: max(12px, env(safe-area-inset-left, 0px)); bottom: 10px; display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 0.76rem; color: #4d443b;
+            background: rgba(255,255,255,0.75); padding: 6px 10px; border-radius: 6px; }
+  .key { display: inline-flex; align-items: center; gap: 5px; }
+  .sw { width: 11px; height: 11px; border-radius: 2px; border: 1px solid rgba(0,0,0,0.15); }
+  button { font: inherit; font-size: 0.82rem; padding: 5px 11px; border-radius: 6px; border: 1px solid var(--line); background: var(--panel); color: var(--fg); cursor: pointer; }
+  button[aria-pressed="true"] { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); }
+  button:focus-visible, .step:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  aside { border-left: 1px solid var(--line); background: var(--panel); display: flex; flex-direction: column; min-height: 0; }
+  .steps { list-style: none; margin: 0; padding: 10px; display: flex; flex-wrap: wrap; gap: 4px; border-bottom: 1px solid var(--line); }
+  .step { font-size: 0.78rem; padding: 4px 8px; min-width: 30px; border-radius: 999px; border: 1px solid var(--line); background: var(--bg); color: var(--fg); cursor: pointer; font-variant-numeric: tabular-nums; }
+  .step.owner { border-style: dashed; }
+  .step[aria-current="step"] { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); }
+  .detail { flex: 1; overflow-y: auto; padding: 16px 18px 12px; display: flex; flex-direction: column; gap: 10px; }
+  .eyebrow { display: flex; align-items: center; gap: 8px; font-size: 0.78rem; color: var(--muted); letter-spacing: 0.04em; }
+  .who { font-size: 0.72rem; font-weight: 700; padding: 2px 8px; border-radius: 4px; background: var(--vendor); color: var(--vendor-fg); letter-spacing: 0; }
+  .who.owner { background: transparent; color: var(--owner); border: 1px dashed var(--owner); }
+  h2 { font-family: var(--serif); font-size: 1.3rem; margin: 0; line-height: 1.35; text-wrap: balance; }
+  .lead { margin: 0; line-height: 1.65; }
+  h3 { font-size: 0.82rem; margin: 6px 0 0; color: var(--muted); letter-spacing: 0.04em; }
+  .specs { margin: 0; display: grid; grid-template-columns: max-content 1fr; gap: 5px 12px; font-size: 0.88rem; }
+  .specs dt { color: var(--muted); }
+  .specs dd { margin: 0; font-variant-numeric: tabular-nums; min-width: 0; }
+  ul.points { margin: 0; padding-left: 1.1em; line-height: 1.6; font-size: 0.9rem; display: flex; flex-direction: column; gap: 4px; }
+  .warn { color: var(--warn); font-weight: 700; }
+  .note { font-size: 0.82rem; color: var(--muted); border-top: 1px solid var(--line); padding-top: 8px; margin: 0; }
+  .nav { display: flex; gap: 8px; justify-content: space-between; padding: 10px 18px 14px; border-top: 1px solid var(--line); }
+  .nav button { flex: 1; padding: 8px; }
+  .nav .next { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); }
+  a { color: var(--accent); }
+  body.capture header, body.capture aside, body.capture .tools, body.capture .legend { display: none; }
+  body.capture main { grid-template-columns: 1fr; }
+  @media (max-width: 820px) {
+    main { grid-template-columns: 1fr; grid-template-rows: 56vh auto; }
+    aside { border-left: none; border-top: 1px solid var(--line); }
+    .detail { overflow: visible; }
+    body { height: auto; }
+  }
 </style>
 
 <header>
-  <div>
-    <h1>《編織我們的數位未來》展牆　3D 示意</h1>
-    <div class="sub">靠牆擺放：兩側以側板擋起來，背面開放靠牆。拖曳旋轉、滾輪縮放。</div>
-  </div>
-  <div class="views" role="group" aria-label="視角">
-    <button id="v-front" data-view="front" aria-pressed="true">正面斜角</button>
-    <button id="v-side" data-view="side">側面</button>
-    <button id="v-back" data-view="back">背面（靠牆側）</button>
-    <button id="t-side" aria-pressed="false">透視側板</button>
-    <button id="t-wall" aria-pressed="true">顯示牆面</button>
-  </div>
-</header>
-<div id="stage"></div>
-<footer>
+  <h1>《編織我們的數位未來》展牆　施工導覽</h1>
   <span class="dims" id="dims"></span>
-  <span class="key"><span class="sw" style="background:#2b2622"></span>側板（廠商）</span>
-  <span class="key"><span class="sw" style="background:#d9c3a0"></span>背框、底框、斜撐（廠商）</span>
-  <span class="key"><span class="sw" style="background:#8a8580"></span>配重（廠商）</span>
-  <span class="key"><span class="sw" style="background:#e8cf9f"></span>木棍（業主自理）</span>
-</footer>
+</header>
+<main>
+  <div id="stage">
+    <div class="tools" role="group" aria-label="視角">
+      <button id="v-front" data-view="front">正面</button>
+      <button id="v-side" data-view="side">側面</button>
+      <button id="v-back" data-view="back">背面</button>
+      <button id="t-side" aria-pressed="false">透視側板</button>
+      <button id="t-wall" aria-pressed="false">牆面</button>
+    </div>
+    <div class="tip" id="tip" hidden></div>
+    <div class="legend">
+      <span class="key"><span class="sw" style="background:#f0b64a"></span>本步驟新增</span>
+      <span class="key"><span class="sw" style="background:#2b2622"></span>側板</span>
+      <span class="key"><span class="sw" style="background:#d9c3a0"></span>木料</span>
+      <span class="key"><span class="sw" style="background:#8a8580"></span>配重</span>
+      <span class="key"><span class="sw" style="background:#e8cf9f"></span>木棍（業主）</span>
+    </div>
+  </div>
+  <aside>
+    <ol class="steps" id="steps" aria-label="施工步驟"></ol>
+    <div class="detail" id="detail" aria-live="polite"></div>
+    <div class="nav">
+      <button id="prev">← 上一步</button>
+      <button id="next" class="next">下一步 →</button>
+    </div>
+  </aside>
+</main>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
@@ -61,8 +106,8 @@
   const S = window.SPEC, H = window.HOLES, P = window.PARTS, B = S.board, D = S.side.depth;
   const q = new URLSearchParams(location.search);
   if (q.has('capture')) document.body.classList.add('capture');
-  document.getElementById('dims').textContent =
-    `外形：寬 ${(B.w + S.side.t * 2).toFixed(1)} × 深 ${D} × 高 ${B.h} cm（印刷面 ${B.w} × ${B.h}）`;
+  const W = (B.w + S.side.t * 2).toFixed(1);
+  document.getElementById('dims').textContent = `外形 寬 ${W} × 深 ${D} × 高 ${B.h} cm　｜　印刷面 ${B.w} × ${B.h} cm　｜　施工圖 ${S.version}`;
 
   /* ---------- 印刷面貼圖（依展板版面重繪的示意） ---------- */
   try {
@@ -128,91 +173,215 @@
   g.font = `700 ${X(5)}px ${serif}`; g.textAlign = 'right'; g.fillText('RE-MIX', X(140), Y(32)); g.textAlign = 'left';
   g.fillStyle = '#1b1815'; g.fillRect(0, Y(Z.kick), cv.width, X(Z.kick));
 
+  /* ---------- 施工步驟 ---------- */
+  const nA = H.filter(h => h.d === S.answerD).length, nE = H.length - nA;
+  const STEPS = [
+    { n: '總覽', title: '完成後的樣子', who: null, view: 'front', wall: true, lead: `靠牆落地擺放。兩側以深色側板擋起來，背面開放靠牆。觀眾把毛線從起點、經過三題的答案木棍，繞到終點打結。`,
+      specs: [['外形', `寬 ${W} × 深 ${D} × 高 ${B.h} cm`], ['印刷面', `${B.w} × ${B.h} cm，做到地面`], ['鑽孔', `${H.length} 孔（Ø40 × ${nA}、Ø30 × ${nE}）`], ['展場', '需寬 ≥ 160 cm 的牆面可靠']],
+      points: ['點右側的步驟，或用「下一步」，模型會依施工順序一件件組起來。', '拖曳旋轉、滾輪或雙指縮放，滑鼠移到零件上會顯示名稱。', '<b>廠商負責</b>：輸出裱貼、面板、背框、鑽孔、側板、底框與支撐、配重、運送組立。', '<b>業主自理</b>：木棍（19 根）與毛線。'] },
+    { n: '1', title: '面板裁切與拼接', who: 'v', view: 'front', lead: `夾板寬 ${S.sheetWidth} cm，不夠 ${B.w} cm，需要兩片拼接。`,
+      specs: [['材料', `夾板 ${B.ply * 10} mm 以上`], ['尺寸', `${B.w} × ${B.h} cm，高度一片裁出`], ['拼縫', `正面 x = ${S.seamX} cm（左 ${S.seamX}＋右 ${(B.w - S.seamX).toFixed(1)}）`]],
+      points: ['拼縫落在繞線區與問題卡之間，避開所有孔位與起終點橫條。', '拼縫背面要落在中間直料上，兩片都固定在直料。'] },
+    { n: '2', title: '背框組立', who: 'v', view: 'back', lead: `在面板背面組角料框，撐住面板、也讓孔位周圍保持淨空。`,
+      specs: [['角料', `${S.lumber.face} × ${S.lumber.depth} cm（${S.lumber.face} cm 面貼板）`], ['直料', `3 支，正面 x = ${S.studX.join('、')}`], ['橫料', `8 支，離地 ${S.railH.join('、')}，各分左右兩段`]],
+      points: [`<span class="warn">孔中心半徑 ${S.clear} cm 內不得有木料、釘子、螺絲</span>，橫料不可移動。`, '膠合＋從背面鎖螺絲，螺絲不得穿出或頂凸正面。'] },
+    { n: '3', title: '打樣、輸出與裱貼', who: 'v', view: 'front', lead: `先打色樣給業主確認，再一整張輸出、裱貼到面板上。`,
+      specs: [['檔案', `業主提供 PDF，${B.w + B.bleed * 2} × ${B.h + B.bleed * 2} cm（含 ${B.bleed} cm 出血）`], ['材質', '背膠噴墨貼紙＋霧面防刮護膜'], ['卷材', `${S.printRoll} cm 寬一整張，不拼接`]],
+      points: ['表面先補土、砂磨、底漆，拼縫處要平整。', 'A4 色樣需含 A／B／C 三色與六種線材色，<b>業主簽認後</b>才正式輸出。', '貼覆無氣泡、皺摺；出血沿板邊修齊。'] },
+    { n: '4', title: `鑽孔 ${H.length} 孔`, who: 'v', view: 'front', lead: `裱貼之後，從正面以印刷上的圓心定位鑽孔，全部貫穿。`,
+      specs: [['答案孔', `Ø40 mm × ${nA}，離地 ${S.answerH.join('、')}；x = ${S.answerX.join('、')}`], ['起終點孔', `Ø30 mm × ${nE}，離地 ${S.startH}、${S.endH}；x = ${S.endX.join('、')}`], ['誤差', '位置 ±3 mm']],
+      points: ['鑽孔前先拿業主的樣品木棍量實際直徑，在廢料試鑽：手壓得進去、不晃動即可。', '正面貼紙膠帶、先用刀片劃開護膜，低速鑽入；背面墊廢木板。', '孔緣倒角約 1 mm。印刷圓心和座標相差超過 5 mm 時先停工聯絡業主。'] },
+    { n: '5', title: '兩側側板', who: 'v', view: 'front', lead: `兩片側板貼在面板與背框的左右兩側外面，把側邊擋起來。`,
+      specs: [['材料', `夾板 ${S.side.t * 10} mm，2 片`], ['尺寸', `深 ${D} × 高 ${B.h} cm`], ['外形寬', `${W} cm`]],
+      points: ['側板前緣與印刷面切齊，前緣倒圓、不刮手。', '螺絲從內側經直料、底框、後立柱鎖入，<b>外側看不到螺絲</b>；可拆，方便運輸。', '外側與前緣塗裝，建議與頁尾同深色。'] },
+    { n: '6', title: '底框、後立柱、頂撐與中間斜撐', who: 'v', view: 'back', lead: `在側板之間組成箱型骨架。背面開放，之後會靠牆。`,
+      specs: [['角料', `${S.base.w} × ${S.base.h} cm`], ['底框', '側料 2、中料 1、後料 1'], ['後立柱', '2 支，接頂部後橫撐'], ['中間斜撐', `底框中料後段 → 中間直料離地 ${S.braceTop} cm`]],
+      points: ['中間斜撐防止面板中間被拉線往前凸。<b>觀眾往前拉時斜撐受拉</b>，約為拉力的 4 倍。', '<span class="warn">斜撐兩端用 M10 貫穿螺栓＋角鐵，不可只用釘</span>；底框中料後端用角鐵鎖到底框後料，避免被拉起。'] },
+    { n: '7', title: '配重與穩定測試', who: 'v', view: 'side', arrow: true, see: true, lead: `觀眾拉線會把展牆往前拉。底框內放配重，並在廠內實測。`,
+      specs: [['配重', `合計 ≥ ${S.counterweightTotal} kg，分 3 份`], ['位置', '底框內後段，以束帶固定'], ['測試', `離地 ${S.pullTest.h} cm 施加約 ${S.pullTest.force} N（約 15 kgf）向前拉`]],
+      points: ['合格標準：<b>不傾倒、底框後緣不離地</b>，左右輕推無明顯晃動。', '底框下貼防滑墊，保護展場地面。', '展場允許時，可把頂部後橫撐用 L 型鐵件固定在牆上，減少配重（選配）。'] },
+    { n: '8', title: '運送與現場組立', who: 'v', view: 'back', hide: ['weight'], lead: `側板、底框可拆，拆件平放運送。到現場組好後，<b>先不要靠牆</b>。`,
+      specs: [['運送', `面板 ${B.w} × ${B.h} cm 平放，側板、底框另包`], ['組立', '組回箱體、調整鉛直'], ['暫不放', '配重先不放，方便下一步移動']],
+      points: ['靠牆後背面就進不去了，所以下一步的木棍要在靠牆前裝。'] },
+    { n: '9', title: '安裝木棍', who: 'o', view: 'front', hide: ['weight'], lead: `業主從開放的背面安裝 ${H.length} 根木棍，大約 2 小時，請廠商現場配合。`,
+      specs: [['答案木棍', `Ø40 mm × ${nA}，突出板面 10 cm`], ['起終點木棍', `Ø30 mm × ${nE}，突出板面 8 cm`], ['固定', '正面插入塗膠，背面鎖螺絲＋大墊片']],
+      points: ['前端磨圓；前端 1 cm 處鋸淺溝，防止線滑掉。', '這一步是業主自理，不在廠商報價範圍。'] },
+    { n: '10', title: '靠牆定位', who: 'v', view: 'front', wall: true, lead: `推到牆前定位，放入配重並固定，調整鉛直，完成。`,
+      specs: [['靠牆', '背面貼近牆面'], ['配重', `放回 ≥ ${S.counterweightTotal} kg 並綁好`], ['驗收', '板面鉛直 ±5 mm，拉力測試不傾倒']],
+      points: ['展期中木棍若鬆脫，需把展牆從牆邊拉出來，從背面處理。', '毛線由業主預先剪成 2.5 m 一條，依六色分好。'] },
+  ];
+  // 每個零件在第幾步出現
+  const stageOf = p => ({ panel: 1, frame: 2, side: 5, base: 6, brace: 6, weight: 7 })[p.group] || 0;
+
   /* ---------- 場景 ---------- */
   const stage = document.getElementById('stage');
   const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
   renderer.setPixelRatio(Math.min(2, window.devicePixelRatio || 1));
   renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
   renderer.outputEncoding = THREE.sRGBEncoding;
-  stage.appendChild(renderer.domElement);
+  stage.prepend(renderer.domElement);
   const scene = new THREE.Scene();
   scene.background = new THREE.Color('#e9e4dd');
   const camera = new THREE.PerspectiveCamera(32, 1, 5, 5000);
   const controls = new THREE.OrbitControls(camera, renderer.domElement);
   controls.enableDamping = true; controls.maxPolarAngle = Math.PI * 0.495;
-
   scene.add(new THREE.HemisphereLight(0xffffff, 0xb9ab98, 0.75));
   const sun = new THREE.DirectionalLight(0xffffff, 0.75);
-  sun.position.set(-260, 420, 380); sun.castShadow = true;
-  sun.shadow.mapSize.set(2048, 2048);
+  sun.position.set(-260, 420, 380); sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048);
   Object.assign(sun.shadow.camera, { left: -260, right: 260, top: 300, bottom: -80, near: 10, far: 1400 });
   scene.add(sun);
 
-  // 座標轉換：x 置中、y 向上、d → -z
-  const cx = B.w / 2;
+  const cx = B.w / 2, HL = new THREE.Color('#f0b64a');
   const mat = c => new THREE.MeshStandardMaterial({ color: c, roughness: 0.85, metalness: 0 });
-  const M = { frame: mat('#d9c3a0'), base: mat('#cdb28a'), brace: mat('#cdb28a'), side: mat('#2b2622'), weight: mat('#8a8580'), ply: mat('#cbbfa9'), dowel: mat('#e8cf9f') };
   const tex = new THREE.CanvasTexture(cv); tex.encoding = THREE.sRGBEncoding; tex.anisotropy = 8;
   const printMat = new THREE.MeshStandardMaterial({ map: tex, roughness: 0.9 });
-  const sideGroup = [], wallGroup = [];
-
-  function addBox(p) {
-    const w = p.x1 - p.x0, h = p.y1 - p.y0, dd = p.d1 - p.d0;
-    let m = M[p.group] || M.frame;
-    if (p.group === 'panel') m = [M.ply, M.ply, M.ply, M.ply, printMat, M.ply];
-    const mesh = new THREE.Mesh(new THREE.BoxGeometry(w, h, dd), m);
-    mesh.position.set((p.x0 + p.x1) / 2 - cx, (p.y0 + p.y1) / 2, -(p.d0 + p.d1) / 2);
+  const plyFront = mat('#d8ccb6');
+  const items = [];   // { mesh, stage, name, mats }
+  function track(mesh, st, name, group) {
     mesh.castShadow = mesh.receiveShadow = true;
+    const ms = Array.isArray(mesh.material) ? mesh.material : [mesh.material];
+    ms.forEach(m => m.userData.base = m.color.clone());
+    mesh.userData.name = name;
+    items.push({ mesh, stage: st, group });
     scene.add(mesh);
-    if (p.group === 'side') { mesh.material = M.side.clone(); mesh.material.transparent = true; sideGroup.push(mesh); }
+    return mesh;
   }
+  const colors = { frame: '#d9c3a0', base: '#cdb28a', brace: '#cdb28a', side: '#2b2622', weight: '#8a8580' };
+  let panelMesh;
   P.forEach(p => {
     if (p.group === 'brace') {
       const [d1, y1] = p.p1, [d2, y2] = p.p2, len = Math.hypot(d1 - d2, y1 - y2);
-      const mesh = new THREE.Mesh(new THREE.BoxGeometry(p.x1 - p.x0, len, p.th), M.brace);
-      mesh.position.set((p.x0 + p.x1) / 2 - cx, (y1 + y2) / 2, -(d1 + d2) / 2);
-      mesh.rotation.x = Math.atan2(d1 - d2, y2 - y1); // 下端在後（靠牆側），上端接中間直料
-      mesh.castShadow = true; scene.add(mesh);
-    } else addBox(p);
+      const m = new THREE.Mesh(new THREE.BoxGeometry(p.x1 - p.x0, len, p.th), mat(colors.brace));
+      m.position.set((p.x0 + p.x1) / 2 - cx, (y1 + y2) / 2, -(d1 + d2) / 2);
+      m.rotation.x = Math.atan2(d1 - d2, y2 - y1); // 下端在後（靠牆側），上端接中間直料
+      track(m, stageOf(p), p.name, p.group);
+      return;
+    }
+    const geo = new THREE.BoxGeometry(p.x1 - p.x0, p.y1 - p.y0, p.d1 - p.d0);
+    let m;
+    if (p.group === 'panel') {
+      const ply = mat('#cbbfa9');
+      m = new THREE.Mesh(geo, [ply, ply, ply, ply, plyFront, ply]); panelMesh = m;
+    } else {
+      m = new THREE.Mesh(geo, mat(colors[p.group] || colors.frame));
+      if (p.group === 'side') { m.material.transparent = true; }
+    }
+    m.position.set((p.x0 + p.x1) / 2 - cx, (p.y0 + p.y1) / 2, -(p.d0 + p.d1) / 2);
+    track(m, stageOf(p), p.name, p.group);
   });
-  // 木棍（業主自理）
+  // 拼縫線（印刷前看得到）
+  const seam = new THREE.Mesh(new THREE.BoxGeometry(0.4, B.h, 0.1), new THREE.MeshBasicMaterial({ color: '#8a7a64' }));
+  seam.position.set(S.seamX - cx, B.h / 2, 0.06); scene.add(seam);
+  // 孔（第 4 步出現）
+  const holeMat = new THREE.MeshBasicMaterial({ color: '#2a2018' });
+  H.forEach(hl => {
+    const c = new THREE.Mesh(new THREE.CircleGeometry(hl.d / 2, 28), holeMat.clone());
+    c.position.set(hl.x - cx, hl.h, 0.08); c.material.userData.base = c.material.color.clone();
+    c.userData.name = `孔 ${hl.id}（Ø${hl.d * 10} mm）`; items.push({ mesh: c, stage: 4, group: 'hole' }); scene.add(c);
+  });
+  // 木棍（第 9 步，業主）
   H.forEach(hl => {
     const len = hl.d === S.answerD ? 10 : 8;
-    const cyl = new THREE.Mesh(new THREE.CylinderGeometry(hl.d / 2, hl.d / 2, len + B.ply, 28), M.dowel);
-    cyl.rotation.x = Math.PI / 2;
-    cyl.position.set(hl.x - cx, hl.h, (len - B.ply) / 2);
-    cyl.castShadow = true; scene.add(cyl);
+    const m = new THREE.Mesh(new THREE.CylinderGeometry(hl.d / 2, hl.d / 2, len + B.ply, 28), mat('#e8cf9f'));
+    m.rotation.x = Math.PI / 2; m.position.set(hl.x - cx, hl.h, (len - B.ply) / 2 + 0.1);
+    track(m, 9, `木棍 ${hl.id}（業主自理）`, 'dowel');
   });
-  // 地面與牆面
+  // 拉力箭頭（第 7 步）
+  const arrow = new THREE.ArrowHelper(new THREE.Vector3(0, 0, 1), new THREE.Vector3(-20, S.pullTest.h, 2), 60, 0xa8321f, 14, 8);
+  scene.add(arrow);
+  // 地面、牆面
   const floor = new THREE.Mesh(new THREE.PlaneGeometry(2000, 2000), new THREE.MeshStandardMaterial({ color: '#c9bfb2', roughness: 1 }));
-  floor.rotation.x = -Math.PI / 2; floor.receiveShadow = true; scene.add(floor);
+  floor.rotation.x = -Math.PI / 2; floor.receiveShadow = true; floor.userData.skip = true; scene.add(floor);
   const wall = new THREE.Mesh(new THREE.BoxGeometry(900, 300, 4), new THREE.MeshStandardMaterial({ color: '#f4f1ec', roughness: 1 }));
-  wall.position.set(0, 150, -(D + 2)); wall.receiveShadow = true; scene.add(wall); wallGroup.push(wall);
+  wall.position.set(0, 150, -(D + 2)); wall.receiveShadow = true; wall.userData.skip = true; scene.add(wall);
 
-  /* ---------- 視角 ---------- */
+  /* ---------- 狀態 ---------- */
   const views = {
-    front: { pos: [-290, 190, 440], tgt: [8, 108, -20], wall: true },
-    side:  { pos: [-470, 150, 190], tgt: [-20, 108, -25], wall: true },
-    back:  { pos: [300, 200, -440], tgt: [0, 105, -25], wall: false },
+    front: { pos: [-290, 190, 440], tgt: [8, 108, -20] },
+    side:  { pos: [-470, 150, 190], tgt: [-20, 108, -25] },
+    back:  { pos: [300, 200, -440], tgt: [0, 105, -25] },
   };
-  let wallOn = true, sideSee = false;
-  function setWall(on) { wallOn = on; wallGroup.forEach(m => m.visible = on); document.getElementById('t-wall').setAttribute('aria-pressed', on); }
-  function setSide(see) { sideSee = see; sideGroup.forEach(m => { m.material.opacity = see ? 0.18 : 1; m.material.depthWrite = !see; }); document.getElementById('t-side').setAttribute('aria-pressed', see); }
+  let cur = 0, wallOn = false, sideSee = false;
+  function setWall(on) { wallOn = on; wall.visible = on; document.getElementById('t-wall').setAttribute('aria-pressed', on); }
+  function setSide(see) {
+    sideSee = see;
+    items.filter(i => i.group === 'side').forEach(i => { i.mesh.material.opacity = see ? 0.18 : 1; i.mesh.material.depthWrite = !see; });
+    document.getElementById('t-side').setAttribute('aria-pressed', see);
+  }
   function go(name) {
     const v = views[name]; camera.position.set(...v.pos); controls.target.set(...v.tgt); controls.update();
-    setWall(v.wall);
-    document.querySelectorAll('[data-view]').forEach(b => b.setAttribute('aria-pressed', b.dataset.view === name));
+    if (name === 'back' && wallOn) setWall(false);
   }
+  function applyStep(i) {
+    cur = i; const st = STEPS[i], all = i === 0, level = all ? 99 : i;
+    items.forEach(it => {
+      it.mesh.visible = it.stage <= level && !(st.hide || []).includes(it.group);
+      const ms = Array.isArray(it.mesh.material) ? it.mesh.material : [it.mesh.material];
+      const isNew = !all && it.stage === i;
+      ms.forEach(m => { if (m.userData.base) m.color.copy(isNew ? HL : m.userData.base); });
+    });
+    panelMesh.material[4] = level >= 3 ? printMat : plyFront;
+    seam.visible = level < 3;
+    arrow.visible = !!st.arrow;
+    setWall(!!st.wall);
+    setSide(!!st.see);
+    go(st.view);
+    renderList(); renderDetail();
+  }
+
+  /* ---------- 右側說明 ---------- */
+  const list = document.getElementById('steps'), detail = document.getElementById('detail');
+  function renderList() {
+    list.innerHTML = STEPS.map((s, i) => `<li><button class="step ${s.who === 'o' ? 'owner' : ''}" data-i="${i}" ${i === cur ? 'aria-current="step"' : ''} title="${s.title}">${s.n === '總覽' ? '總覽' : s.n}</button></li>`).join('');
+  }
+  function renderDetail() {
+    const s = STEPS[cur];
+    const who = s.who === 'v' ? '<span class="who">廠商</span>' : s.who === 'o' ? '<span class="who owner">業主自理</span>' : '';
+    detail.innerHTML = `
+      <div class="eyebrow">${s.n === '總覽' ? '總覽' : `步驟 ${s.n} / ${STEPS.length - 1}`}${who}</div>
+      <h2>${s.title}</h2>
+      <p class="lead">${s.lead}</p>
+      <h3>規格</h3>
+      <dl class="specs">${s.specs.map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join('')}</dl>
+      <h3>${cur === 0 ? '怎麼看' : '施工重點'}</h3>
+      <ul class="points">${s.points.map(p => `<li>${p}</li>`).join('')}</ul>
+      <p class="note">尺寸以施工圖 ${S.version}（RM-WB-01～06）為準。黃色為本步驟新增的零件${s.see ? '；側板已設為透明，方便看內部' : ''}。</p>`;
+    document.getElementById('prev').disabled = cur === 0;
+    document.getElementById('next').textContent = cur === STEPS.length - 1 ? '回到總覽' : '下一步 →';
+  }
+  list.addEventListener('click', e => { const b = e.target.closest('[data-i]'); if (b) applyStep(+b.dataset.i); });
+  document.getElementById('prev').addEventListener('click', () => cur > 0 && applyStep(cur - 1));
+  document.getElementById('next').addEventListener('click', () => applyStep(cur === STEPS.length - 1 ? 0 : cur + 1));
+  document.addEventListener('keydown', e => {
+    if (e.key === 'ArrowRight' && cur < STEPS.length - 1) applyStep(cur + 1);
+    if (e.key === 'ArrowLeft' && cur > 0) applyStep(cur - 1);
+  });
   document.querySelectorAll('[data-view]').forEach(b => b.addEventListener('click', () => go(b.dataset.view)));
   document.getElementById('t-wall').addEventListener('click', () => setWall(!wallOn));
   document.getElementById('t-side').addEventListener('click', () => setSide(!sideSee));
 
+  // 滑鼠移到零件上顯示名稱
+  const ray = new THREE.Raycaster(), mouse = new THREE.Vector2(), tip = document.getElementById('tip');
+  renderer.domElement.addEventListener('pointermove', e => {
+    const r = renderer.domElement.getBoundingClientRect();
+    mouse.set(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1);
+    ray.setFromCamera(mouse, camera);
+    const hit = ray.intersectObjects(items.filter(i => i.mesh.visible).map(i => i.mesh))[0];
+    if (hit && hit.object.userData.name) {
+      tip.textContent = hit.object.userData.name; tip.hidden = false;
+      tip.style.left = (e.clientX - r.left) + 'px'; tip.style.top = (e.clientY - r.top) + 'px';
+    } else tip.hidden = true;
+  });
+  renderer.domElement.addEventListener('pointerleave', () => tip.hidden = true);
+
   function resize() { const w = stage.clientWidth, h = stage.clientHeight; renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix(); }
   window.addEventListener('resize', resize);
   resize();
-  go(q.get('view') || 'front');
+  applyStep(q.has('step') ? +q.get('step') : 0);
+  if (q.get('view')) go(q.get('view'));
   if (q.get('see') === '1') setSide(true);
   if (q.get('wall') === '0') setWall(false);
+  if (q.get('wall') === '1') setWall(true);
   (function loop() { controls.update(); renderer.render(scene, camera); requestAnimationFrame(loop); })();
   window.__ready = true;
 })();
