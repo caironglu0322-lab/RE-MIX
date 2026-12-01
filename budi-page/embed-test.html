@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>平板嵌入測試</title>
+<style>
+:root {
+  color-scheme: light;
+  --bg: #f4f6f8; --card: #ffffff; --ink: #14202b; --mute: #5b6873; --line: #dde3e8;
+  --blue: #2563eb; --green: #047857; --green-bg: #ecfdf5; --red: #b91c1c; --red-bg: #fef2f2;
+  --amber: #b45309; --amber-bg: #fffbeb;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --bg: #0d141b; --card: #16212b; --ink: #eef2f5; --mute: #9aa8b4; --line: #2a3742;
+    --blue: #60a5fa; --green: #6ee7b7; --green-bg: rgba(16,185,129,.12); --red: #fca5a5; --red-bg: rgba(239,68,68,.12);
+    --amber: #fcd34d; --amber-bg: rgba(245,158,11,.12);
+  }
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 15px/1.6 -apple-system, BlinkMacSystemFont, "PingFang TC", "Microsoft JhengHei", "Noto Sans TC", sans-serif; }
+main { max-width: 980px; margin: 0 auto; padding: 20px 16px 60px; }
+h1 { font-size: 1.4rem; margin: 0 0 4px; }
+h2 { font-size: 1.05rem; margin: 0 0 8px; }
+p { margin: 0 0 8px; }
+.lead { color: var(--mute); }
+.card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 16px; margin-top: 16px; }
+.row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+input[type=text] { flex: 1 1 320px; min-width: 0; height: 38px; padding: 0 10px; border: 1px solid var(--line); border-radius: 8px; background: transparent; color: inherit; font: inherit; }
+button, .btn { height: 38px; padding: 0 14px; border-radius: 8px; border: 1px solid var(--line); background: transparent; color: inherit; font: inherit; font-weight: 600; cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; }
+.primary { background: var(--blue); border-color: var(--blue); color: #fff; }
+.status { margin-top: 10px; padding: 8px 12px; border-radius: 8px; background: var(--amber-bg); color: var(--amber); }
+.status.ok { background: var(--green-bg); color: var(--green); }
+.status.bad { background: var(--red-bg); color: var(--red); }
+.frame { width: 100%; height: 560px; border: 1px solid var(--line); border-radius: 10px; background: #fff; display: block; }
+.stage { perspective: 1400px; padding: 20px 0 30px; overflow: hidden; }
+.tablet { width: 720px; max-width: 90%; margin: 0 auto; padding: 14px; border-radius: 22px; background: #1b2128; transform: rotateX(12deg) rotateY(-12deg); transform-origin: 50% 50%; box-shadow: 0 30px 60px rgba(0,0,0,.35); }
+.tablet iframe { width: 100%; height: 480px; border: 0; border-radius: 8px; background: #fff; display: block; }
+ol.checks { padding-left: 20px; margin: 0; }
+ol.checks li { margin: 10px 0; }
+.choice { display: inline-flex; gap: 6px; margin-left: 6px; }
+.choice button { height: 30px; padding: 0 10px; font-size: .85rem; }
+.choice button[aria-pressed="true"].y { background: var(--green-bg); color: var(--green); border-color: var(--green); }
+.choice button[aria-pressed="true"].n { background: var(--red-bg); color: var(--red); border-color: var(--red); }
+textarea { width: 100%; min-height: 150px; margin-top: 8px; padding: 10px; border: 1px solid var(--line); border-radius: 8px; background: transparent; color: inherit; font: 13px/1.5 ui-monospace, Menlo, Consolas, monospace; }
+small, .mute { color: var(--mute); }
+@media (max-width: 600px) { .frame { height: 460px; } .tablet iframe { height: 380px; } }
+</style>
+</head>
+<body>
+<main>
+  <h1>平板嵌入測試</h1>
+  <p class="lead">用來確認：Budi 頁面裡的 3D 平板能不能直接顯示真正的知識管理系統。系統開放公開連線後，用<b>沒有加入 Tailscale 的裝置</b>（例如關掉 Wi-Fi 的手機，或家裡的電腦）打開這一頁，照下面五項檢查，最後把結果複製回傳。最好 iPad Safari 和電腦 Chrome 各測一次。</p>
+
+  <section class="card">
+    <h2>系統網址</h2>
+    <div class="row">
+      <input type="text" id="url" spellcheck="false" autocomplete="off" value="https://yuku-precision-tower-7910.tail3b8671.ts.net:10000/login" aria-label="系統網址">
+      <button class="primary" id="reload" type="button">重新載入</button>
+      <a class="btn" id="direct" href="#" target="_blank" rel="noopener">在新分頁直接打開</a>
+    </div>
+    <div class="status" id="probe">檢查連線中…</div>
+  </section>
+
+  <section class="card">
+    <h2>畫面一：平面嵌入</h2>
+    <p class="mute">下面這個框裡應該要出現系統的登入頁。</p>
+    <iframe class="frame" id="f1" title="知識管理系統（平面嵌入）" allow="camera; microphone; clipboard-write"></iframe>
+  </section>
+
+  <section class="card">
+    <h2>畫面二：傾斜的平板（模擬 3D）</h2>
+    <p class="mute">Budi 頁面裡的平板是斜放的。確認斜著的畫面也點得到、打得了字。</p>
+    <div class="stage"><div class="tablet"><iframe id="f2" title="知識管理系統（傾斜平板）" allow="camera; microphone; clipboard-write"></iframe></div></div>
+  </section>
+
+  <section class="card">
+    <h2>檢查項目</h2>
+    <ol class="checks" id="checks">
+      <li data-k="direct">按「在新分頁直接打開」，系統登入頁正常出現。<span class="choice"></span></li>
+      <li data-k="embed">畫面一的框裡出現登入頁（不是空白、也不是「拒絕連線」之類的錯誤）。<span class="choice"></span></li>
+      <li data-k="login">在畫面一用展覽帳號登入後，<b>停留在系統裡</b>、沒有一直跳回登入頁。<span class="choice"></span></li>
+      <li data-k="ask">在畫面一問 AI 一個問題，有收到回答。<span class="choice"></span></li>
+      <li data-k="tilt">畫面二的傾斜平板裡，點按鈕、輸入文字都正常。<span class="choice"></span></li>
+    </ol>
+  </section>
+
+  <section class="card">
+    <h2>回傳結果</h2>
+    <p class="mute">把下面整段文字複製後貼給 Claude。</p>
+    <textarea id="report" readonly></textarea>
+    <div class="row" style="margin-top:8px"><button id="copy" type="button">複製</button><small id="copied"></small></div>
+  </section>
+</main>
+
+<script>
+(function () {
+  'use strict';
+  var $ = function (s) { return document.querySelector(s); };
+  var urlIn = $('#url'), probe = $('#probe'), report = $('#report');
+  var probeText = '';
+  var answers = {};
+  var labels = {
+    direct: '新分頁直接打開', embed: '平面嵌入顯示登入頁', login: '嵌入框內登入後能停留',
+    ask: '嵌入框內 AI 有回答', tilt: '傾斜平板可操作'
+  };
+
+  function setStatus(cls, text) { probe.className = 'status' + (cls ? ' ' + cls : ''); probe.textContent = text; probeText = text; render(); }
+
+  function check(url) {
+    setStatus('', '檢查連線中…');
+    var done = false;
+    var timer = setTimeout(function () { if (!done) { done = true; setStatus('bad', '連不到系統（8 秒沒有回應）。系統可能還沒開放公開連線（Funnel），或系統主機沒開。'); } }, 8000);
+    fetch(url, { mode: 'no-cors', cache: 'no-store', credentials: 'include' }).then(function () {
+      if (done) return; done = true; clearTimeout(timer);
+      setStatus('ok', '連得到系統主機。接著看下面的框有沒有正常顯示。');
+    }).catch(function () {
+      if (done) return; done = true; clearTimeout(timer);
+      setStatus('bad', '連不到系統主機。系統可能還沒開放公開連線（Funnel），或系統主機沒開。');
+    });
+  }
+
+  function load() {
+    var url = urlIn.value.trim();
+    if (!/^https?:\/\//i.test(url)) { setStatus('bad', '網址要以 https:// 開頭。'); return; }
+    $('#direct').href = url;
+    $('#f1').src = url;
+    $('#f2').src = url;
+    check(url);
+  }
+
+  function browserName() {
+    var ua = navigator.userAgent;
+    var dev = /iPad|Macintosh/.test(ua) && navigator.maxTouchPoints > 1 ? 'iPad' : /iPhone/.test(ua) ? 'iPhone' : /Android/.test(ua) ? 'Android' : /Windows/.test(ua) ? 'Windows' : /Mac/.test(ua) ? 'Mac' : '其他';
+    var br = /CriOS|Chrome\//.test(ua) && !/Edg/.test(ua) ? 'Chrome' : /Edg/.test(ua) ? 'Edge' : /FxiOS|Firefox/.test(ua) ? 'Firefox' : /Safari/.test(ua) ? 'Safari' : '其他';
+    return dev + ' / ' + br;
+  }
+
+  function render() {
+    var lines = ['【平板嵌入測試結果】', '測試頁：' + location.href, '系統網址：' + urlIn.value.trim(), '裝置／瀏覽器：' + browserName(), '自動連線檢查：' + (probeText || '（未完成）'), ''];
+    Object.keys(labels).forEach(function (k, i) {
+      lines.push((i + 1) + '. ' + labels[k] + '：' + (answers[k] === true ? '可以' : answers[k] === false ? '不行' : '（未填）'));
+    });
+    lines.push('', 'User-Agent：' + navigator.userAgent);
+    report.value = lines.join('\n');
+  }
+
+  Array.prototype.forEach.call(document.querySelectorAll('#checks li'), function (li) {
+    var k = li.getAttribute('data-k'), box = li.querySelector('.choice');
+    [['y', '可以', true], ['n', '不行', false]].forEach(function (o) {
+      var b = document.createElement('button');
+      b.type = 'button'; b.className = o[0]; b.textContent = o[1]; b.setAttribute('aria-pressed', 'false');
+      b.addEventListener('click', function () {
+        answers[k] = o[2];
+        Array.prototype.forEach.call(box.children, function (x) { x.setAttribute('aria-pressed', String(x === b)); });
+        render();
+      });
+      box.appendChild(b);
+    });
+  });
+
+  $('#reload').addEventListener('click', load);
+  urlIn.addEventListener('keydown', function (e) { if (e.key === 'Enter') load(); });
+  $('#copy').addEventListener('click', function () {
+    var ok = function () { $('#copied').textContent = '已複製'; };
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(report.value).then(ok, function () { report.select(); document.execCommand('copy'); ok(); });
+    else { report.select(); document.execCommand('copy'); ok(); }
+  });
+
+  load();
+})();
+</script>
+</body>
+</html>
