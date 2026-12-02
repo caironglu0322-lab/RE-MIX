@@ -1,6 +1,6 @@
 <!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
 <title>Budi 的第一天上工</title>
-<script>document.documentElement.lang = 'zh-Hant'; document.documentElement.dataset.sheet = 'half';</script>
+<script>document.documentElement.lang = 'zh-Hant'; document.documentElement.dataset.sheet = window.innerWidth <= 560 ? 'min' : 'half';</script>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -255,7 +255,7 @@ button:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
 .dc-count { margin-left: auto; font: 600 0.78rem/1 var(--font-num); color: var(--muted); font-variant-numeric: tabular-nums; }
 .dc-title { font-size: 0.98rem; font-weight: 700; line-height: 1.35; text-wrap: balance; }
 .dc-place { font-size: 0.74rem; color: #bde8ee; }
-.dc-next { font-size: 0.72rem; color: var(--muted); line-height: 1.4; }
+.dc-next { display: none; }
 .dc-btns { display: flex; gap: 6px; margin-top: 3px; }
 .dc-btns .btn { padding: 8px 11px; }
 .dc-skip { justify-self: start; border: 0; background: none; padding: 2px 0; font-size: 0.74rem; font-weight: 700; color: var(--cyan); cursor: pointer; }
@@ -361,6 +361,7 @@ html[data-sheet="min"] .tools { right: calc(var(--edge) + env(safe-area-inset-ri
   border-left: 3px solid var(--cyan);
 }
 .now-top { display: flex; align-items: baseline; gap: 8px; margin-bottom: 4px; }
+html:not([data-sheet="full"]) .now-top { display: none; }
 .now-time { font: 700 1.05rem/1 var(--font-num); color: var(--gold); font-variant-numeric: tabular-nums; }
 .now-count { margin-left: auto; font: 600 0.78rem/1 var(--font-num); color: var(--muted); font-variant-numeric: tabular-nums; }
 .now h2 { font-size: 1rem; line-height: 1.4; margin-bottom: 6px; text-wrap: balance; }
@@ -892,7 +893,7 @@ html.no3d .flat img { width: 120px; border-radius: 12px; }
 }
 
 /* 中等寬度：鏡頭按鈕改直排，時鐘縮小，兩者才不會重疊 */
-@media (max-width: 1180px) and (min-width: 761px) and (min-aspect-ratio: 1/1) {
+@media (max-width: 1300px) and (min-width: 761px) and (min-aspect-ratio: 1/1) {
   .tools { flex-direction: column; border-radius: 16px; padding: 4px; gap: 4px; }
   .tool-toggle .chev { transform: translateY(-2px) rotate(45deg); }
   .tool-toggle[aria-expanded="false"] .chev { transform: translateY(2px) rotate(-135deg); }
@@ -907,12 +908,13 @@ html.no3d .flat img { width: 120px; border-radius: 12px; }
   .dc-time { font-size: 1.6rem; }
 }
 
-/* ---------- 手機與平板直向 ---------- */
-@media (max-width: 760px), (max-aspect-ratio: 1/1) {
+/* ---------- 手機與平板直向（手機橫放另有規則，不套用這段） ---------- */
+@media (max-width: 560px), (max-width: 760px) and (min-height: 521px), (max-aspect-ratio: 1/1) {
   :root { --edge: 10px; }
-  .hdr { right: calc(var(--edge) + env(safe-area-inset-right, 0px)); max-width: none; padding: 8px 12px 9px; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; column-gap: 8px; }
-  .hdr .tag { grid-column: 1 / -1; font-size: 0.68rem; margin-bottom: 1px; }
+  .hdr { right: calc(var(--edge) + env(safe-area-inset-right, 0px)); max-width: none; padding: 8px 12px 9px; display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-items: center; column-gap: 8px; }
+  .hdr .tag { display: none; }
   .hdr h1 { font-size: 1rem; }
+  .live-dot { margin: 0; font-size: 0; gap: 0; }
   .hdr p { display: none; }
   .safe-tag { margin-top: 0; }
   .panel { top: auto; left: calc(var(--edge) + env(safe-area-inset-left, 0px)); width: auto; height: var(--sheet-h); border-radius: 16px; transition: height 0.25s ease; }
@@ -921,7 +923,9 @@ html.no3d .flat img { width: 120px; border-radius: 12px; }
   .sheet-handle { display: block; }
   #panel-toggle { display: none; }
   .panel-top { padding: 0 6px; }
-  html[data-sheet="full"] .dayclock, html[data-sheet="full"] .tools, html[data-sheet="full"] .bubble, html[data-sheet="full"] .qmark { display: none; }
+  html[data-sheet="full"] .dayclock, html[data-sheet="full"] .tools, html[data-sheet="full"] .bubble, html[data-sheet="full"] .qmark, html[data-sheet="full"] .hdr { display: none; }
+  html[data-sheet="min"] .sheet-handle { height: 34px; }
+  html[data-sheet="min"] .sheet-handle::after { content: "點一下或往上拉，看這一段要做什麼"; display: block; margin-top: 5px; font-size: 0.72rem; font-weight: 700; color: var(--cyan); }
   #loading { left: 50%; top: calc((100dvh - var(--sheet-h)) / 2 + 30px); }
   .tab { font-size: 0.78rem; padding: 8px 2px 7px; }
   .panel-body { padding: 0 12px 12px; }
@@ -951,9 +955,10 @@ html.no3d .flat img { width: 120px; border-radius: 12px; }
 }
 /* ---------- 手機橫向（高度很矮）：每個元件都縮小、貼邊 ---------- */
 @media (max-height: 520px) and (min-aspect-ratio: 1/1) and (min-width: 561px) {
-  :root { --edge: 8px; --panel-w: clamp(260px, 34vw, 300px); }
-  .hdr { max-width: min(300px, calc(100vw - var(--panel-w) - 40px)); padding: 7px 12px 8px; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; column-gap: 8px; }
-  .hdr .tag { grid-column: 1 / -1; font-size: 0.64rem; margin-bottom: 1px; }
+  :root { --edge: 8px; --panel-w: clamp(250px, 34vw, 300px); }
+  .hdr .tag { display: none; }
+  .hdr { max-width: min(300px, calc(100vw - var(--panel-w) - 40px)); padding: 7px 12px 8px; display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-items: center; column-gap: 8px; }
+  .live-dot { margin: 0; font-size: 0; gap: 0; }
   .hdr h1 { font-size: 0.98rem; }
   .hdr p { display: none; }
   .safe-tag { margin-top: 0; padding: 3px 8px; font-size: 0.68rem; }
@@ -975,7 +980,9 @@ html.no3d .flat img { width: 120px; border-radius: 12px; }
   .tools:not(.closed) .tool-items { animation-name: toolsUp; }
   .tool { height: 30px; padding: 0 10px; font-size: 0.72rem; justify-content: center; }
   .tool .lbl { display: none; }
-  .tab { font-size: 0.76rem; padding: 7px 2px 6px; }
+  .tab { font-size: 0.7rem; padding: 7px 1px 6px; }
+  .tabs { gap: 0; }
+  .panel-top { gap: 4px; padding: 4px 6px 0; }
   .panel-body { padding: 0 12px 12px; }
   .icon-btn { width: 30px; height: 30px; }
   html.no3d .flat { top: 70px; bottom: calc(var(--edge) + 96px); }
@@ -999,12 +1006,18 @@ html.no3d .flat img { width: 120px; border-radius: 12px; }
 .cred code { font: 600 0.8rem/1 ui-monospace, Menlo, Consolas, monospace; color: var(--text); background: rgba(255, 255, 255, 0.08); border: 1px solid var(--chip-line); border-radius: 6px; padding: 4px 7px; cursor: copy; }
 .cred code:hover { border-color: var(--cyan); }
 .mb-link { font-size: 0.78rem; font-weight: 700; color: #bde8ee; text-decoration: none; border: 1px solid rgba(86, 182, 194, 0.55); border-radius: 999px; padding: 5px 11px; }
-.mode-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 9px; }
+.mode-row { margin-top: 8px; }
+.mode-row > span { min-width: 3.1em; }
+.speak-row:not(.mode-row) > span { min-width: 3.1em; }
+.live-dot { display: inline-flex; align-items: center; gap: 6px; margin: 9px 0 0 8px; font-size: 0.72rem; font-weight: 700; color: var(--green); }
+.live-dot::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--green); box-shadow: 0 0 0 3px rgba(123, 200, 143, 0.2); }
+.live-dot[hidden] { display: none; }
 .mode-seg { display: inline-flex; padding: 2px; border-radius: 999px; background: rgba(255, 255, 255, 0.05); border: 1px solid var(--chip-line); }
 .mode-seg button { border: 0; background: none; padding: 4px 10px; border-radius: 999px; font-size: 0.74rem; font-weight: 700; color: var(--muted); cursor: pointer; }
 .mode-seg button[aria-pressed="true"] { background: rgba(86, 182, 194, 0.25); color: var(--text); }
 .mode-seg button[disabled] { opacity: 0.45; cursor: default; }
-.mode-st { font-size: 0.72rem; color: var(--muted); }
+.mode-st { margin: 4px 0 0; font-size: 0.7rem; color: var(--muted); text-align: right; }
+.mode-st:empty { display: none; }
 .mode-st.ok { color: var(--green); }
 .real-box { margin-top: 10px; padding: 9px 11px; border-radius: 8px; background: rgba(86, 182, 194, 0.08); border: 1px solid rgba(86, 182, 194, 0.3); font-size: 0.78rem; line-height: 1.55; color: #d6f0f3; display: grid; gap: 7px; }
 .real-box b { color: var(--text); }
@@ -1023,10 +1036,7 @@ html.no3d .flat img { width: 120px; border-radius: 12px; }
   <h1><span class="en">Budi</span> 的第一天上工</h1>
   <p>母語提問・先查再答・資料不出廠</p>
   <button class="safe-tag" id="safe-tag" type="button">🔒 資料不出廠 ›</button>
-  <div class="mode-row">
-    <div class="mode-seg" role="group" aria-label="平板顯示"><button type="button" id="mode-real" aria-pressed="false">實際系統</button><button type="button" id="mode-demo" aria-pressed="true">示範版</button></div>
-    <span class="mode-st" id="mode-st" aria-live="polite">正在連線實際系統…</span>
-  </div>
+  <span class="live-dot" id="live-dot" hidden>實際系統連線中</span>
 </header>
 
 <div class="bubble off" id="bubble" aria-live="polite">
@@ -1096,10 +1106,15 @@ html.no3d .flat img { width: 120px; border-radius: 12px; }
         <div class="speak-row">
           <span>Budi 說</span>
           <div class="seg" id="speak-seg" role="radiogroup" aria-label="Budi 說話的語言">
-            <button type="button" role="radio" data-lang="id" aria-checked="true">印尼文＋中文字幕</button>
+            <button type="button" role="radio" data-lang="id" aria-checked="true">印尼文＋字幕</button>
             <button type="button" role="radio" data-lang="zh" aria-checked="false">中文</button>
           </div>
         </div>
+        <div class="speak-row mode-row">
+          <span>平板</span>
+          <div class="seg" role="group" aria-label="平板顯示"><button type="button" id="mode-real" aria-pressed="false">實際系統</button><button type="button" id="mode-demo" aria-pressed="true">示範版</button></div>
+        </div>
+        <p class="mode-st" id="mode-st" aria-live="polite">正在連線實際系統…</p>
         <div class="conf" title="故事設定：每解開一個困惑，Budi 就更有信心">
           <span>Budi 的信心</span>
           <div class="bar" id="conf-bar" role="meter" aria-label="Budi 的信心" aria-valuemin="0" aria-valuemax="100" aria-valuenow="15"><i id="conf-fill"></i></div>
@@ -1222,14 +1237,14 @@ html.no3d .flat img { width: 120px; border-radius: 12px; }
         展覽期間，平板直接連到團隊主機上的實際系統（加密連線、公開體驗）；展覽帳號只能閱讀和提問，不能上傳。連不到實際系統時，平板改用依系統畫面重現的示範版，內容為示範資料。<br>
         Budi 的對話由頁面預先寫好，不會連線到 AI。
       </p>
-    </div>
-
-    <footer class="site-footer">
+      <footer class="site-footer">
       <div>單元二：偏誤與再校正 ｜ 作品 2-3</div>
       <div>團隊：<b>本地AI知識庫系統</b></div>
       <div>成員：<b>黃秉樺、詹智翔、盧宇恩、鍾永靖</b></div>
       <div>© 2026 Budi 的第一天上工</div>
     </footer>
+    </div>
+
   </div>
 </aside>
 
@@ -1531,7 +1546,7 @@ function sleep(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
 function touch() { state.lastInput = performance.now(); }
 function markExpr() {}
 function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
-function isNarrow() { return window.innerWidth <= 760 || window.innerWidth / window.innerHeight <= 1; }
+function isNarrow() { var w = window.innerWidth, h = window.innerHeight; return w <= 560 || (w <= 760 && h > 520) || w / h <= 1; }
 function press(group, el) {
   group.forEach(function (b) {
     var on = b === el;
@@ -1568,7 +1583,7 @@ var root = document.documentElement, panelEl = $('#panel'), sheetState = 'half';
 function sheetPx(s) {
   var h = window.innerHeight;
   if (s === 'min') return $('#sheet-handle').offsetHeight + $('.panel-top').offsetHeight + 4;
-  if (s === 'full') return Math.max(240, h - $('.hdr').getBoundingClientRect().bottom - 18);
+  if (s === 'full') return Math.max(240, h - 20);
   return Math.round(h * 0.46);
 }
 function applySheet(s, silent) {
@@ -1612,7 +1627,8 @@ tabs.forEach(function (t) { t.addEventListener('click', function () { if (sheetS
   hd.addEventListener('pointercancel', end);
 })();
 window.addEventListener('resize', function () { applySheet(sheetState, true); });
-applySheet('half', true);
+// 手機直向一開始先收合面板，讓人先看到 3D 工廠
+applySheet(isNarrow() && window.innerWidth <= 560 ? 'min' : 'half', true);
 $('#jump-alarm').addEventListener('click', function () { showTab('day'); goStep(S_ALARM); });
 
 var speakBtns = $$('#speak-seg button');
@@ -2067,7 +2083,7 @@ function setTools(open) {
   tt.setAttribute('aria-label', open ? '收合鏡頭按鈕' : '展開鏡頭按鈕');
 }
 $('#tools-toggle').addEventListener('click', function () { touch(); setTools($('#tools').classList.contains('closed')); });
-setTools(Math.min(window.innerWidth, window.innerHeight) > 600);
+setTools(!isNarrow() && Math.min(window.innerWidth, window.innerHeight) > 600);
 
 /* =========================================================
    故事：Budi 的一天
@@ -2274,7 +2290,7 @@ function renderStep() {
   $('#pz').lang = idl ? 'id' : 'zh-Hant';
   $('#pz-sub').textContent = idl ? pz.zh : '';
   var todo = $('#now-todo');
-  todo.textContent = stepDone[storyIdx] ? s.done : s.todo;
+  todo.innerHTML = termify(stepDone[storyIdx] ? s.done : s.todo);
   todo.classList.toggle('done', stepDone[storyIdx]);
   $('#prev').disabled = storyIdx === 0;
   var last = storyIdx === STEPS.length - 1;
@@ -2329,8 +2345,7 @@ function waitMsg() {
 function htmlProfile() {
   var img = $('#flat img').getAttribute('src');
   var h = '<div class="profile"><img alt="Budi" src="' + img + '"><div><b>認識 Budi</b><dl>' +
-    '<dt>年紀</dt><dd>24 歲</dd><dt>家鄉</dt><dd>印尼中爪哇・三寶瓏</dd><dt>語言</dt><dd>印尼語、爪哇語、一點點中文</dd>' +
-    '<dt>來台灣</dt><dd>第 3 天，第一次進工廠</dd><dt>喜歡</dt><dd>踢足球、媽媽煮的炒飯</dd></dl></div></div>';
+    '<dt>24 歲</dt><dd>來自印尼三寶瓏，來台第 3 天</dd><dt>語言</dt><dd>印尼語，一點點中文</dd></dl></div></div>';
   if (stepDone[0]) h += '<div class="verdict ok"><b>解開了</b>系統有繁中、印尼文、越南文三種介面。登入後，選單和回答都會用 Budi 選的語言。</div>';
   return h;
 }
@@ -2765,10 +2780,11 @@ function renderMode() {
   db.setAttribute('aria-pressed', String(!(real.pref === 'real' && real.reach === 'ok')));
   st.className = 'mode-st' + (on ? ' ok' : '');
   st.textContent = real.reach === 'probing' ? '正在連線實際系統…'
-    : real.reach === 'fail' ? (real.pref === 'real' ? '連不到實際系統，先用示範版' : '平板顯示示範版')
-    : on ? '平板連到實際系統'
+    : real.reach === 'fail' ? (real.pref === 'real' ? '連不到實際系統，先用示範版' : '')
+    : on ? ''
     : real.pref === 'real' ? '這一段用示範畫面（展覽帳號不開放上傳）'
-    : '平板顯示示範版';
+    : '';
+  $('#live-dot').hidden = !on;
   $('#modal-title').textContent = on ? '知識管理系統・實際系統' : '知識管理系統・展示重現';
   var mc = $('#modal-cred'), ml = $('#modal-link');
   mc.hidden = !on; mc.innerHTML = on ? credHtml() : '';
