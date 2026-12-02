@@ -1,0 +1,130 @@
+<title>一顆種子的十年 印刷版</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@600;700;900&display=swap" rel="stylesheet">
+<style>
+/* 版面：A5 直式 148×210mm，四邊各 3mm 出血 → 154×216mm；上圖下文，安全區距裁切線 12mm */
+:root{
+  color-scheme: light;
+  --desk:#E4DED5; --paper:#FFFFFF; --page:#FBF8F3; --page2:#F5F0E8;
+  --ink:#3E3A36; --ink2:#5E5852; --muted:#857D74; --line:#E3DBD0;
+  --blue:#4A7699; --terra:#C2694A; --mustard:#D9C38F; --sand:#E8DCC8; --cream:#F7F1E6; --sky:#E3EAED;
+  --serif:"Noto Serif TC","Songti TC",serif; --sans:"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;
+  --bw:154mm; --bh:216mm; --bleed:3mm; --safe:15mm;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--desk);color:var(--ink);font-family:var(--sans);-webkit-font-smoothing:antialiased;
+  padding-block:20px 40px;padding-left:max(16px, env(safe-area-inset-left, 0px));padding-right:max(16px, env(safe-area-inset-right, 0px))}
+.intro{max-width:582px;margin:0 auto 18px;font-size:14px;line-height:1.7;color:var(--ink2)}
+.intro h1{font-family:var(--serif);font-size:22px;margin:0 0 4px;color:var(--ink)}
+.intro p{margin:0}
+.intro .key{display:flex;gap:16px;flex-wrap:wrap;margin-top:8px;font-size:12px;color:var(--muted)}
+.intro .key span::before{content:"";display:inline-block;width:18px;height:0;border-top:1px dashed var(--terra);vertical-align:middle;margin-right:6px}
+.intro .key span.b::before{border-top:1px solid rgba(62,58,54,.25);border-top-style:dotted}
+.book{display:flex;flex-direction:column;align-items:center;gap:22px}
+.slot{position:relative}
+.slot .pn{position:absolute;top:-18px;left:0;font-size:11px;color:var(--muted);letter-spacing:.05em}
+
+/* ---------- 單頁 ---------- */
+.sheet{width:var(--bw);height:var(--bh);background:var(--paper);position:relative;overflow:hidden;
+  font-size:9.5pt;line-height:1.68;box-shadow:0 10px 30px -14px rgba(62,58,54,.45)}
+.trim{position:absolute;inset:var(--bleed);border:1px dashed rgba(194,105,74,.55);pointer-events:none;z-index:9}
+.art{position:absolute;left:0;right:0;top:0;background:var(--page2);overflow:hidden}
+.art svg.scene{display:block;width:100%;height:100%}
+.art.chart{padding:calc(var(--bleed) + 8mm) var(--safe) 5mm;display:flex;flex-direction:column;justify-content:center}
+.text{position:absolute;left:var(--safe);right:var(--safe);bottom:calc(var(--bleed) + 14mm);display:flex;flex-direction:column}
+.kicker{font-size:7.5pt;letter-spacing:.14em;color:var(--terra);font-weight:500;margin-bottom:1.2mm}
+h1,h2{font-family:var(--serif);font-weight:700;margin:0 0 2.6mm;line-height:1.35;color:var(--ink);text-wrap:balance}
+h2{font-size:15pt}
+.text p{margin:0 0 1.8mm;color:var(--ink2)}
+.text p strong,.text strong{color:var(--ink);font-weight:700}
+.num{font-family:var(--serif);font-weight:700;color:var(--ink)}
+.hl-b{color:var(--blue);font-weight:700}.hl-t{color:var(--terra);font-weight:700}
+.bubble{display:flex;gap:2.6mm;align-items:flex-start;margin:1.4mm 0 1.6mm}
+.bubble svg{flex:0 0 9.5mm;width:9.5mm;height:11mm}
+.bubble .say{background:var(--cream);border-radius:1mm 3.5mm 3.5mm 3.5mm;padding:1.6mm 3.4mm;font-size:9pt;color:var(--ink);line-height:1.55}
+.bubble .say::before{content:"小籽";display:block;font-size:6.5pt;letter-spacing:.12em;color:var(--muted)}
+.term{border-left:.8mm solid var(--mustard);background:#FAF4E7;padding:1.6mm 3mm;font-size:8.4pt;line-height:1.6;color:var(--ink2);margin:.6mm 0 2mm}
+.term b{color:var(--ink)}
+.stat{display:flex;gap:2.4mm;margin:.6mm 0 2.2mm}
+.stat div{flex:1 1 0;background:var(--page2);border-radius:2mm;padding:1.4mm 3mm}
+.stat .v{font-family:var(--serif);font-size:13pt;font-weight:700;line-height:1.25;font-variant-numeric:tabular-nums}
+.stat .l{font-size:7pt;color:var(--muted)}
+.note{margin-top:1mm;padding-top:1.6mm;font-size:7.4pt;color:var(--muted);border-top:1px dashed var(--line);line-height:1.55}
+.folio{position:absolute;bottom:calc(var(--bleed) + 6mm);font-size:7pt;color:var(--muted);letter-spacing:.08em;display:flex;gap:3mm;align-items:baseline}
+.folio b{font-family:var(--serif);font-size:9pt;color:var(--ink);font-weight:700;letter-spacing:0}
+.folio.l{left:var(--safe)}.folio.r{right:var(--safe);flex-direction:row-reverse}
+
+/* chart text */
+.ctitle{font-family:var(--serif);font-weight:700;font-size:10.5pt;margin:0 0 .4mm;color:var(--ink)}
+.csub{font-size:7pt;color:var(--muted);margin:0 0 2mm}
+.art.chart svg.ch{display:block;width:100%;height:auto}
+
+/* crops */
+.crops{display:grid;grid-template-columns:repeat(6,1fr);gap:1.6mm}
+.grp{grid-column:1/-1;font-size:7pt;letter-spacing:.14em;color:var(--muted);margin-top:.6mm;line-height:1}
+.crop{background:var(--paper);border-radius:1.6mm;padding:1.3mm 1.8mm 1mm;position:relative;min-width:0}
+.crop .n{font-size:6.6pt;color:var(--ink);font-weight:500;line-height:1.3;white-space:nowrap;overflow:hidden}
+.crop .c{font-family:var(--serif);font-size:10pt;font-weight:700;line-height:1.2}
+.crop .c.up{color:var(--terra)}.crop .c.dn{color:var(--blue)}
+.crop .p{font-size:5.8pt;color:var(--muted);line-height:1.2;font-variant-numeric:tabular-nums}
+.crop .tag{position:absolute;top:1.2mm;right:1.2mm;font-size:5.4pt;background:var(--mustard);color:var(--ink);border-radius:9px;padding:0 1.2mm;line-height:1.5}
+.crop svg{display:block;width:100%;height:4.4mm;margin-top:.4mm}
+
+/* timeline */
+.tl{list-style:none;margin:0;padding:0;position:relative}
+.tl::before{content:"";position:absolute;left:3.5mm;top:2mm;bottom:2mm;width:.4mm;background:var(--line)}
+.tl li{display:flex;gap:2.6mm;align-items:center;padding:.55mm 0;position:relative}
+.tl .ic{flex:0 0 7mm;height:7mm;border-radius:50%;background:var(--paper);border:.4mm solid var(--line);display:flex;align-items:center;justify-content:center;z-index:1}
+.tl .ic svg{width:4.2mm;height:4.2mm}
+.tl .y{font-family:var(--serif);font-weight:700;font-size:8.5pt;min-width:9mm}
+.tl .t{font-size:8pt;color:var(--ink2);line-height:1.4}
+.tl li.empty .t{color:var(--muted);font-style:italic}
+.tl li.empty .ic{border-style:dashed}
+
+/* lessons / toc */
+.lessons{list-style:none;padding:0;margin:0 0 2mm}
+.lessons li{display:flex;gap:2.4mm;align-items:baseline;color:var(--ink2);margin-bottom:.8mm}
+.lessons i{flex:0 0 5mm;height:5mm;border-radius:50%;background:var(--sand);color:var(--ink);font-style:normal;font-size:7pt;font-weight:700;display:inline-flex;align-items:center;justify-content:center}
+.toc{list-style:none;margin:0;padding:0}
+.toc li{display:flex;align-items:baseline;gap:2mm;padding:1.05mm 0;border-bottom:1px dotted var(--line);font-size:9pt}
+.toc li .c{flex:0 0 17mm;font-size:7pt;color:var(--muted);letter-spacing:.06em}
+.toc li .t{flex:1;color:var(--ink)}
+.toc li .p{font-family:var(--serif);font-weight:700;font-variant-numeric:tabular-nums}
+.toc li.sub .t{color:var(--ink2);padding-left:0}
+
+/* full-page text (年表 / 附錄) */
+.full{position:absolute;top:calc(var(--bleed) + 13mm);left:var(--safe);right:var(--safe);bottom:calc(var(--bleed) + 14mm)}
+.yr{display:grid;grid-template-columns:27mm 1fr;gap:3mm;padding:2.2mm 0;border-top:1px solid var(--line)}
+.yr:first-of-type{border-top:none}
+.yr .yy{font-family:var(--serif);font-weight:700;font-size:13pt;line-height:1.2}
+.yr .roc{font-size:6.6pt;color:var(--muted);margin-bottom:1.2mm}
+.yr .dv{font-size:6.4pt;color:var(--muted);line-height:1.5}
+.yr .dv b{display:block;font-size:7.2pt;color:var(--ink);font-weight:500}
+.yr .dv span{font-family:var(--serif);font-weight:700}
+.ev{display:flex;gap:1.8mm;align-items:baseline;font-size:7.9pt;line-height:1.5;color:var(--ink2);margin-bottom:.5mm}
+.ev .cat{flex:0 0 auto;font-size:6pt;border-radius:1mm;padding:0 1.1mm;background:var(--page2);color:var(--ink2);line-height:1.6}
+.ev .fx{color:var(--terra)}
+.appx{font-size:7.3pt;line-height:1.6;color:var(--ink2)}
+.appx h3{font-family:var(--serif);font-size:8.6pt;color:var(--ink);margin:2.2mm 0 .6mm}
+.appx ul{margin:0;padding-left:3.6mm}
+.appx li,.appx p{margin:0 0 .6mm}
+.appx s{color:var(--muted)}
+
+@media print{
+  @page{size:154mm 216mm;margin:0}
+  body{background:none;padding:0}
+  .intro,.slot .pn,.trim{display:none}
+  .book{display:block}
+  .sheet{box-shadow:none;page-break-after:always;break-after:page;zoom:1!important}
+  .sheet{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}
+</style>
+<div class="intro">
+  <h1>一顆種子的十年・A5 印刷版</h1>
+  <p>成品 148 × 210 mm，每頁四邊各含 3 mm 出血（154 × 216 mm），共 20 頁，可騎馬釘裝訂。</p>
+  <div class="key"><span>橘色虛線：裁切線，印刷時不會出現</span></div>
+</div>
+<div class="book" id="book"></div>
