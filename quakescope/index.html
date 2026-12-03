@@ -1,0 +1,1171 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>QuakeScope 地震觀測台</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@500;600;700&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<style>
+/* VOICE: 觀測站的值班螢幕——冷靜、精準，資料本身就是主角
+   IDEA: 一座夜間地震監測中心：發光的地球、地震儀紀錄紙、值班表
+   PICTURE: 首頁滿版 3D 夜晚地球，震央依深度上色、依規模升起光柱，最新地震泛起漣漪
+   COLOUR and TYPE: 近黑夜色底、岩漿橘紅為重點、深度色階（紅→橙→黃→冰藍）；Noto Sans TC + Inter Tight 數字
+   MATERIAL: 防災標示——規模是實色琺瑯牌（頂部光澤、底部壓痕），控制項是有厚度的實鍵，面板是實心深色
+   LAYOUT: 首頁地球滿版加玻璃浮板；查詢＝表單｜地圖＋表格；統計＝結論標題、數字列、圖表格；分類＝分組列＋清單 */
+:root{
+  color-scheme:dark;
+  --bg:#06080c;--panel:rgba(12,16,24,.72);--panel2:#0d1119;--line:rgba(255,255,255,.08);
+  --ink:#eef1f6;--muted:#8d97a8;--dim:#5d6778;
+  --magma:#ff5a36;--gold:#ffd166;--ice:#4cc9f0;
+  --r:12px;
+  --num:"Inter Tight","Noto Sans TC",system-ui,sans-serif;
+}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans TC","Inter Tight",system-ui,sans-serif;overflow-x:clip}
+a{color:inherit}
+button,input,select{font:inherit;color:inherit}
+.num{font-family:var(--num);font-variant-numeric:tabular-nums}
+
+/* ---------- header ---------- */
+.top{position:sticky;top:0;z-index:50;height:60px;display:flex;align-items:center;gap:20px;padding:0 max(3vw,16px);background:rgba(6,8,12,.82);backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:center;gap:10px;font-weight:700;text-decoration:none;white-space:nowrap}
+.brand svg{flex:none}
+.brand small{color:var(--muted);font-weight:500;font-size:13px}
+nav{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none}
+nav a{flex:none;text-decoration:none;padding:8px 14px;border-radius:8px;color:var(--muted);font-weight:500;font-size:15px}
+nav a:hover{color:var(--ink);background:rgba(255,255,255,.05)}
+nav a.on{color:#fff;background:#1b2230;box-shadow:inset 0 0 0 1px rgba(255,255,255,.08)}
+.dset{margin-left:auto;font-size:13px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:36vw}
+.dset b{color:var(--ink);font-weight:500}
+
+/* ---------- home ---------- */
+#v-home{position:relative;height:calc(100vh - 60px);min-height:620px;overflow:hidden;background:radial-gradient(ellipse at 60% 45%,#0c1424 0%,#06080c 70%)}
+#globe{position:absolute;inset:0 0 0 8vw}
+#globe canvas{display:block}
+.glass{background:rgba(12,16,24,.95);border:1px solid rgba(255,255,255,.1);border-radius:var(--r);box-shadow:0 12px 30px rgba(0,0,0,.4)}
+.hero{position:absolute;left:max(3vw,16px);top:24px;width:min(440px,calc(100% - 32px));padding:22px 24px;z-index:5}
+.hero h1{margin:0 0 6px;font-size:clamp(28px,3.2vw,40px);line-height:1.1;text-wrap:balance;font-weight:700}
+.hero h1 .num{color:var(--magma)}
+.nw{display:inline-block;white-space:nowrap}
+.hero .sub{margin:0 0 16px;color:var(--muted);font-size:15px}
+.kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1px;background:var(--line);border-radius:10px;overflow:hidden;margin-bottom:16px}
+.kpi{background:var(--panel2);padding:10px 12px}
+.kpi span{display:block;font-size:13px;color:var(--muted)}
+.kpi b{display:block;font-family:var(--num);font-size:22px;font-weight:700;line-height:1.25;white-space:nowrap}
+.kpi i{display:block;font-style:normal;font-size:13px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{border:1px solid var(--line);background:rgba(255,255,255,.04);border-radius:8px;padding:7px 12px;font-size:14px;cursor:pointer;min-height:36px}
+.chip:hover{border-color:rgba(255,255,255,.25)}
+.chip.on{background:#f3f5f8;color:#0a0d12;border-color:#f3f5f8;font-weight:700;box-shadow:inset 0 -2px 0 rgba(0,0,0,.12)}
+.hero .row{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--line);background:rgba(255,255,255,.06);cursor:pointer;font-weight:500;text-decoration:none;font-size:15px}
+.btn:hover{background:rgba(255,255,255,.1)}
+.btn.pri{background:linear-gradient(180deg,rgba(255,255,255,.16),rgba(255,255,255,0) 55%),var(--magma);border-color:transparent;color:#fff;font-weight:700;box-shadow:inset 0 -2px 0 rgba(0,0,0,.18),0 1px 2px rgba(0,0,0,.5)}
+.btn.pri:hover{filter:brightness(1.08)}
+.btn:disabled{opacity:.5;cursor:wait}
+:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:14px;padding-top:12px;border-top:1px solid var(--line);font-size:13px;color:var(--muted)}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.dot{width:10px;height:10px;border-radius:2px;flex:none;background:var(--c)}
+.filterchip{display:inline-flex;align-items:center;gap:8px;margin-top:10px;padding:5px 5px 5px 12px;border-radius:8px;background:rgba(255,209,102,.12);color:var(--gold);font-size:14px}
+.filterchip button{border:0;background:rgba(255,255,255,.1);border-radius:6px;width:28px;height:28px;cursor:pointer}
+
+.latest{position:absolute;right:max(3vw,16px);top:24px;bottom:24px;width:340px;display:flex;flex-direction:column;z-index:5}
+.latest h2{margin:0;padding:16px 18px 10px;font-size:17px;display:flex;justify-content:space-between;align-items:baseline}
+.latest h2 small{font-weight:400;color:var(--muted);font-size:13px}
+.qlist{list-style:none;margin:0;padding:0 8px 8px;overflow-y:auto;flex:1}
+.qitem{display:grid;grid-template-columns:54px minmax(0,1fr);gap:12px;align-items:center;padding:8px 10px;border-radius:8px;cursor:pointer;width:100%;text-align:left;border:0;background:none}
+.qitem:hover{background:rgba(255,255,255,.05)}
+.tile{position:relative;display:grid;place-items:center;height:46px;border-radius:8px;color:var(--fg);
+  background:linear-gradient(180deg,rgba(255,255,255,.18),rgba(255,255,255,0) 55%),var(--c);box-shadow:inset 0 -2px 0 rgba(0,0,0,.2),0 1px 2px rgba(0,0,0,.55)}
+span.tile>b{display:block;font:700 20px/1 var(--num);letter-spacing:-.03em;color:var(--fg)}
+.tile sup{position:absolute;left:6px;top:4px;font:700 9px/1 var(--num);opacity:.7}
+.tile.sm{height:28px;min-width:44px;padding:0 6px;border-radius:6px}
+.tile.sm>b{font-size:15px}.tile.sm sup{display:none}
+.dd{display:inline-block;width:8px;height:8px;border-radius:2px;background:var(--c);margin-right:5px;vertical-align:0}
+.qitem b{display:block;font-weight:500;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.qitem small{display:block;color:var(--muted);font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+.seis{position:absolute;left:max(3vw,16px);right:calc(max(3vw,16px) + 356px);bottom:24px;height:118px;padding:10px 16px 8px;z-index:5}
+.seis header{display:flex;justify-content:space-between;font-size:13px;color:var(--muted)}
+.seis header b{color:var(--ink);font-weight:500}
+.seis .fig{position:relative;height:84px}
+.seis svg{position:absolute;inset:0;width:100%;height:100%}
+
+.globe-tip{background:#0c1018;border:1px solid rgba(255,255,255,.12);border-radius:8px;padding:8px 10px;font:13px/1.45 "Noto Sans TC",sans-serif;color:var(--ink);max-width:260px}
+.globe-tip b{font-family:var(--num);font-size:16px}
+.loading{position:absolute;inset:0;display:grid;place-items:center;color:var(--muted);z-index:4;pointer-events:none}
+
+/* ---------- generic page ---------- */
+.page{max-width:1280px;margin:0 auto;padding:clamp(24px,3.5vw,48px) max(3vw,16px) 64px}
+.page h1{font-size:clamp(28px,3vw,40px);line-height:1.12;margin:0 0 8px;text-wrap:balance}
+.page .lede{color:var(--muted);margin:0 0 24px;max-width:70ch}
+.card{background:var(--panel2);border:1px solid var(--line);border-radius:var(--r);padding:18px 20px}
+.card h3{margin:0 0 12px;font-size:16px;font-weight:700}
+.card h3 small{font-weight:400;color:var(--muted);font-size:13px;margin-left:6px}
+.empty{padding:40px 16px;text-align:center;color:var(--muted)}
+
+/* ---------- search ---------- */
+.sgrid{display:grid;grid-template-columns:340px minmax(0,1fr);gap:20px;align-items:start}
+form.card{position:sticky;top:80px;display:grid;gap:14px}
+.field{display:grid;gap:6px}
+.field>label,.field>span{font-size:14px;color:var(--muted)}
+.pair{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
+input[type=date],input[type=number],input[type=search],select{width:100%;min-height:44px;padding:0 12px;border-radius:8px;border:1px solid var(--line);background:#0a0e15;font-size:16px}
+input:focus,select:focus{border-color:rgba(255,209,102,.6);outline:none}
+.check{display:flex;align-items:center;gap:10px;font-size:15px;min-height:32px;cursor:pointer}
+.check input{width:20px;height:20px;accent-color:var(--magma)}
+.hint{font-size:13px;color:var(--dim);margin:0}
+.presets{display:flex;flex-wrap:wrap;gap:6px}
+.err{color:#ff8a7a;font-size:14px;margin:0}
+#map{height:420px;border-radius:var(--r);border:1px solid var(--line);background:#0a0e15;z-index:1}
+.leaflet-container{font:13px "Noto Sans TC",sans-serif}
+.rbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin:18px 0 10px}
+.rbar p{margin:0;color:var(--muted);font-size:15px}
+.rbar p b{color:var(--ink)}
+.rbar .tools{display:flex;gap:8px;flex-wrap:wrap}
+.rbar input{width:220px}
+.tbl-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:var(--r)}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{padding:10px 12px;border-bottom:1px solid var(--line);text-align:left;white-space:nowrap}
+th{position:sticky;top:0;background:#0f141d;color:var(--muted);font-weight:500;font-size:13px}
+th[data-k]{cursor:pointer;user-select:none}
+th[data-k]:hover{color:var(--ink)}
+th .ar{color:var(--gold)}
+td.r,th.r{text-align:right}
+td.place{white-space:normal;min-width:220px}
+tbody tr{cursor:pointer}
+tbody tr:hover{background:rgba(255,255,255,.03)}
+.tag{display:inline-flex;align-items:center;gap:6px;font-size:13px}
+.pager{display:flex;gap:8px;justify-content:center;align-items:center;margin-top:12px;color:var(--muted);font-size:14px}
+
+/* ---------- stats ---------- */
+.kgrid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:var(--r);overflow:hidden;margin-bottom:20px}
+.kgrid div{background:var(--panel2);padding:14px 16px}
+.kgrid span{display:block;font-size:13px;color:var(--muted)}
+.kgrid b{display:block;font-family:var(--num);font-size:clamp(22px,2.2vw,30px);font-weight:700;line-height:1.2;white-space:nowrap}
+.kgrid i{display:block;font-style:normal;font-size:13px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
+.cgrid .wide{grid-column:1/-1}
+.chartbox{position:relative;height:270px}
+.chartbox.tall{height:320px}
+.note{font-size:13px;color:var(--dim);margin:10px 0 0}
+.bars{display:grid;gap:8px}
+.bar{display:grid;grid-template-columns:8.5em minmax(0,1fr) 3.5em;gap:10px;align-items:center;font-size:14px}
+.bar .tr{height:10px;border-radius:5px;background:rgba(255,255,255,.05);overflow:hidden}
+.bar .tr i{display:block;height:100%;border-radius:5px;background:var(--c,var(--magma))}
+.bar .lb{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bar .v{text-align:right;font-family:var(--num);color:var(--muted)}
+
+/* ---------- classify ---------- */
+.tabs{display:flex;gap:6px;overflow-x:auto;margin-bottom:18px;scrollbar-width:none}
+.tabs .chip{flex:none}
+.cls{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:20px;align-items:start}
+.groups{display:grid;gap:8px}
+.grp{display:grid;grid-template-columns:14px minmax(0,1fr) auto;gap:4px 12px;align-items:center;padding:12px 14px;border-radius:10px;border:1px solid var(--line);background:var(--panel2);cursor:pointer;text-align:left;width:100%}
+.grp:hover{border-color:rgba(255,255,255,.2)}
+.grp.on{border-color:var(--c);box-shadow:inset 0 0 0 1px var(--c)}
+.grp .dot{width:12px;height:12px}
+.grp b{font-weight:700;font-size:15px}
+.grp b small{font-weight:400;color:var(--muted);font-size:13px;margin-left:8px;font-family:var(--num)}
+.grp .ct{font-family:var(--num);font-weight:700;font-size:18px;text-align:right}
+.grp .ct small{display:block;font-weight:500;font-size:12px;color:var(--muted)}
+.grp p{grid-column:2/4;margin:0;font-size:13px;color:var(--muted)}
+.grp .tr{grid-column:2/4;height:6px;border-radius:3px;background:rgba(255,255,255,.05);overflow:hidden}
+.grp .tr i{display:block;height:100%;background:var(--c)}
+.side{position:sticky;top:80px}
+.side .qlist{max-height:520px;padding:0}
+.matrix td,.matrix th{text-align:center;padding:10px 8px}
+.matrix td{font-family:var(--num);font-weight:600}
+.matrix th:first-child,.matrix td:first-child{text-align:left}
+
+
+/* ---------- shelter ---------- */
+.shgrid{display:grid;grid-template-columns:360px minmax(0,1fr);gap:20px;align-items:start}
+.shctl{display:grid;gap:16px;position:sticky;top:80px}
+.shctl h3{margin:0;font-size:15px;color:var(--muted);font-weight:500}
+.row2{display:flex;gap:8px}
+.row2>input{flex:1}
+fieldset{border:1px solid var(--line);border-radius:10px;padding:10px 14px 12px;margin:0;display:grid;gap:4px}
+legend{padding:0 6px;font-size:14px;color:var(--muted)}
+.check small{color:var(--dim);font-size:12px;display:block;line-height:1.3}
+#smap{height:540px;border-radius:var(--r);border:1px solid var(--line);background:#0a0e15;z-index:1}
+#smap.marking{cursor:crosshair}
+.startbox{font-size:14px;color:var(--muted);background:rgba(255,255,255,.03);border:1px dashed var(--line);border-radius:10px;padding:10px 12px}
+.startbox b{color:var(--ink);font-weight:500}
+details.adv summary{cursor:pointer;min-height:44px;display:flex;align-items:center;justify-content:space-between;font-weight:500;list-style:none;padding:0 14px;border:1px solid var(--line);border-radius:10px;background:rgba(255,255,255,.03)}
+details.adv summary::after{content:'＋';color:var(--muted)}
+details.adv[open] summary::after{content:'－'}
+details.adv summary::-webkit-details-marker{display:none}
+.advin{display:grid;gap:16px;padding-top:14px}
+.dlist{list-style:none;margin:0;padding:0;display:grid;gap:6px;font-size:14px}
+.dlist li{display:flex;align-items:center;justify-content:space-between;gap:8px;background:rgba(255,77,61,.08);border:1px solid rgba(255,77,61,.25);border-radius:10px;padding:6px 6px 6px 12px}
+.dlist button{border:0;background:rgba(255,255,255,.08);border-radius:8px;min-width:36px;min-height:36px;cursor:pointer}
+.btn.warn[aria-pressed=true]{background:rgba(255,77,61,.2);border-color:#ff4d3d;color:#fff}
+.rsum{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px 20px;align-items:start;margin-top:18px}
+.rsum h2{margin:0;font-size:22px;line-height:1.25}
+.rsum .meta{color:var(--muted);font-size:14px;margin:4px 0 0}
+.rsum .big{font-family:var(--num);font-weight:700;font-size:34px;line-height:1;text-align:right;white-space:nowrap}
+.rsum .big small{display:block;font-size:14px;color:var(--muted);font-weight:500;margin-top:6px}
+.notes{grid-column:1/-1;display:grid;gap:6px;margin:0;padding:0;list-style:none;font-size:14px}
+.notes li{padding:8px 12px;border-radius:10px;background:rgba(255,255,255,.04)}
+.notes li.ok{background:rgba(76,214,138,.1);color:#9ff0c2}
+.notes li.warn{background:rgba(255,209,102,.1);color:var(--gold)}
+.notes li.bad{background:rgba(255,77,61,.12);color:#ffb0a6}
+.shcols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px;margin-top:20px}
+.cands{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.cand{display:grid;grid-template-columns:32px minmax(0,1fr) auto;gap:12px;align-items:center;width:100%;text-align:left;border:1px solid var(--line);background:var(--panel2);border-radius:10px;padding:10px 12px;cursor:pointer}
+.cand.on{border-color:var(--ice);box-shadow:inset 0 0 0 1px var(--ice)}
+.cand b{display:block;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cand small{display:block;color:var(--muted);font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cand .t{font-family:var(--num);font-weight:700;text-align:right;white-space:nowrap}
+.pin{display:grid;place-items:center;width:26px;height:26px;border-radius:6px;background:linear-gradient(180deg,rgba(255,255,255,.2),rgba(255,255,255,0) 55%),var(--c,#4cc9f0);color:#06080c;font:700 13px var(--num);box-shadow:inset 0 -2px 0 rgba(0,0,0,.2),0 2px 6px rgba(0,0,0,.6)}
+.cand .t small{display:block;color:var(--muted);font-weight:500;font-size:12px}
+.steps{list-style:none;margin:0;padding:0;counter-reset:s;max-height:420px;overflow:auto}
+.steps li{display:grid;grid-template-columns:28px minmax(0,1fr) auto;gap:10px;padding:9px 0;border-bottom:1px solid var(--line);font-size:14px}
+.steps li::before{counter-increment:s;content:counter(s);display:grid;place-items:center;width:24px;height:24px;border-radius:6px;background:#1b2230;font:600 12px var(--num)}
+.steps .d{color:var(--muted);font-family:var(--num);white-space:nowrap}
+.n{font-family:var(--num)}
+.disclaimer{font-size:13px;color:var(--dim);margin:14px 0 0}
+
+/* ---------- chat ---------- */
+.chat-fab{flex:none;display:inline-flex;align-items:center;gap:6px;min-height:38px;padding:0 14px;border-radius:8px;border:0;background:#f3f5f8;color:#0a0d12;font-weight:700;font-size:14px;cursor:pointer;box-shadow:inset 0 -2px 0 rgba(0,0,0,.12)}
+.chat-fab:hover{background:#fff}
+.chat-fab[aria-expanded=true]{background:#1b2230;color:#fff;box-shadow:inset 0 0 0 1px rgba(255,255,255,.12)}
+.chat-fab .s{display:none}
+.dset+.chat-fab{margin-left:0}
+.chat{position:fixed;right:16px;top:72px;z-index:65;width:min(420px,calc(100% - 32px));height:min(680px,calc(100vh - 88px));display:flex;flex-direction:column;background:#0c1018;border-color:rgba(255,255,255,.12);transform:translateY(20px);opacity:0;visibility:hidden;transition:transform .22s,opacity .22s,visibility .22s;box-shadow:0 20px 60px rgba(0,0,0,.5)}
+.chat.open{transform:none;opacity:1;visibility:visible}
+.chat header{display:flex;align-items:center;gap:10px;padding:14px 14px 12px 18px;border-bottom:1px solid var(--line)}
+.chat header b{flex:1;font-size:16px}
+.chat header small{display:block;font-weight:400;color:var(--muted);font-size:12px}
+.chat .x{width:36px;height:36px}
+.msgs{flex:1;overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:12px}
+.msg{max-width:88%;padding:10px 14px;border-radius:10px;font-size:15px;line-height:1.6;overflow-wrap:anywhere}
+.msg.u{align-self:flex-end;background:#f3f5f8;color:#0a0d12}
+.msg.a{align-self:flex-start;background:#141a25;border:1px solid rgba(255,255,255,.08)}
+.msg.a p{margin:0 0 8px}.msg.a p:last-child{margin:0}
+.msg.a ul{margin:4px 0 8px;padding-left:20px}
+.msg.a a{color:var(--ice)}
+.msg.err{align-self:stretch;background:rgba(255,77,61,.1);border:1px solid rgba(255,77,61,.3);color:#ffb0a6;font-size:14px}
+.tool{align-self:flex-start;font-size:13px;color:var(--muted);display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.tool i{font-style:normal;padding:2px 8px;border-radius:4px;background:#1b2230;color:#cdd5e1;font-weight:500}
+.tool i.fail{color:#ffb0a6}
+.fups{align-self:flex-start;display:flex;flex-wrap:wrap;gap:6px;max-width:100%}
+.fups .chip{font-size:13px;min-height:34px;padding:5px 11px}
+.tool button{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--line);background:#111621;border-radius:8px;padding:3px 10px 3px 3px;font-size:13px;cursor:pointer;min-height:34px}
+.tool button:hover{border-color:rgba(255,255,255,.2)}
+.typing{align-self:flex-start;color:var(--muted);font-size:14px}
+.sugs{display:flex;flex-wrap:wrap;gap:6px;padding:0 16px 10px}
+.sugs .chip{font-size:13px;min-height:34px}
+.chat form{display:flex;gap:8px;padding:12px;border-top:1px solid var(--line)}
+.chat textarea{flex:1;resize:none;min-height:44px;max-height:120px;padding:11px 12px;border-radius:8px;border:1px solid var(--line);background:#0a0e15;font:16px/1.4 inherit;color:inherit}
+.chat textarea:focus{border-color:rgba(255,209,102,.6);outline:none}
+
+/* ---------- drawer ---------- */
+.drawer{position:fixed;right:16px;top:76px;width:min(380px,calc(100% - 32px));max-height:calc(100vh - 92px);overflow:auto;z-index:60;padding:20px;transform:translateX(calc(100% + 32px));visibility:hidden;transition:transform .28s ease,visibility .28s;background:rgba(12,16,24,.94)}
+.drawer.open{transform:none;visibility:visible}
+.dt-head{display:grid;grid-template-columns:64px minmax(0,1fr) 40px;gap:14px;align-items:center;margin-bottom:14px}
+.dt-head .tile{height:60px}
+.dt-head span.tile>b{font-size:26px}
+.dt-head h3{margin:0;font-size:19px;line-height:1.25}
+.dt-head p{margin:2px 0 0;color:var(--muted);font-size:13px}
+.x{width:40px;height:40px;border-radius:8px;border:1px solid var(--line);background:none;cursor:pointer;font-size:18px}
+dl{display:grid;grid-template-columns:7em minmax(0,1fr);gap:8px 12px;margin:0 0 16px;font-size:14px}
+dt{color:var(--muted)}
+dd{margin:0}
+.toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,120px);visibility:hidden;background:#1a1f2a;border:1px solid var(--line);padding:12px 18px;border-radius:10px;z-index:70;transition:transform .3s;max-width:calc(100% - 32px)}
+.toast.show{transform:translate(-50%,0);visibility:visible}
+.foot{border-top:1px solid var(--line);padding:20px max(3vw,16px);color:var(--dim);font-size:13px;text-align:center}
+
+@media (max-width:1100px){
+  .kgrid{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .latest{width:300px}
+  .seis{right:calc(max(3vw,16px) + 316px)}
+}
+@media (max-width:900px){
+  #v-home{height:auto;min-height:0;overflow:visible;display:flex;flex-direction:column;background:var(--bg)}
+  #globe{position:relative;inset:auto;height:62vh;min-height:380px;order:2;background:radial-gradient(ellipse at 50% 50%,#0c1424,#06080c 70%)}
+  .hero,.latest,.seis{position:static;width:auto;margin:12px 16px 0}
+  .hero{order:1;margin-top:16px}
+  .seis{order:3}
+  .latest{order:4;margin-bottom:16px}
+  .latest .qlist{max-height:420px}
+  .sgrid,.cls,.cgrid,.shgrid,.shcols{grid-template-columns:minmax(0,1fr)}
+  form.card,.side,.shctl{position:static}
+  #smap{height:420px}
+  .dset{display:none}
+  .chat-fab{margin-left:auto}
+}
+@media (max-width:600px){
+  .top{gap:10px}
+  .brand small,.brand .bn{display:none}
+  .chat-fab .l{display:none}
+  .chat-fab .s{display:inline}
+  nav a{padding:8px 10px}
+  .kgrid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .kpis{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .kpi b{font-size:19px}
+  #map{height:320px}
+  .rbar input{width:100%}
+  .seis-d{display:none}
+  .rbar .tools{width:100%}
+  .chartbox{height:230px}
+  .bar{grid-template-columns:6.5em minmax(0,1fr) 3em}
+  .drawer{top:auto;bottom:0;right:0;left:0;width:100%;max-height:78vh;border-radius:12px 12px 0 0;transform:translateY(105%)}
+  .chat{right:0;top:0;width:100%;height:100%;border-radius:0}
+  .chat-fab{padding:0 12px}
+  .rsum .big{font-size:28px}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <a class="brand" href="#home" aria-label="QuakeScope 首頁">
+    <svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true"><circle cx="14" cy="14" r="12" fill="none" stroke="#ff5a36" stroke-width="2"/><path d="M3 15h5l2-6 3 12 3-15 3 11 2-2h4" fill="none" stroke="#eef1f6" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/></svg>
+    <span class="bn">QuakeScope</span> <small>地震觀測台</small>
+  </a>
+  <nav aria-label="主選單">
+    <a href="#home">首頁</a><a href="#search">查詢</a><a href="#stats">統計</a><a href="#classify">分類</a><a href="#shelter">避難</a>
+  </nav>
+  <div class="dset" id="dset">目前資料集：<b>載入中…</b></div>
+  <button class="chat-fab" id="chat-fab" type="button" aria-controls="chat" aria-expanded="false" title="地震助理（快捷鍵 /）"><span class="l">地震助理</span><span class="s">助理</span></button>
+</header>
+
+<main>
+<!-- ================= HOME ================= -->
+<section id="v-home" class="view">
+  <div id="globe"></div>
+  <div class="loading" id="gload">正在連線 USGS…</div>
+
+  <div class="hero glass">
+    <h1 id="h-title">正在讀取全球地震資料</h1>
+    <p class="sub" id="h-sub">資料來源：美國地質調查局 USGS，每分鐘更新</p>
+    <div class="kpis">
+      <div class="kpi"><span>最大規模</span><b id="k-max">—</b><i id="k-max2">&nbsp;</i></div>
+      <div class="kpi"><span>台灣周邊</span><b id="k-tw">—</b><i>21–26.5°N</i></div>
+      <div class="kpi"><span>最近一起</span><b id="k-last">—</b><i id="k-last2">&nbsp;</i></div>
+    </div>
+    <div class="chips" id="feeds" role="group" aria-label="資料範圍"></div>
+    <div id="gfilter"></div>
+    <div class="row">
+      <button class="btn" id="b-tw" type="button">飛到台灣</button>
+      <button class="btn" id="b-rot" type="button" aria-pressed="true">暫停旋轉</button>
+      <a class="btn" href="#search">進階查詢 →</a>
+    </div>
+    <div class="legend" aria-label="圖例">
+      <span><i class="dot" style="--c:#ff4d3d"></i>極淺層 &lt;30 km</span>
+      <span><i class="dot" style="--c:#ff9a3c"></i>淺層 30–70</span>
+      <span><i class="dot" style="--c:#ffd166"></i>中層 70–300</span>
+      <span><i class="dot" style="--c:#4cc9f0"></i>深層 &gt;300</span>
+      <span>光柱高度＝規模，漣漪＝最新 12 起</span>
+    </div>
+  </div>
+
+  <aside class="latest glass" aria-label="最新地震">
+    <h2>最新地震 <small id="l-count"></small></h2>
+    <ul class="qlist" id="latest"></ul>
+  </aside>
+
+  <div class="seis glass">
+    <header><span><b>震動軌跡</b><span class="seis-d">・每根尖峰是一起地震，振幅隨規模放大</span></span><span id="seis-range" class="num"></span></header>
+    <div class="fig"><svg id="seis" role="img" aria-label="依時間排列的地震振幅紀錄"></svg></div>
+  </div>
+</section>
+
+<!-- ================= SEARCH ================= -->
+<section id="v-search" class="view" hidden>
+<div class="page">
+  <h1>查詢地震</h1>
+  <p class="lede">依時間、規模、深度與地區查詢 USGS 全球地震目錄（1900 年至今）。查詢結果會同步成為統計與分類頁的資料集。</p>
+  <div class="sgrid">
+    <form class="card" id="qform" novalidate>
+      <div class="field"><span>快速範例</span><div class="presets" id="presets"></div></div>
+      <div class="field"><span>時間範圍（台北時間）</span>
+        <div class="pair"><input type="date" id="f-start" aria-label="開始日期" required><input type="date" id="f-end" aria-label="結束日期" required></div></div>
+      <div class="field"><span>規模</span>
+        <div class="pair"><input type="number" id="f-minmag" step="0.1" min="-1" max="10" placeholder="最小" aria-label="最小規模"><input type="number" id="f-maxmag" step="0.1" min="-1" max="10" placeholder="最大" aria-label="最大規模"></div></div>
+      <div class="field"><span>深度（公里）</span>
+        <div class="pair"><input type="number" id="f-mindep" step="1" placeholder="最淺" aria-label="最淺深度"><input type="number" id="f-maxdep" step="1" placeholder="最深" aria-label="最深深度"></div></div>
+      <div class="field"><label for="f-region">地區</label>
+        <select id="f-region">
+          <option value="global">全球</option>
+          <option value="taiwan">台灣周邊</option>
+          <option value="japan">日本</option>
+          <option value="sea">東南亞</option>
+          <option value="andes">南美西岸</option>
+          <option value="usw">美國西岸</option>
+          <option value="rect">自訂經緯度範圍</option>
+          <option value="circle">以某點為中心的半徑</option>
+        </select></div>
+      <div class="field" id="g-rect" hidden><span>緯度 / 經度範圍</span>
+        <div class="pair"><input type="number" id="f-minlat" step="0.1" placeholder="最小緯度" aria-label="最小緯度"><input type="number" id="f-maxlat" step="0.1" placeholder="最大緯度" aria-label="最大緯度"></div>
+        <div class="pair"><input type="number" id="f-minlon" step="0.1" placeholder="最小經度" aria-label="最小經度"><input type="number" id="f-maxlon" step="0.1" placeholder="最大經度" aria-label="最大經度"></div></div>
+      <div class="field" id="g-circle" hidden><span>中心點與半徑</span>
+        <div class="pair"><input type="number" id="f-lat" step="0.001" value="23.97" aria-label="中心緯度"><input type="number" id="f-lon" step="0.001" value="121.6" aria-label="中心經度"></div>
+        <input type="number" id="f-rad" step="10" min="1" max="20000" value="150" aria-label="半徑（公里）">
+        <p class="hint">半徑單位為公里，也可以直接點地圖設定中心點。</p></div>
+      <div class="pair">
+        <div class="field"><label for="f-order">排序</label>
+          <select id="f-order"><option value="time">時間新→舊</option><option value="time-asc">時間舊→新</option><option value="magnitude">規模大→小</option><option value="magnitude-asc">規模小→大</option></select></div>
+        <div class="field"><label for="f-limit">上限筆數</label>
+          <select id="f-limit"><option>500</option><option selected>2000</option><option>5000</option><option>20000</option></select></div>
+      </div>
+      <label class="check"><input type="checkbox" id="f-eq" checked>只要天然地震（排除爆破等）</label>
+      <p class="err" id="f-err" role="alert"></p>
+      <button class="btn pri" id="f-go" type="submit">查詢</button>
+    </form>
+
+    <div>
+      <div id="map" aria-label="查詢結果地圖"></div>
+      <div class="rbar">
+        <p id="r-sum">—</p>
+        <div class="tools">
+          <input type="search" id="r-q" placeholder="篩選地點，例如 Hualien、日本" aria-label="篩選地點">
+          <button class="btn" id="r-csv" type="button">下載 CSV</button>
+        </div>
+      </div>
+      <div class="tbl-wrap"><table id="rtable"><thead></thead><tbody></tbody></table></div>
+      <div class="pager" id="pager"></div>
+    </div>
+  </div>
+</div>
+</section>
+
+<!-- ================= STATS ================= -->
+<section id="v-stats" class="view" hidden>
+<div class="page">
+  <h1 id="s-title">統計</h1>
+  <p class="lede" id="s-lede"></p>
+  <div class="kgrid" id="s-kpi"></div>
+  <div class="cgrid" id="s-charts">
+    <div class="card wide"><h3>地震次數與最大規模 <small id="s-unit"></small></h3><div class="chartbox"><canvas id="c-time"></canvas></div></div>
+    <div class="card"><h3>規模分布 <small>每 0.5 級一組</small></h3><div class="chartbox"><canvas id="c-mag"></canvas></div></div>
+    <div class="card"><h3>深度分布 <small>公里</small></h3><div class="chartbox"><canvas id="c-dep"></canvas></div></div>
+    <div class="card"><h3>古騰堡–芮克特定律 <small>規模 ≥ M 的累積次數（對數軸）</small></h3><div class="chartbox tall"><canvas id="c-gr"></canvas></div><p class="note" id="s-grnote"></p></div>
+    <div class="card"><h3>發生地區前 10 名</h3><div class="bars" id="s-reg"></div></div>
+    <div class="card"><h3>台北時間逐時分布</h3><div class="chartbox"><canvas id="c-hour"></canvas></div><p class="note">地震本身不分晝夜。若夜間的小地震看起來較多，通常是夜裡環境噪音低，儀器偵測得到更多小事件。</p></div>
+    <div class="card"><h3>規模最大的 10 起</h3><ul class="qlist" id="s-top" style="padding:0"></ul></div>
+  </div>
+</div>
+</section>
+
+<!-- ================= CLASSIFY ================= -->
+<section id="v-classify" class="view" hidden>
+<div class="page">
+  <h1 id="c-title">分類</h1>
+  <p class="lede" id="c-lede">選擇分類方式，點一個類別就會列出其中的地震，也能只在地球上顯示這一類。</p>
+  <div class="tabs" id="c-tabs" role="tablist"></div>
+  <div class="cls">
+    <div>
+      <div class="groups" id="c-groups"></div>
+      <div class="card" style="margin-top:20px"><h3>規模 × 深度交叉表</h3><div class="scroll"><table class="matrix" id="c-matrix"></table></div></div>
+    </div>
+    <div class="card side" id="c-side"></div>
+  </div>
+</div>
+</section>
+
+<!-- ================= SHELTER ================= -->
+<section id="v-shelter" class="view" hidden>
+<div class="page">
+  <h1>前往最近的避難處所</h1>
+  <p class="lede">用 GPS 或地址設定起點，系統會找出步行最快可到的避難處所，並盡量避開你標記的危險區、橋梁、隧道與窄巷。台灣使用內政部消防署的避難收容處所資料，其他國家使用 OpenStreetMap 的避難集合點。</p>
+  <div class="shgrid">
+    <div class="card shctl">
+      <div class="field"><h3>起點</h3>
+        <button class="btn pri" type="button" id="sh-gps">使用我目前的位置</button>
+        <form class="row2" id="sh-addr"><input type="search" id="sh-q" placeholder="輸入地址或地標，例如 台大" aria-label="地址或地標"><button class="btn" type="submit">搜尋</button></form>
+        <p class="hint">也可以直接點地圖設定起點，或拖曳起點標記微調。</p>
+        <div class="startbox" id="sh-start">尚未設定起點</div>
+      </div>
+      <div class="field"><label for="sh-dis">災害類型（台灣資料）</label>
+        <select id="sh-dis"><option value="2">地震（震災）</option><option value="8">海嘯</option><option value="1">水災</option><option value="4">土石流</option><option value="0">全部處所</option></select></div>
+      <details class="adv" id="sh-adv"><summary>避開設定與危險區</summary><div class="advin">
+      <fieldset><legend>盡量避開</legend>
+        <label class="check"><input type="checkbox" id="sh-a-danger" checked><span>我標記的危險區<small>封路、倒塌、火災：一定不走</small></span></label>
+        <label class="check"><input type="checkbox" id="sh-a-bridge" checked><span>橋梁<small>震後可能受損或封閉（20 公尺以上才計）</small></span></label>
+        <label class="check"><input type="checkbox" id="sh-a-tunnel" checked><span>隧道與地下道<small>可能落石、淹水或停電</small></span></label>
+        <label class="check"><input type="checkbox" id="sh-a-alley" checked><span>窄巷<small>兩側招牌、外牆掉落風險較高</small></span></label>
+        <label class="check"><input type="checkbox" id="sh-a-steps"><span>階梯<small>推輪椅、嬰兒車或行動不便時勾選</small></span></label>
+        <p class="hint" style="margin-top:4px">電梯一律不走：震後可能停電受困。</p>
+      </fieldset>
+      <div class="field"><label for="sh-detour">為了避開危險，最多願意多走</label>
+        <select id="sh-detour"><option value="0.25">25%</option><option value="0.5" selected>50%</option><option value="1">一倍</option></select></div>
+      <div class="field"><h3>危險區</h3>
+        <div class="row2"><button class="btn warn" type="button" id="sh-mark" aria-pressed="false">在地圖上標記</button>
+          <select id="sh-rad" aria-label="危險區半徑" style="width:auto"><option value="30">半徑 30 m</option><option value="60" selected>半徑 60 m</option><option value="120">半徑 120 m</option></select></div>
+        <ul class="dlist" id="sh-dlist"></ul>
+      </div>
+      </div></details>
+      <button class="btn pri" type="button" id="sh-go" disabled>規劃避難路線</button>
+    </div>
+    <div>
+      <div id="smap" aria-label="避難路線地圖"></div>
+      <div id="sh-result"></div>
+    </div>
+  </div>
+</div>
+</section>
+</main>
+
+
+
+<section class="chat glass" id="chat" aria-label="地震助理" role="dialog">
+  <header><b>地震助理<small id="chat-mode">可查詢即時地震、解釋名詞、找避難處所</small></b>
+    <button class="x" type="button" id="chat-clear" aria-label="清除對話" title="清除對話">↺</button>
+    <button class="x" type="button" id="chat-close" aria-label="關閉">✕</button></header>
+  <div class="msgs" id="chat-msgs" aria-live="polite"></div>
+  <div class="sugs" id="chat-sugs"></div>
+  <form id="chat-form"><textarea id="chat-in" rows="1" placeholder="例如：最近一週台灣最大的地震？" aria-label="輸入問題"></textarea><button class="btn pri" type="submit" id="chat-send">送出</button></form>
+</section>
+<aside class="drawer glass" id="drawer" aria-live="polite"></aside>
+<div class="toast" id="toast" role="status"></div>
+<footer class="foot">資料來源：<a href="https://earthquake.usgs.gov/" target="_blank" rel="noopener">USGS Earthquake Hazards Program</a>・底圖 © Esri・避難收容處所：內政部消防署・避難集合點與路網 © OpenStreetMap 貢獻者・步行路線：Valhalla (FOSSGIS)・時間皆為台北時間 (UTC+8)</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/globe.gl@2.46.2/dist/globe.gl.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.5.1/chart.umd.min.js"></script>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+{
+/* ---------- helpers ---------- */
+const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const H8 = 8 * 3600e3, DAY = 86400e3;
+const tp = t => new Date(t + H8).toISOString();
+const fDate = t => tp(t).slice(0, 10);
+const fTime = t => tp(t).slice(0, 19).replace('T', ' ');
+const fMag = m => (m == null || !isFinite(m)) ? '—' : m.toFixed(1);
+const fN = n => Number(n).toLocaleString('zh-TW');
+const fDep = d => d == null ? '—' : (Math.abs(d) < 10 ? d.toFixed(1) : Math.round(d)) + ' km';
+function rel(t){ const s = (Date.now() - t) / 1000;
+  if (s < 60) return '剛剛'; if (s < 3600) return Math.floor(s/60) + ' 分鐘前';
+  if (s < 86400) return Math.floor(s/3600) + ' 小時前'; if (s < 86400*60) return Math.floor(s/86400) + ' 天前';
+  return fDate(t); }
+let toastT;
+function toast(msg){ const el = $('#toast'); el.textContent = msg; el.classList.add('show'); clearTimeout(toastT); toastT = setTimeout(() => el.classList.remove('show'), 4200); }
+
+/* ---------- classification tables ---------- */
+const MAG_CLASSES = [
+  {k:'極微地震', r:'< 3.0', max:3, c:'#7d8aa0', d:'一般無感，只有儀器測得到'},
+  {k:'輕微地震', r:'3.0–3.9', max:4, c:'#8fc1e8', d:'震央附近常有感，很少造成損害'},
+  {k:'輕度地震', r:'4.0–4.9', max:5, c:'#ffd166', d:'室內物品搖晃作響，偶有輕微損害'},
+  {k:'中度地震', r:'5.0–5.9', max:6, c:'#ff9a3c', d:'結構不良的建物可能受損'},
+  {k:'強烈地震', r:'6.0–6.9', max:7, c:'#ff5a36', d:'人口密集區可能造成嚴重破壞'},
+  {k:'重大地震', r:'7.0–7.9', max:8, c:'#e8336b', d:'大範圍嚴重破壞'},
+  {k:'巨大地震', r:'≥ 8.0', max:Infinity, c:'#c14bff', d:'可摧毀震央附近地區，常伴隨海嘯'}];
+const DEPTH_CLASSES = [
+  {k:'極淺層', r:'0–30 km', max:30, c:'#ff4d3d', d:'能量離地表最近，地表搖晃通常最劇烈'},
+  {k:'淺層', r:'30–70 km', max:70, c:'#ff9a3c', d:'多在板塊邊界的地殼與上部地函'},
+  {k:'中層', r:'70–300 km', max:300, c:'#ffd166', d:'多發生在隱沒板塊內部'},
+  {k:'深層', r:'> 300 km', max:Infinity, c:'#4cc9f0', d:'隱沒板塊深處，地表感受通常較輕'}];
+const UNK = {k:'未知', r:'', c:'#4a5262', d:'資料未提供'};
+const magClass = m => (m == null || !isFinite(m)) ? UNK : MAG_CLASSES.find(c => m < c.max);
+const depClass = d => (d == null || !isFinite(d)) ? UNK : DEPTH_CLASSES.find(c => d < c.max);
+const TYPE_ZH = {'earthquake':'天然地震','quarry blast':'採石爆破','explosion':'爆炸','mining explosion':'礦場爆破','chemical explosion':'化學爆炸','nuclear explosion':'核爆','ice quake':'冰震','landslide':'山崩','rock burst':'岩爆','sonic boom':'音爆','other event':'其他事件','volcanic eruption':'火山噴發'};
+const ALERTS = [
+  {k:'red', n:'紅色警報', c:'#ff3b3b', d:'預估 1,000 人以上死亡或重大經濟損失'},
+  {k:'orange', n:'橙色警報', c:'#ff9a3c', d:'預估 100–999 人死亡'},
+  {k:'yellow', n:'黃色警報', c:'#ffd166', d:'預估 1–99 人死亡'},
+  {k:'green', n:'綠色警報', c:'#4cd68a', d:'預估無傷亡、損失輕微'},
+  {k:'none', n:'未評估', c:'#4a5262', d:'USGS 僅對較大或有感地震做 PAGER 評估'}];
+const REGION_ZH = {Taiwan:'台灣',Japan:'日本',China:'中國',Philippines:'菲律賓',Indonesia:'印尼','Timor Leste':'東帝汶','Papua New Guinea':'巴布亞紐幾內亞','Solomon Islands':'索羅門群島',Vanuatu:'萬那杜',Fiji:'斐濟','Fiji Islands':'斐濟',Tonga:'東加','New Zealand':'紐西蘭','Kermadec Islands':'克馬德克群島',Samoa:'薩摩亞','American Samoa':'美屬薩摩亞','New Caledonia':'新喀里多尼亞',Guam:'關島','Northern Mariana Islands':'北馬里亞納群島',Russia:'俄羅斯','Kuril Islands':'千島群島',Alaska:'阿拉斯加',Hawaii:'夏威夷',CA:'加州',California:'加州',Nevada:'內華達',Oregon:'奧勒岡',Washington:'華盛頓州',Idaho:'愛達荷',Montana:'蒙大拿',Utah:'猶他',Wyoming:'懷俄明',Texas:'德州','New Mexico':'新墨西哥',Colorado:'科羅拉多',Oklahoma:'奧克拉荷馬',Kansas:'堪薩斯',Arizona:'亞利桑那',Tennessee:'田納西','Puerto Rico':'波多黎各','U.S. Virgin Islands':'美屬維京群島','Dominican Republic':'多明尼加',Haiti:'海地',Cuba:'古巴',Jamaica:'牙買加',Mexico:'墨西哥',MX:'墨西哥',Guatemala:'瓜地馬拉','El Salvador':'薩爾瓦多',Nicaragua:'尼加拉瓜','Costa Rica':'哥斯大黎加',Panama:'巴拿馬',Colombia:'哥倫比亞',Ecuador:'厄瓜多',Peru:'秘魯',Bolivia:'玻利維亞',Chile:'智利',Argentina:'阿根廷',Venezuela:'委內瑞拉',Canada:'加拿大','British Columbia':'卑詩省',Iceland:'冰島',Greece:'希臘',Turkey:'土耳其','Türkiye':'土耳其',Italy:'義大利',Albania:'阿爾巴尼亞',Cyprus:'賽普勒斯',Iran:'伊朗',Iraq:'伊拉克',Afghanistan:'阿富汗',Pakistan:'巴基斯坦',Tajikistan:'塔吉克',Kyrgyzstan:'吉爾吉斯',Kazakhstan:'哈薩克',India:'印度',Nepal:'尼泊爾',Myanmar:'緬甸',Bangladesh:'孟加拉',Thailand:'泰國',Vietnam:'越南',Malaysia:'馬來西亞','South Korea':'南韓','North Korea':'北韓',Mongolia:'蒙古',Ethiopia:'衣索比亞',Morocco:'摩洛哥',Algeria:'阿爾及利亞','Mid-Atlantic Ridge':'大西洋中洋脊','Reykjanes Ridge':'雷克雅內斯海脊','East Pacific Rise':'東太平洋海隆','Carlsberg Ridge':'卡爾斯伯格海脊','Revilla Gigedo Islands':'雷維亞希赫多群島','Andreanof Islands, Aleutian Islands':'阿留申群島','Aleutian Islands':'阿留申群島','South Sandwich Islands':'南桑威奇群島','Banda Sea':'班達海','Molucca Sea':'摩鹿加海','Izu Islands':'伊豆群島','Bonin Islands':'小笠原群島','Ryukyu Islands':'琉球群島','Macquarie Island':'麥覺理島','Balleny Islands':'巴勒尼群島','Mauritius - Reunion':'模里西斯–留尼旺','Indian-Antarctic Ridge':'印度洋–南極海脊','Pacific-Antarctic Ridge':'太平洋–南極海脊','Southwest Indian Ridge':'西南印度洋脊','Central Mid-Atlantic Ridge':'大西洋中洋脊','Northern Mid-Atlantic Ridge':'大西洋中洋脊','Southern Mid-Atlantic Ridge':'大西洋中洋脊','Prince Edward Islands':'愛德華王子群島','Easter Island':'復活節島','Galapagos Triangle':'加拉巴哥','Gulf of California':'加利福尼亞灣','Sea of Okhotsk':'鄂霍次克海','Kamchatka':'堪察加','Komandorskiye Ostrova':'科曼多爾群島','Philippine Islands':'菲律賓','Taiwan region':'台灣','Wallis and Futuna':'瓦利斯和富圖納','Loyalty Islands':'洛亞蒂群島','Santa Cruz Islands':'聖克魯斯群島','Bismarck Sea':'俾斯麥海','New Britain':'新不列顛島','New Ireland':'新愛爾蘭島','Admiralty Islands':'阿德默勒爾蒂群島','Mariana Islands':'馬里亞納群島','Hokkaido':'北海道','Honshu':'本州','Kyushu':'九州','Sumatra':'蘇門答臘','Java':'爪哇','Sulawesi':'蘇拉威西','Halmahera':'哈馬黑拉島','Mindanao':'民答那峨','Luzon':'呂宋島','Myanmar-India border region':'緬印邊境','Xizang':'西藏','Sichuan':'四川','Yunnan':'雲南','Xinjiang':'新疆'};
+function regionOf(place){
+  if (!place) return '未知地區';
+  let r = place.includes(', ') ? place.split(', ').pop() : place;
+  r = r.replace(/\s+region$/i, '').replace(/^(off|near) the (\w+ )?coast of\s+/i, '')
+    .replace(/^(far\s+)?(north|south|east|west|northern|southern|eastern|western|central)(east|west)?(\s+of)?\s+/i, '').trim();
+  r = r.replace(/^the\s+/i, '');
+  return REGION_ZH[r] || r.charAt(0).toUpperCase() + r.slice(1);
+}
+function norm(f){
+  const p = f.properties, [lon, lat, depth] = f.geometry.coordinates;
+  const mag = (p.mag == null || !isFinite(p.mag)) ? null : +p.mag;
+  return {id:f.id, mag, magType:p.magType, place:p.place || '', region:regionOf(p.place), time:p.time, lat, lon, depth,
+    url:p.url, felt:p.felt, mmi:p.mmi, alert:p.alert || 'none', tsunami:p.tsunami, sig:p.sig, type:p.type || 'earthquake', status:p.status,
+    magC:magClass(mag), depC:depClass(depth)};
+}
+const TW_BOX = [21, 26.5, 118, 123.5];
+const inBox = (d, b) => d.lat >= b[0] && d.lat <= b[1] && d.lon >= b[2] && d.lon <= b[3];
+
+/* ---------- data state ---------- */
+const FEED_BASE = 'https://earthquake.usgs.gov/earthquakes/feed/v1.0/summary/';
+const API = 'https://earthquake.usgs.gov/fdsnws/event/1/';
+const FEEDS = {
+  day:  {f:'all_day',          chip:'24 小時・全部',  span:'過去 24 小時', what:'全部規模'},
+  week: {f:'2.5_week',         chip:'7 天・M2.5+',   span:'過去 7 天',   what:'規模 2.5 以上'},
+  month:{f:'4.5_month',        chip:'30 天・M4.5+',  span:'過去 30 天',  what:'規模 4.5 以上'},
+  sig:  {f:'significant_month',chip:'30 天・顯著',    span:'過去 30 天',  what:'USGS 列為顯著的地震'}};
+const state = {data:[], label:'', meta:{}, gfilter:null};
+const dirty = {stats:true, classify:true, table:true};
+let cur = 'home';
+let map = null, mLayer = null, rLayer = null;
+
+async function getJSON(url){
+  const r = await fetch(url);
+  if (!r.ok) { const t = await r.text().catch(() => ''); throw new Error(t.trim().split('\n').slice(0, 2).join(' ') || ('HTTP ' + r.status)); }
+  return r.json();
+}
+async function loadFeed(key){
+  const F = FEEDS[key];
+  $$('#feeds .chip').forEach(c => c.classList.toggle('on', c.dataset.k === key));
+  $('#gload').hidden = false; $('#gload').textContent = '正在載入' + F.span + '的地震…';
+  try {
+    const j = await getJSON(FEED_BASE + F.f + '.geojson');
+    setData(j.features.map(norm), F.span + '・' + F.what, {kind:'feed', key});
+  } catch (e) {
+    $('#gload').textContent = '無法連線 USGS，請確認網路後重新整理';
+    toast('載入失敗：' + e.message);
+    return;
+  }
+  $('#gload').hidden = true;
+}
+function setData(list, label, meta){
+  state.data = list.sort((a, b) => b.time - a.time);
+  state.label = label; state.meta = meta; state.gfilter = null;
+  dirty.stats = dirty.classify = dirty.table = true;
+  $('#dset').innerHTML = '目前資料集：<b>' + esc(label) + '</b>（' + fN(list.length) + ' 筆）';
+  if (meta.kind !== 'feed') $$('#feeds .chip').forEach(c => c.classList.remove('on'));
+  renderHome();
+  if (map) drawMap(meta.kind === 'query');
+  if (cur === 'search') renderTable();
+  if (cur === 'stats') renderStats();
+  if (cur === 'classify') renderClassify();
+}
+
+/* ---------- home ---------- */
+/* 規模牌：實色＝規模分級，大規模用白字；深度用小方塊顏色 */
+const tileFg = d => ((d.mag ?? 0) >= 6) ? '#fff' : '#0b0e14';
+const tile = (d, sm) => `<span class="tile${sm ? ' sm' : ''}" style="--c:${d.magC.c};--fg:${tileFg(d)}"><sup>M</sup><b>${fMag(d.mag)}</b></span>`;
+const depDot = d => `<i class="dd" style="--c:${d.depC.c}" title="${esc(d.depC.k)}"></i>`;
+function qItem(d){
+  return `<li><button class="qitem" type="button" data-id="${esc(d.id)}">${tile(d)}<span><b>${esc(d.region)}</b><small>${depDot(d)}${esc(rel(d.time))}・深 ${fDep(d.depth)}・${esc(d.place)}</small></span></button></li>`;
+}
+function bindItems(root){ root.querySelectorAll('[data-id]').forEach(b => b.addEventListener('click', () => { const d = byId(b.dataset.id); if (d) { showDetail(d); if (cur === 'home') flyTo(d); } })); }
+const byId = id => state.data.find(d => d.id === id);
+
+function renderHome(){
+  const L = state.data, n = L.length, m = state.meta;
+  const F = m.kind === 'feed' ? FEEDS[m.key] : null;
+  $('#h-title').innerHTML = F ? `<span class="nw">${esc(F.span)}，</span><span class="nw">全球 <span class="num">${fN(n)}</span> 起地震</span>` : `<span class="nw">查詢結果：</span><span class="nw"><span class="num">${fN(n)}</span> 起地震</span>`;
+  $('#h-sub').textContent = F ? F.what + '・資料來源 USGS，每分鐘更新' : state.label;
+  const mx = L.reduce((a, d) => (d.mag ?? -9) > (a?.mag ?? -9) ? d : a, null);
+  $('#k-max').textContent = mx ? 'M' + fMag(mx.mag) : '—';
+  $('#k-max2').textContent = mx ? mx.region : '';
+  $('#k-tw').textContent = fN(L.filter(d => inBox(d, TW_BOX)).length) + ' 起';
+  const old = n && Date.now() - L[0].time >= 60 * DAY;
+  $('#k-last').textContent = n ? (old ? fDate(L[0].time).slice(5).replace('-', '/') : rel(L[0].time)) : '—';
+  $('#k-last2').textContent = n ? (old ? fDate(L[0].time).slice(0, 4) + '・' : '') + L[0].region + '・M' + fMag(L[0].mag) : '';
+  $('#l-count').textContent = n ? '共 ' + fN(n) + ' 筆' : '';
+  $('#latest').innerHTML = n ? L.slice(0, 30).map(qItem).join('') : '<li class="empty">這個範圍沒有地震</li>';
+  bindItems($('#latest'));
+  renderGFilter();
+  refreshGlobe();
+  drawSeis();
+}
+function renderGFilter(){
+  const g = state.gfilter;
+  $('#gfilter').innerHTML = g ? `<span class="filterchip">地球只顯示：${esc(g.name)}<button type="button" aria-label="清除篩選">✕</button></span>` : '';
+  if (g) $('#gfilter button').addEventListener('click', () => { state.gfilter = null; renderGFilter(); refreshGlobe(); });
+}
+
+/* seismogram strip */
+const seisSvg = $('#seis');
+function drawSeis(){
+  const W = seisSvg.clientWidth, H = seisSvg.clientHeight;
+  if (!W || !H) return;
+  const L = state.data;
+  if (!L.length) { seisSvg.innerHTML = ''; $('#seis-range').textContent = ''; return; }
+  const t1 = state.meta.kind === 'feed' ? Date.now() : L[0].time;
+  const t0 = Math.min(L[L.length - 1].time, t1 - 3600e3);
+  const amp = new Float32Array(W + 60);
+  const mid = H * 0.5, cap = H * 0.48;
+  const mags = L.map(d => d.mag ?? 0), mmin = Math.min(...mags), mmax = Math.max(...mags);
+  for (const d of L) {
+    const x = Math.round((d.time - t0) / (t1 - t0) * (W - 2));
+    const k = mmax > mmin ? ((d.mag ?? mmin) - mmin) / (mmax - mmin) : .5;
+    const A = cap * (0.08 + 0.92 * k ** 2.2);
+    const len = 8 + Math.round(30 * k);
+    for (let i = 0; i < len; i++) amp[x + i] += A * Math.exp(-i / (len / 3)) * Math.sin(i * 1.9 + 0.6);
+  }
+  let seed = 7, path = '';
+  for (let x = 0; x < W; x++) {
+    seed = (seed * 9301 + 49297) % 233280;
+    const a = Math.max(-cap, Math.min(cap, amp[x])) + (seed / 233280 - .5) * 1.6;
+    path += (x ? 'L' : 'M') + x + ' ' + (mid - a).toFixed(1);
+  }
+  const big = L.filter(d => d.mag != null).sort((a, b) => b.mag - a.mag).slice(0, 3);
+  const used = [];
+  const marks = big.map(d => { const x = (d.time - t0) / (t1 - t0) * (W - 2);
+    const lx = Math.min(Math.max(x, 26), W - 26);
+    if (used.some(u => Math.abs(u - lx) < 46)) return ''; used.push(lx);
+    return `<text x="${lx.toFixed(0)}" y="11" text-anchor="middle" fill="#ffd166" font-size="11" font-family="Inter Tight,sans-serif" font-weight="600">M${fMag(d.mag)}</text>`; }).join('');
+  seisSvg.innerHTML = `<defs><linearGradient id="sg" x1="0" x2="1"><stop offset="0" stop-color="#4cc9f0" stop-opacity=".55"/><stop offset=".7" stop-color="#ff9a3c"/><stop offset="1" stop-color="#ff5a36"/></linearGradient></defs>
+    <line x1="0" x2="${W}" y1="${mid}" y2="${mid}" stroke="rgba(255,255,255,.08)"/>
+    <path d="${path}" fill="none" stroke="url(#sg)" stroke-width="1.3" stroke-linejoin="round"/>${W > 420 ? marks : ''}`;
+  $('#seis-range').textContent = fTime(t0).slice(5, 16) + ' → ' + (state.meta.kind === 'feed' ? '現在' : fTime(t1).slice(5, 16));
+}
+const seisRO = new ResizeObserver(drawSeis); seisRO.observe(seisSvg);
+
+/* globe */
+const IMG = 'https://cdn.jsdelivr.net/npm/three-globe@2.45.6/example/img/';
+let world = null, rotating = true;
+try {
+  world = new Globe($('#globe'), {animateIn:true})
+    .globeImageUrl(IMG + 'earth-night.jpg')
+    .bumpImageUrl(IMG + 'earth-topology.png')
+    .backgroundImageUrl(IMG + 'night-sky.png')
+    .showAtmosphere(true).atmosphereColor('#7aa7ff').atmosphereAltitude(0.17)
+    .pointLat('lat').pointLng('lon')
+    .pointAltitude(d => Math.max(0.006, ((d.mag ?? 0) + 1) ** 2 * 0.0021))
+    .pointRadius(d => 0.12 + Math.max(0, d.mag ?? 0) * 0.055)
+    .pointColor(d => d.depC.c)
+    .pointResolution(8)
+    .pointsTransitionDuration(900)
+    .pointLabel(d => `<div class="globe-tip"><b>M${fMag(d.mag)}</b>　${esc(d.region)}<br>${esc(fTime(d.time))}<br>深度 ${esc(fDep(d.depth))}・${esc(d.depC.k)}</div>`)
+    .onPointClick(d => { showDetail(d); flyTo(d); })
+    .ringLat('lat').ringLng('lon')
+    .ringColor(() => t => `rgba(255,90,54,${(1 - t) * 0.9})`)
+    .ringMaxRadius(d => 1.5 + Math.max(0, d.mag ?? 0) * 0.9)
+    .ringPropagationSpeed(2.2)
+    .ringRepeatPeriod(d => 1500 - Math.max(0, d.mag ?? 0) * 90)
+    .labelLat('lat').labelLng('lon')
+    .labelText(d => 'M' + fMag(d.mag))
+    .labelSize(0.9).labelDotRadius(0.25).labelColor(() => '#ffe3b0').labelResolution(2)
+    .labelAltitude(d => Math.max(0.006, ((d.mag ?? 0) + 1) ** 2 * 0.0021) + 0.01)
+    .onLabelClick(d => { showDetail(d); flyTo(d); });
+  const c = world.controls(); c.autoRotate = true; c.autoRotateSpeed = 0.35; c.enableDamping = true;
+  world.pointOfView({lat:18, lng:135, altitude:2.3});
+  const gRO = new ResizeObserver(() => { const el = $('#globe'); if (el.clientWidth) world.width(el.clientWidth).height(el.clientHeight); });
+  gRO.observe($('#globe'));
+} catch (e) {
+  world = null;
+  $('#gload').textContent = '這個瀏覽器無法顯示 3D 地球（需要 WebGL），其他功能仍可使用';
+}
+function refreshGlobe(){
+  if (!world) return;
+  const L = state.gfilter ? state.data.filter(state.gfilter.fn) : state.data;
+  world.pointsMerge(L.length > 4000).pointsData(L);
+  world.ringsData(L.slice(0, 12));
+  world.labelsData(L.filter(d => d.mag != null).sort((a, b) => b.mag - a.mag).slice(0, 5));
+}
+function flyTo(d){
+  if (!world) return;
+  setRotate(false);
+  world.pointOfView({lat:d.lat, lng:d.lon, altitude:1.35}, 1400);
+}
+function setRotate(on){
+  rotating = on; if (world) world.controls().autoRotate = on;
+  $('#b-rot').textContent = on ? '暫停旋轉' : '繼續旋轉'; $('#b-rot').setAttribute('aria-pressed', on);
+}
+$('#b-rot').addEventListener('click', () => setRotate(!rotating));
+$('#b-tw').addEventListener('click', () => { if (!world) return; setRotate(false); world.pointOfView({lat:23.7, lng:121, altitude:0.75}, 1600); });
+$('#feeds').innerHTML = Object.entries(FEEDS).map(([k, F]) => `<button class="chip" type="button" data-k="${k}">${F.chip}</button>`).join('');
+$$('#feeds .chip').forEach(c => c.addEventListener('click', () => loadFeed(c.dataset.k)));
+
+/* ---------- detail drawer ---------- */
+const STATUS_ZH = {reviewed:'已人工審核', automatic:'自動定位', deleted:'已刪除'};
+function showDetail(d){
+  const al = ALERTS.find(a => a.k === d.alert) || ALERTS[4];
+  const dr = $('#drawer');
+  dr.innerHTML = `<div class="dt-head">${tile(d)}
+      <div><h3>${esc(d.region)}・${esc(d.magC.k)}</h3><p>${esc(d.place)}</p></div>
+      <button class="x" type="button" aria-label="關閉">✕</button></div>
+    <dl>
+      <dt>發生時間</dt><dd class="num">${esc(fTime(d.time))}${Date.now() - d.time < 60 * DAY ? '（' + esc(rel(d.time)) + '）' : ''}</dd>
+      <dt>規模</dt><dd>${fMag(d.mag)} ${esc(d.magType || '')}・${esc(d.magC.k)} ${esc(d.magC.r)}</dd>
+      <dt>深度</dt><dd>${depDot(d)}${esc(fDep(d.depth))}・${esc(d.depC.k)}</dd>
+      <dt>震央</dt><dd class="num">${d.lat.toFixed(3)}°, ${d.lon.toFixed(3)}°</dd>
+      <dt>事件類型</dt><dd>${esc(TYPE_ZH[d.type] || d.type)}</dd>
+      <dt>有感回報</dt><dd>${d.felt ? fN(d.felt) + ' 則' : '—'}</dd>
+      <dt>最大震度</dt><dd>${d.mmi != null ? 'MMI ' + (+d.mmi).toFixed(1) : '—'}</dd>
+      <dt>PAGER</dt><dd><span class="tag"><i class="dot" style="--c:${al.c}"></i>${esc(al.n)}</span></dd>
+      <dt>海嘯資訊</dt><dd>${d.tsunami ? '有（請見 USGS 事件頁）' : '無'}</dd>
+      <dt>狀態</dt><dd>${esc(STATUS_ZH[d.status] || d.status || '—')}</dd>
+    </dl>
+    <div class="row" style="display:flex;gap:8px;flex-wrap:wrap">
+      <button class="btn pri" type="button" id="dt-fly">在地球上查看</button>
+      <a class="btn" href="${esc(d.url)}" target="_blank" rel="noopener">USGS 事件頁 ↗</a>
+    </div>`;
+  dr.classList.add('open');
+  dr.querySelector('.x').addEventListener('click', () => dr.classList.remove('open'));
+  $('#dt-fly').addEventListener('click', () => { if (cur !== 'home') location.hash = '#home'; setTimeout(() => flyTo(d), 120); });
+}
+document.addEventListener('keydown', e => { if (e.key === 'Escape') $('#drawer').classList.remove('open'); });
+
+/* ---------- search ---------- */
+const REGIONS = {global:null, taiwan:TW_BOX, japan:[24, 46, 122, 150], sea:[-11, 21, 92, 141], andes:[-56, 13, -82, -64], usw:[30, 50, -130, -114]};
+const REGION_NAME = {global:'全球', taiwan:'台灣周邊', japan:'日本', sea:'東南亞', andes:'南美西岸', usw:'美國西岸', rect:'自訂範圍', circle:'半徑範圍'};
+const today = () => fDate(Date.now());
+const daysAgo = n => fDate(Date.now() - n * DAY);
+const PRESETS = [
+  {n:'台灣周邊・近 30 天', v:{start:daysAgo(30), end:today(), minmag:3, region:'taiwan'}},
+  {n:'2024 花蓮 0403', v:{start:'2024-04-02', end:'2024-04-30', minmag:4, region:'taiwan'}},
+  {n:'1999 集集地震', v:{start:'1999-09-20', end:'1999-10-20', minmag:4, region:'taiwan'}},
+  {n:'2011 東日本大地震', v:{start:'2011-03-09', end:'2011-04-10', minmag:5, region:'japan'}},
+  {n:'全球・近一年 M6+', v:{start:daysAgo(365), end:today(), minmag:6, region:'global'}},
+  {n:'全球深層地震・近一年', v:{start:daysAgo(365), end:today(), minmag:4.5, mindep:300, region:'global'}}];
+$('#presets').innerHTML = PRESETS.map((p, i) => `<button class="chip" type="button" data-i="${i}">${esc(p.n)}</button>`).join('');
+function setForm(v){
+  $('#f-start').value = v.start || daysAgo(30); $('#f-end').value = v.end || today();
+  $('#f-minmag').value = v.minmag ?? ''; $('#f-maxmag').value = v.maxmag ?? '';
+  $('#f-mindep').value = v.mindep ?? ''; $('#f-maxdep').value = v.maxdep ?? '';
+  $('#f-region').value = v.region || 'global'; regionUI();
+}
+$$('#presets .chip').forEach(b => b.addEventListener('click', () => { setForm(PRESETS[b.dataset.i].v); runQuery(); }));
+setForm({start:daysAgo(30), end:today(), minmag:4.5, region:'global'});
+function regionUI(){
+  const r = $('#f-region').value;
+  $('#g-rect').hidden = r !== 'rect'; $('#g-circle').hidden = r !== 'circle';
+  if (map) drawRegion();
+}
+$('#f-region').addEventListener('change', regionUI);
+['#f-lat', '#f-lon', '#f-rad', '#f-minlat', '#f-maxlat', '#f-minlon', '#f-maxlon'].forEach(s => $(s).addEventListener('change', () => map && drawRegion()));
+const val = s => { const v = $(s).value.trim(); return v === '' ? null : +v; };
+
+function buildParams(){
+  const p = new URLSearchParams({format:'geojson'});
+  const s = $('#f-start').value, e = $('#f-end').value;
+  if (!s || !e) throw new Error('請選擇開始與結束日期');
+  if (s > e) throw new Error('開始日期不能晚於結束日期');
+  p.set('starttime', new Date(s + 'T00:00:00+08:00').toISOString());
+  p.set('endtime', new Date(e + 'T23:59:59+08:00').toISOString());
+  const mn = val('#f-minmag'), mx = val('#f-maxmag'), dn = val('#f-mindep'), dx = val('#f-maxdep');
+  if (mn != null && mx != null && mn > mx) throw new Error('最小規模不能大於最大規模');
+  if (dn != null && dx != null && dn > dx) throw new Error('最淺深度不能大於最深深度');
+  if (mn != null) p.set('minmagnitude', mn); if (mx != null) p.set('maxmagnitude', mx);
+  if (dn != null) p.set('mindepth', dn); if (dx != null) p.set('maxdepth', dx);
+  const r = $('#f-region').value;
+  let box = REGIONS[r];
+  if (r === 'rect') {
+    box = ['#f-minlat', '#f-maxlat', '#f-minlon', '#f-maxlon'].map(val);
+    if (box.some(v => v == null)) throw new Error('請填完四個經緯度欄位');
+    if (box[0] > box[1]) throw new Error('最小緯度不能大於最大緯度');
+    if (box[0] < -90 || box[1] > 90 || box[2] < -360 || box[3] > 360) throw new Error('經緯度超出範圍');
+  }
+  if (box) { p.set('minlatitude', box[0]); p.set('maxlatitude', box[1]); p.set('minlongitude', box[2]); p.set('maxlongitude', box[3]); }
+  if (r === 'circle') {
+    const la = val('#f-lat'), lo = val('#f-lon'), rk = val('#f-rad');
+    if (la == null || lo == null || rk == null) throw new Error('請填寫中心點與半徑');
+    if (Math.abs(la) > 90 || rk <= 0 || rk > 20001) throw new Error('中心緯度需在 ±90 之間，半徑 1–20000 公里');
+    p.set('latitude', la); p.set('longitude', lo); p.set('maxradiuskm', rk);
+  }
+  if ($('#f-eq').checked) p.set('eventtype', 'earthquake');
+  p.set('orderby', $('#f-order').value);
+  const parts = [REGION_NAME[r], s + ' 至 ' + e];
+  if (mn != null || mx != null) parts.push('規模 ' + (mn ?? '') + (mx != null ? '–' + mx : ' 以上'));
+  if (dn != null || dx != null) parts.push('深度 ' + (dn ?? 0) + (dx != null ? '–' + dx : ' 以上') + ' km');
+  return {p, label:parts.join('・')};
+}
+let busy = false;
+async function runQuery(){
+  if (busy) return;
+  $('#f-err').textContent = '';
+  let q; try { q = buildParams(); } catch (e) { $('#f-err').textContent = e.message; return; }
+  busy = true; const btn = $('#f-go'); btn.disabled = true; btn.textContent = '查詢中…';
+  $('#r-sum').textContent = '正在向 USGS 查詢…';
+  try {
+    const c = await getJSON(API + 'count?' + q.p);
+    const limit = +$('#f-limit').value;
+    if (c.count === 0) { setData([], q.label, {kind:'query'}); $('#r-sum').textContent = '沒有符合條件的地震，試著放寬規模或時間範圍。'; return; }
+    q.p.set('limit', Math.min(limit, 20000));
+    const j = await getJSON(API + 'query?' + q.p);
+    state.total = c.count;
+    setData(j.features.map(norm), q.label, {kind:'query', total:c.count});
+    if (c.count > limit) toast(`共有 ${fN(c.count)} 筆符合，依排序取前 ${fN(limit)} 筆`);
+  } catch (e) {
+    $('#r-sum').textContent = '查詢失敗：' + e.message;
+  } finally { busy = false; btn.disabled = false; btn.textContent = '查詢'; }
+}
+$('#qform').addEventListener('submit', e => { e.preventDefault(); runQuery(); });
+
+/* map */
+const wrapLon = x => ((x + 540) % 360) - 180;
+function ensureMap(){
+  if (map || !window.L) return;
+  map = L.map('map', {preferCanvas:true, worldCopyJump:true}).setView([23.7, 121], 3);
+  baseTiles(map);
+  mLayer = L.layerGroup().addTo(map); rLayer = L.layerGroup().addTo(map);
+  map.on('click', e => {
+    if ($('#f-region').value !== 'circle') return;
+    $('#f-lat').value = e.latlng.lat.toFixed(3); $('#f-lon').value = wrapLon(e.latlng.lng).toFixed(3); drawRegion();
+  });
+  drawMap(true); drawRegion();
+}
+function drawMap(fit){
+  if (!map) return;
+  mLayer.clearLayers();
+  const L2 = [...state.data].sort((a, b) => (a.mag ?? 0) - (b.mag ?? 0));
+  for (const d of L2) {
+    L.circleMarker([d.lat, d.lon], {radius:2 + Math.max(0, d.mag ?? 0) ** 1.35, color:d.depC.c, weight:1, fillColor:d.depC.c, fillOpacity:.55})
+      .bindTooltip(`M${fMag(d.mag)} ${esc(d.region)}<br>${esc(fTime(d.time))}`).on('click', () => showDetail(d)).addTo(mLayer);
+  }
+  if (fit && state.data.length) {
+    const b = L.latLngBounds(state.data.map(d => [d.lat, d.lon]));
+    map.fitBounds(b.pad(0.15), {maxZoom:7});
+  }
+}
+function drawRegion(){
+  if (!map) return;
+  rLayer.clearLayers();
+  const r = $('#f-region').value, st = {color:'#ffd166', weight:1.5, dashArray:'6 6', fill:false};
+  let box = REGIONS[r];
+  if (r === 'rect') { box = ['#f-minlat', '#f-maxlat', '#f-minlon', '#f-maxlon'].map(val); if (box.some(v => v == null)) box = null; }
+  if (box) L.rectangle([[box[0], box[2]], [box[1], box[3]]], st).addTo(rLayer);
+  if (r === 'circle') {
+    const la = val('#f-lat'), lo = val('#f-lon'), rk = val('#f-rad');
+    if (la != null && lo != null && rk) { L.circle([la, lo], {...st, radius:rk * 1000}).addTo(rLayer); L.circleMarker([la, lo], {radius:4, color:'#ffd166', fillOpacity:1}).addTo(rLayer); }
+  }
+}
+
+/* table */
+const COLS = [
+  {k:'time', n:'時間（台北）', f:d => `<span class="num">${esc(fTime(d.time))}</span>`},
+  {k:'mag', n:'規模', r:1, f:d => tile(d, true)},
+  {k:'depth', n:'深度', r:1, f:d => `<span class="num">${esc(fDep(d.depth))}</span>`},
+  {k:'region', n:'地區', f:d => esc(d.region)},
+  {k:'place', n:'地點', cls:'place', f:d => esc(d.place)},
+  {k:'magK', n:'規模分級', f:d => `<span class="tag"><i class="dot" style="--c:${d.magC.c}"></i>${esc(d.magC.k)}</span>`},
+  {k:'depK', n:'深度分級', f:d => `<span class="tag"><i class="dot" style="--c:${d.depC.c}"></i>${esc(d.depC.k)}</span>`}];
+const tbl = {k:'time', dir:-1, page:0, q:'', per:50};
+function tableRows(){
+  const q = tbl.q.trim().toLowerCase();
+  let R = q ? state.data.filter(d => (d.place + ' ' + d.region).toLowerCase().includes(q)) : [...state.data];
+  const key = tbl.k === 'magK' ? 'mag' : tbl.k === 'depK' ? 'depth' : tbl.k;
+  R.sort((a, b) => { const x = a[key], y = b[key];
+    if (x == null) return 1; if (y == null) return -1;
+    return (typeof x === 'string' ? x.localeCompare(y, 'zh-Hant') : x - y) * tbl.dir; });
+  return R;
+}
+function renderTable(){
+  dirty.table = false;
+  const R = tableRows(), pages = Math.max(1, Math.ceil(R.length / tbl.per));
+  tbl.page = Math.min(tbl.page, pages - 1);
+  const m = state.meta;
+  $('#r-sum').innerHTML = `<b>${esc(state.label)}</b>・${fN(state.data.length)} 筆` + (m.total > state.data.length ? `（符合 ${fN(m.total)} 筆）` : '') + (tbl.q ? `，篩選後 ${fN(R.length)} 筆` : '');
+  $('#rtable thead').innerHTML = '<tr>' + COLS.map(c => `<th data-k="${c.k}" class="${c.r ? 'r' : ''}" scope="col">${c.n}${tbl.k === c.k ? ` <span class="ar">${tbl.dir > 0 ? '▲' : '▼'}</span>` : ''}</th>`).join('') + '</tr>';
+  const slice = R.slice(tbl.page * tbl.per, (tbl.page + 1) * tbl.per);
+  $('#rtable tbody').innerHTML = slice.length ? slice.map(d => `<tr data-id="${esc(d.id)}">` + COLS.map(c => `<td class="${c.r ? 'r ' : ''}${c.cls || ''}">${c.f(d)}</td>`).join('') + '</tr>').join('')
+    : `<tr><td colspan="${COLS.length}" class="empty">沒有資料</td></tr>`;
+  $('#pager').innerHTML = pages > 1 ? `<button class="btn" type="button" data-p="-1" ${tbl.page ? '' : 'disabled'}>上一頁</button><span class="num">${tbl.page + 1} / ${pages}</span><button class="btn" type="button" data-p="1" ${tbl.page < pages - 1 ? '' : 'disabled'}>下一頁</button>` : '';
+}
+$('#rtable thead').addEventListener('click', e => { const th = e.target.closest('th[data-k]'); if (!th) return;
+  if (tbl.k === th.dataset.k) tbl.dir *= -1; else { tbl.k = th.dataset.k; tbl.dir = ['time', 'mag', 'depth', 'magK', 'depK'].includes(tbl.k) ? -1 : 1; }
+  tbl.page = 0; renderTable(); });
+$('#rtable tbody').addEventListener('click', e => { const tr = e.target.closest('tr[data-id]'); if (tr) { const d = byId(tr.dataset.id); if (d) { showDetail(d); if (map) map.setView([d.lat, d.lon], Math.max(map.getZoom(), 6)); } } });
+$('#pager').addEventListener('click', e => { const b = e.target.closest('[data-p]'); if (b) { tbl.page += +b.dataset.p; renderTable(); $('#rtable').scrollIntoView({block:'start'}); } });
+$('#r-q').addEventListener('input', e => { tbl.q = e.target.value; tbl.page = 0; renderTable(); });
+$('#r-csv').addEventListener('click', () => {
+  const R = tableRows(); if (!R.length) { toast('沒有可下載的資料'); return; }
+  const q = v => '"' + String(v ?? '').replace(/"/g, '""') + '"';
+  const head = ['時間(台北)', '規模', '規模類型', '深度km', '緯度', '經度', '地區', '地點', '規模分級', '深度分級', '事件類型', 'USGS連結'];
+  const lines = [head.join(',')].concat(R.map(d => [fTime(d.time), d.mag ?? '', d.magType, d.depth, d.lat, d.lon, d.region, d.place, d.magC.k, d.depC.k, TYPE_ZH[d.type] || d.type, d.url].map(q).join(',')));
+  const blob = new Blob(['﻿' + lines.join('\r\n')], {type:'text/csv;charset=utf-8'});
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'earthquakes_' + today() + '.csv';
+  document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+});
+
+/* ---------- stats ---------- */
+const charts = {};
+if (window.Chart) {
+  Chart.defaults.color = '#97a1b0'; Chart.defaults.borderColor = 'rgba(255,255,255,.07)';
+  Chart.defaults.font.family = '"Inter Tight","Noto Sans TC",sans-serif'; Chart.defaults.font.size = 12;
+  Chart.defaults.plugins.legend.display = false; Chart.defaults.maintainAspectRatio = false;
+  Chart.defaults.plugins.tooltip.backgroundColor = 'rgba(8,10,16,.95)';
+}
+function mkChart(id, cfg){ if (charts[id]) charts[id].destroy(); if (!window.Chart) return; charts[id] = new Chart($('#' + id), cfg); }
+function grFit(mags){
+  const M = mags.map(m => Math.round(m * 10) / 10);
+  const h = new Map(); M.forEach(m => h.set(m, (h.get(m) || 0) + 1));
+  let mc = null, best = -1; for (const [m, c] of h) if (c > best || (c === best && m < mc)) { best = c; mc = m; }
+  mc = Math.round((mc + 0.2) * 10) / 10; /* MAXC + 0.2 修正（Woessner & Wiemer 2005） */
+  const above = M.filter(m => m >= mc - 1e-9);
+  const mean = above.reduce((a, b) => a + b, 0) / above.length;
+  const b = above.length >= 30 && mean > mc - 0.05 ? Math.LOG10E / (mean - (mc - 0.05)) : null;
+  const a = b ? Math.log10(above.length) + b * mc : null;
+  return {mc, b, a, n:above.length};
+}
+function renderStats(){
+  dirty.stats = false;
+  const L = state.data, n = L.length;
+  $('#s-title').textContent = state.label;
+  if (n < 2) {
+    $('#s-lede').textContent = '資料太少，無法做統計。請到查詢頁放寬條件，或在首頁切換資料範圍。';
+    $('#s-kpi').innerHTML = ''; $('#s-charts').hidden = true; return;
+  }
+  $('#s-charts').hidden = false;
+  const ms = L.map(d => d.mag).filter(m => m != null), ds = L.map(d => d.depth).filter(d => d != null).sort((a, b) => a - b);
+  const mx = L.reduce((a, d) => (d.mag ?? -9) > (a.mag ?? -9) ? d : a);
+  const span = Math.max(1, (L[0].time - L[n - 1].time) / DAY);
+  const E = ms.map(m => 10 ** (1.5 * m + 4.8)), Et = E.reduce((a, b) => a + b, 0);
+  const share = Et ? 10 ** (1.5 * mx.mag + 4.8) / Et : 0;
+  const gr = ms.length ? grFit(ms) : {};
+  const shallow = L.filter(d => d.depth != null && d.depth < 70).length;
+  $('#s-lede').textContent = `共 ${fN(n)} 起地震，最大一起是 M${fMag(mx.mag)}，位於${mx.region}（${fTime(mx.time).slice(0, 16)}）。這一起就釋放了全部能量的 ${(share * 100).toFixed(share > .995 ? 1 : 0)}%，${Math.round(shallow / n * 100)}% 的地震深度淺於 70 公里。`;
+  const K = [
+    ['總數', fN(n) + ' 起', '跨 ' + (span < 2 ? (span * 24).toFixed(0) + ' 小時' : Math.round(span) + ' 天')],
+    ['平均規模', ms.length ? (ms.reduce((a, b) => a + b, 0) / ms.length).toFixed(2) : '—', '中位數 ' + (ms.length ? [...ms].sort((a, b) => a - b)[ms.length >> 1].toFixed(1) : '—')],
+    ['最大規模', 'M' + fMag(mx.mag), mx.region],
+    ['中位深度', ds.length ? Math.round(ds[ds.length >> 1]) + ' km' : '—', '最深 ' + (ds.length ? Math.round(ds[ds.length - 1]) + ' km' : '—')],
+    ['每日平均', (n / span).toFixed(n / span < 10 ? 1 : 0) + ' 起', '有海嘯資訊 ' + L.filter(d => d.tsunami).length + ' 起'],
+    ['b 值', gr.b ? gr.b.toFixed(2) : '—', gr.b ? '完整度 Mc ≈ ' + gr.mc.toFixed(1) : '樣本不足']];
+  $('#s-kpi').innerHTML = K.map(k => `<div><span>${k[0]}</span><b>${esc(k[1])}</b><i>${esc(k[2])}</i></div>`).join('');
+
+  /* time series */
+  const t0 = L[n - 1].time, t1 = L[0].time, spanD = (t1 - t0) / DAY;
+  const unit = spanD <= 3 ? 'hour' : spanD <= 120 ? 'day' : spanD <= 1000 ? 'week' : 'month';
+  $('#s-unit').textContent = {hour:'每小時', day:'每日', week:'每週', month:'每月'}[unit];
+  const ym = t => { const s = tp(t); return (+s.slice(0, 4)) * 12 + (+s.slice(5, 7)) - 1; };
+  const base = unit === 'hour' ? Math.floor((t0 + H8) / 3600e3) * 3600e3 - H8 : Date.parse(fDate(t0) + 'T00:00:00+08:00');
+  const step = unit === 'hour' ? 3600e3 : unit === 'day' ? DAY : 7 * DAY;
+  const idx = t => unit === 'month' ? ym(t) - ym(t0) : Math.floor((t - base) / step);
+  const nb = idx(t1) + 1, cnt = new Array(nb).fill(0), mmax = new Array(nb).fill(null);
+  L.forEach(d => { const i = idx(d.time); cnt[i]++; if (d.mag != null && (mmax[i] == null || d.mag > mmax[i])) mmax[i] = d.mag; });
+  const labels = cnt.map((_, i) => { if (unit === 'month') { const v = ym(t0) + i; return Math.floor(v / 12) + '-' + String(v % 12 + 1).padStart(2, '0'); }
+    const s = fTime(base + i * step); return unit === 'hour' ? s.slice(5, 13) + '時' : s.slice(unit === 'day' && spanD < 300 ? 5 : 0, 10); });
+  mkChart('c-time', {data:{labels, datasets:[
+    {type:'bar', data:cnt, backgroundColor:'rgba(255,90,54,.75)', borderRadius:2, yAxisID:'y', label:'次數', order:2},
+    {type:'line', data:mmax, borderColor:'#ffd166', backgroundColor:'#ffd166', pointRadius:nb > 60 ? 0 : 2, borderWidth:1.5, yAxisID:'y1', label:'最大規模', spanGaps:true, order:1}]},
+    options:{interaction:{mode:'index', intersect:false}, scales:{x:{grid:{display:false}, ticks:{maxTicksLimit:10, maxRotation:0}}, y:{beginAtZero:true, title:{display:true, text:'次數'}}, y1:{position:'right', grid:{display:false}, title:{display:true, text:'最大規模'}}},
+      plugins:{legend:{display:true, labels:{boxWidth:10}}}}});
+
+  /* magnitude histogram */
+  if (ms.length) {
+    const lo = Math.floor(Math.min(...ms) * 2) / 2, hi = Math.floor(Math.max(...ms) * 2) / 2;
+    const bins = []; for (let x = lo; x <= hi + 1e-9; x += .5) bins.push(x);
+    const hc = bins.map(b => ms.filter(m => m >= b - 1e-9 && m < b + .5 - 1e-9).length);
+    mkChart('c-mag', {type:'bar', data:{labels:bins.map(b => b.toFixed(1)), datasets:[{data:hc, backgroundColor:bins.map(b => magClass(b + .25).c), borderRadius:3}]},
+      options:{scales:{x:{grid:{display:false}, title:{display:true, text:'規模'}}, y:{beginAtZero:true, title:{display:true, text:'次數'}}}}});
+  }
+  /* depth histogram */
+  const DE = [0, 10, 30, 70, 150, 300, 500, 800];
+  const dc = DE.slice(0, -1).map((e, i) => ds.filter(d => (i === 0 ? true : d >= e) && d < DE[i + 1]).length);
+  dc[dc.length - 1] += ds.filter(d => d >= 800).length;
+  mkChart('c-dep', {type:'bar', data:{labels:DE.slice(0, -1).map((e, i) => e + '–' + DE[i + 1]), datasets:[{data:dc, backgroundColor:DE.slice(0, -1).map(e => depClass(e + 1).c), borderRadius:3}]},
+    options:{indexAxis:'y', scales:{y:{grid:{display:false}}, x:{beginAtZero:true, title:{display:true, text:'次數'}}}}});
+
+  /* Gutenberg-Richter */
+  if (ms.length) {
+    const M = ms.map(m => Math.round(m * 10) / 10), lo = Math.min(...M), hi = Math.max(...M), pts = [];
+    for (let m = lo; m <= hi + 1e-9; m = Math.round((m + .1) * 10) / 10) { const c = M.filter(x => x >= m - 1e-9).length; if (c) pts.push({x:m, y:c}); }
+    const ds2 = [{type:'scatter', data:pts, backgroundColor:'#ff9a3c', pointRadius:3, label:'實際累積次數'}];
+    if (gr.b) ds2.push({type:'line', data:[gr.mc, hi].map(m => ({x:m, y:10 ** (gr.a - gr.b * m)})), borderColor:'#4cc9f0', borderDash:[6, 4], pointRadius:0, borderWidth:2, label:`擬合 log N = ${gr.a.toFixed(2)} − ${gr.b.toFixed(2)}M`});
+    mkChart('c-gr', {data:{datasets:ds2}, options:{scales:{x:{type:'linear', title:{display:true, text:'規模 M'}}, y:{type:'logarithmic', title:{display:true, text:'N(≥M)'}}}, plugins:{legend:{display:true, labels:{boxWidth:10}}}}});
+    $('#s-grnote').textContent = gr.b ? `b 值以 Aki 最大概似法估計，只用規模 ≥ ${gr.mc.toFixed(1)}（最大曲率法 +0.2 估的完整度）的 ${fN(gr.n)} 筆。全球平均約為 1，b 值偏低通常表示大地震相對較多。不同規模類型（ml、mb、Mw）混在一起算時，結果僅供參考。` : '規模 ≥ Mc 的樣本少於 30 筆，不估計 b 值。';
+  }
+  /* regions */
+  const rc = new Map(); L.forEach(d => rc.set(d.region, (rc.get(d.region) || 0) + 1));
+  const top = [...rc].sort((a, b) => b[1] - a[1]).slice(0, 10), tmax = top[0][1];
+  $('#s-reg').innerHTML = top.map(([r, c]) => `<div class="bar"><span class="lb" title="${esc(r)}">${esc(r)}</span><span class="tr"><i style="width:${(c / tmax * 100).toFixed(1)}%"></i></span><span class="v">${fN(c)}</span></div>`).join('');
+  /* hourly */
+  const hr = new Array(24).fill(0); L.forEach(d => hr[new Date(d.time + H8).getUTCHours()]++);
+  mkChart('c-hour', {type:'bar', data:{labels:hr.map((_, i) => i), datasets:[{data:hr, backgroundColor:hr.map((_, i) => (i < 6 || i >= 19) ? 'rgba(76,201,240,.7)' : 'rgba(255,209,102,.7)'), borderRadius:2}]},
+    options:{scales:{x:{grid:{display:false}, title:{display:true, text:'時（台北）'}}, y:{beginAtZero:true}}}});
+  /* top 10 */
+  $('#s-top').innerHTML = L.filter(d => d.mag != null).sort((a, b) => b.mag - a.mag).slice(0, 10).map(qItem).join('');
+  bindItems($('#s-top'));
+}
+
+/* ---------- classify ---------- */
+const DIMS = {
+  mag:{n:'規模分級（USGS）', groups:() => [...MAG_CLASSES, UNK].map(c => ({id:c.k, n:c.k, r:c.r, c:c.c, d:c.d, fn:d => d.magC === c}))},
+  depth:{n:'深度分級', groups:() => [...DEPTH_CLASSES, UNK].map(c => ({id:c.k, n:c.k, r:c.r, c:c.c, d:c.d, fn:d => d.depC === c}))},
+  region:{n:'地區', groups:() => {
+    const rc = new Map(); state.data.forEach(d => rc.set(d.region, (rc.get(d.region) || 0) + 1));
+    const S = [...rc].sort((a, b) => b[1] - a[1]), top = S.slice(0, 12).map(x => x[0]), set = new Set(top);
+    const pal = ['#ff5a36', '#ff9a3c', '#ffd166', '#4cc9f0', '#8fc1e8', '#c14bff', '#4cd68a', '#e8336b', '#ffb4a2', '#9be7ff', '#f5e6a8', '#b8a2ff'];
+    const G = top.map((r, i) => ({id:r, n:r, r:'', c:pal[i % pal.length], d:'', fn:d => d.region === r}));
+    if (S.length > 12) G.push({id:'_other', n:'其他 ' + (S.length - 12) + ' 個地區', r:'', c:'#4a5262', d:'', fn:d => !set.has(d.region)});
+    return G; }},
+  type:{n:'事件類型', groups:() => {
+    const ts = [...new Set(state.data.map(d => d.type))];
+    return ts.map((t, i) => ({id:t, n:TYPE_ZH[t] || t, r:t, c:t === 'earthquake' ? '#ff5a36' : ['#ffd166', '#4cc9f0', '#8fc1e8', '#c14bff', '#4cd68a'][i % 5], d:t === 'earthquake' ? '板塊或斷層活動造成' : '非天然構造地震，查詢時可勾選排除', fn:d => d.type === t})); }},
+  alert:{n:'PAGER 警報', groups:() => ALERTS.map(a => ({id:a.k, n:a.n, r:'', c:a.c, d:a.d, fn:d => d.alert === a.k}))}};
+const cls = {dim:'mag', sel:null};
+$('#c-tabs').innerHTML = Object.entries(DIMS).map(([k, D]) => `<button class="chip" role="tab" type="button" data-k="${k}">${D.n}</button>`).join('');
+$$('#c-tabs .chip').forEach(b => b.addEventListener('click', () => { cls.dim = b.dataset.k; cls.sel = null; renderClassify(); }));
+function renderClassify(){
+  dirty.classify = false;
+  const L = state.data, n = L.length;
+  $('#c-title').textContent = '分類：' + state.label;
+  $$('#c-tabs .chip').forEach(b => { b.classList.toggle('on', b.dataset.k === cls.dim); b.setAttribute('aria-selected', b.dataset.k === cls.dim); });
+  let G = DIMS[cls.dim].groups().map(g => ({...g, list:L.filter(g.fn)}));
+  G = G.filter(g => g.list.length || (cls.dim === 'mag' || cls.dim === 'depth') && g.id !== '未知');
+  if (cls.dim === 'alert') G = G.filter(g => g.list.length || g.id !== 'none');
+  const gmax = Math.max(1, ...G.map(g => g.list.length));
+  if (!cls.sel || !G.find(g => g.id === cls.sel)) cls.sel = (G.find(g => g.list.length) || {}).id || null;
+  $('#c-groups').innerHTML = n ? G.map(g => `<button class="grp${g.id === cls.sel ? ' on' : ''}" type="button" data-g="${esc(g.id)}" style="--c:${g.c}">
+      <i class="dot"></i><b>${esc(g.n)}<small>${esc(g.r)}</small></b><span class="ct">${fN(g.list.length)}<small>${n ? (g.list.length / n * 100).toFixed(1) : 0}%</small></span>
+      ${g.d ? `<p>${esc(g.d)}</p>` : ''}<span class="tr"><i style="width:${(g.list.length / gmax * 100).toFixed(1)}%"></i></span></button>`).join('')
+    : '<div class="card empty">目前資料集是空的，請先到查詢頁查詢。</div>';
+  $$('#c-groups .grp').forEach(b => b.addEventListener('click', () => { cls.sel = b.dataset.g; renderClassify(); }));
+  const g = G.find(x => x.id === cls.sel);
+  if (g) {
+    const list = [...g.list].sort((a, b) => (b.mag ?? -9) - (a.mag ?? -9));
+    $('#c-side').innerHTML = `<h3><i class="dot" style="--c:${g.c};display:inline-block;margin-right:8px"></i>${esc(g.n)}<small>${fN(list.length)} 起，依規模排序${list.length > 150 ? '，顯示前 150 起' : ''}</small></h3>
+      <div style="display:flex;gap:8px;margin-bottom:10px;flex-wrap:wrap"><button class="btn" type="button" id="c-onglobe" ${list.length ? '' : 'disabled'}>只在地球上顯示這一類</button></div>
+      <ul class="qlist">${list.length ? list.slice(0, 150).map(qItem).join('') : '<li class="empty">這一類沒有地震</li>'}</ul>`;
+    bindItems($('#c-side'));
+    const btn = $('#c-onglobe');
+    if (btn) btn.addEventListener('click', () => { state.gfilter = {name:DIMS[cls.dim].n + '・' + g.n, fn:g.fn}; renderGFilter(); refreshGlobe(); location.hash = '#home'; });
+  } else $('#c-side').innerHTML = '<p class="empty">沒有可顯示的類別</p>';
+  /* matrix */
+  const rows = MAG_CLASSES.filter(c => L.some(d => d.magC === c)), colsD = DEPTH_CLASSES;
+  const cell = (m, dc) => L.filter(d => d.magC === m && d.depC === dc).length;
+  const all = rows.flatMap(m => colsD.map(dc => cell(m, dc))), cmax = Math.max(1, ...all);
+  $('#c-matrix').innerHTML = rows.length ? `<thead><tr><th>規模＼深度</th>${colsD.map(c => `<th><span class="tag"><i class="dot" style="--c:${c.c}"></i>${c.k}</span></th>`).join('')}</tr></thead><tbody>` +
+    rows.map(m => `<tr><td><span class="tag"><i class="dot" style="--c:${m.c}"></i>${m.k}</span></td>${colsD.map(dc => { const v = cell(m, dc);
+      return `<td style="background:rgba(255,90,54,${v ? (0.08 + 0.6 * v / cmax).toFixed(2) : 0})">${v ? fN(v) : '·'}</td>`; }).join('')}</tr>`).join('') + '</tbody>'
+    : '<tbody><tr><td class="empty">沒有資料</td></tr></tbody>';
+}
+
+
+/* ---------- shared API for js/shelter.js and js/chat.js ---------- */
+function baseTiles(m){
+  const E = 'https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/';
+  L.tileLayer(E + 'World_Dark_Gray_Base/MapServer/tile/{z}/{y}/{x}', {attribution:'Tiles &copy; Esri', maxZoom:18, maxNativeZoom:16}).addTo(m);
+  L.tileLayer(E + 'World_Dark_Gray_Reference/MapServer/tile/{z}/{y}/{x}', {maxZoom:18, maxNativeZoom:16, pane:'overlayPane', opacity:.9}).addTo(m);
+}
+const QS = window.QS = {
+  state, views:{}, esc, toast, tile, fTime, fDate, fMag, fDep, rel, fN, getJSON, norm, regionOf, setData,
+  showDetail, flyTo, baseTiles, inBox, API, FEED_BASE, REGIONS, REGION_NAME, TW_BOX, MAG_CLASSES, DEPTH_CLASSES, ALERTS, TYPE_ZH,
+  get cur(){ return cur; }, go:v => { location.hash = '#' + v; },
+  focus(id){ const d = byId(id); if (!d) return false; if (cur !== 'home') location.hash = '#home'; setTimeout(() => { showDetail(d); flyTo(d); }, 150); return true; },
+  setGlobeFilter(name, fn){ state.gfilter = fn ? {name, fn} : null; renderGFilter(); refreshGlobe(); }
+};
+/* ---------- routing ---------- */
+const VIEWS = ['home', 'search', 'stats', 'classify', 'shelter'];
+function route(){
+  let v = location.hash.slice(1); if (!VIEWS.includes(v)) v = 'home';
+  const changed = v !== cur; cur = v;
+  if (changed) $('#drawer').classList.remove('open');
+  $$('.view').forEach(s => s.hidden = s.id !== 'v-' + v);
+  $$('nav a').forEach(a => a.classList.toggle('on', a.getAttribute('href') === '#' + v));
+  if (world) { v === 'home' ? world.resumeAnimation() : world.pauseAnimation(); }
+  if (v === 'home') requestAnimationFrame(drawSeis);
+  if (v === 'search') { ensureMap(); setTimeout(() => map && map.invalidateSize(), 60); if (dirty.table) renderTable(); }
+  if (v === 'stats' && dirty.stats) renderStats();
+  if (v === 'classify' && dirty.classify) renderClassify();
+  if (QS.views[v]) QS.views[v](changed);
+  if (changed) window.scrollTo(0, 0);
+}
+cur = '';
+window.addEventListener('hashchange', route);
+window.addEventListener('DOMContentLoaded', () => { route(); loadFeed('week'); });
+setInterval(() => { if (state.meta.kind === 'feed' && !document.hidden) { const k = state.meta.key; getJSON(FEED_BASE + FEEDS[k].f + '.geojson').then(j => {
+  if (state.meta.kind === 'feed' && state.meta.key === k) { const g = state.gfilter; setData(j.features.map(norm), state.label, state.meta); state.gfilter = g; renderGFilter(); refreshGlobe(); } }).catch(() => {}); } }, 120000);
+}
+</script>
+<script src="data/shelters-tw.js"></script>
+<script src="data/kb.js"></script>
+<script src="js/shelter.js"></script>
+<script src="js/chat.js"></script>
+</body>
+</html>
