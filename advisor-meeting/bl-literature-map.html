@@ -1,0 +1,769 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BL 英語圈文獻星圖</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  color-scheme: light;
+  --bg:#f5f4f0; --surface:#ffffff; --surface-2:#f0eee8; --sky:#fbfaf7;
+  --text:#1d1d1f; --text-2:#5d5d63; --line:#dcd9d1; --edge:#b9b5ab;
+  --accent:#6a4ce2;
+  --c0:#257de0; --c1:#f47230; --c2:#00b894; --c3:#f2a600; --c4:#ee7fac;
+  --halo:.22;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    color-scheme: dark;
+    --bg:#0b0d14; --surface:#151824; --surface-2:#1c2030; --sky:#090b12;
+    --text:#efefef; --text-2:#a3a3ab; --line:#2b3042; --edge:#4a5068;
+    --accent:#9887ef;
+    --c0:#338ced; --c1:#e76624; --c2:#00a888; --c3:#d28e05; --c4:#e24d8b;
+    --halo:.34;
+  }
+}
+:root[data-theme="dark"]{
+  color-scheme: dark;
+  --bg:#0b0d14; --surface:#151824; --surface-2:#1c2030; --sky:#090b12;
+  --text:#efefef; --text-2:#a3a3ab; --line:#2b3042; --edge:#4a5068;
+  --accent:#9887ef;
+  --c0:#338ced; --c1:#e76624; --c2:#00a888; --c3:#d28e05; --c4:#e24d8b;
+  --halo:.34;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--text);font-family:"Noto Sans TC",system-ui,-apple-system,"PingFang TC","Microsoft JhengHei",sans-serif;line-height:1.7;font-size:15px}
+a{color:var(--accent)}
+.wrap{max-width:1240px;margin:0 auto;padding:0 16px}
+header.top{padding:40px 0 20px;border-bottom:1px solid var(--line)}
+.eyebrow{font-size:13px;color:var(--text-2);letter-spacing:.08em}
+h1{font-family:"Noto Serif TC",serif;font-size:clamp(26px,4vw,38px);line-height:1.3;margin:6px 0 10px}
+h2{font-family:"Noto Serif TC",serif;font-size:22px;margin:0 0 14px}
+h3{font-size:16px;margin:0 0 6px}
+.lede{color:var(--text-2);max-width:760px;margin:0}
+.toprow{display:flex;justify-content:space-between;gap:16px;align-items:flex-start;flex-wrap:wrap}
+button{font:inherit;color:inherit}
+.btn{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:6px 12px;cursor:pointer;font-size:13px}
+.btn:hover{border-color:var(--text-2)}
+nav.toc{display:flex;gap:6px 16px;flex-wrap:wrap;margin-top:16px;font-size:14px}
+nav.toc a{color:var(--text-2);text-decoration:none}
+nav.toc a:hover{color:var(--text)}
+section{padding:36px 0;border-bottom:1px solid var(--line)}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:16px 18px}
+.card p{margin:0;color:var(--text-2);font-size:14px}
+.card .k{font-size:12px;color:var(--text-2);letter-spacing:.06em;margin-bottom:4px}
+/* map */
+.toolbar{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;margin-bottom:12px}
+.legend{display:flex;flex-wrap:wrap;gap:6px}
+.lg{display:inline-flex;align-items:center;gap:6px;background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:4px 10px 4px 8px;cursor:pointer;font-size:13px}
+.lg[aria-pressed="false"]{opacity:.4}
+.lg svg{width:14px;height:14px}
+.search{flex:1;min-width:160px;max-width:280px;background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:6px 10px;font:inherit;font-size:13px;color:var(--text)}
+.keys{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:12px;color:var(--text-2);margin:-4px 0 10px}
+.keys span{display:inline-flex;align-items:center;gap:6px}
+.map-wrap{display:grid;grid-template-columns:1fr 360px;gap:14px}
+.stage{position:relative;background:var(--sky);border:1px solid var(--line);border-radius:14px;overflow:hidden;height:680px;touch-action:none}
+.stage svg{width:100%;height:100%;display:block;cursor:grab}
+.stage svg.panning{cursor:grabbing}
+.zoom{position:absolute;right:10px;bottom:10px;display:flex;gap:6px}
+.zoom .btn{padding:4px 10px}
+.hint{position:absolute;left:12px;bottom:10px;font-size:12px;color:var(--text-2);pointer-events:none}
+.node{cursor:pointer}
+.node text{font-size:11.5px;fill:var(--text);paint-order:stroke;stroke:var(--sky);stroke-width:4px;stroke-linejoin:round;pointer-events:none}
+.node .mark{stroke:var(--sky);stroke-width:2px}
+.node.ext .mark{fill-opacity:.25!important;stroke-dasharray:3 2;stroke-width:1.6px}
+.node.sel .ring{display:block}
+.node .ring{display:none;fill:none;stroke:var(--text);stroke-width:1.5px}
+.edge{stroke:var(--edge);stroke-width:1.1px;fill:none}
+.edge.mine{stroke:var(--accent);stroke-dasharray:5 4;stroke-width:1.4px}
+.edge.rq{stroke-width:1.8px}
+.dim .node:not(.hl){opacity:.18}
+.dim .edge:not(.hl){opacity:.08}
+.edge.hl{stroke-width:2px}
+.tip{position:absolute;pointer-events:none;background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:6px 10px;font-size:12.5px;max-width:280px;box-shadow:0 6px 20px rgba(0,0,0,.18);display:none;line-height:1.5}
+.tip b{display:block;font-size:13px}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:18px;height:680px;overflow:auto}
+.panel .badge{display:inline-block;font-size:11.5px;border-radius:999px;padding:1px 9px;border:1px solid var(--line);color:var(--text-2);margin:0 6px 6px 0}
+.panel .badge.board{border-color:var(--accent);color:var(--accent)}
+.panel h3{font-family:"Noto Serif TC",serif;font-size:18px;line-height:1.45;margin:4px 0 4px}
+.panel .meta{font-size:13px;color:var(--text-2);margin-bottom:10px}
+.panel h4{font-size:13px;letter-spacing:.06em;color:var(--text-2);margin:16px 0 6px;font-weight:500}
+.panel ul{margin:0;padding-left:18px}
+.panel li{margin-bottom:6px;font-size:14px}
+.panel .refl li{list-style:none;margin-left:-18px;padding:8px 10px;background:var(--surface-2);border-radius:8px;border-left:3px solid var(--accent)}
+.panel .links a{display:inline-block;margin:0 10px 6px 0;font-size:13px}
+.panel .cite{font-size:12.5px;color:var(--text-2);background:var(--surface-2);padding:8px 10px;border-radius:8px;word-break:break-word}
+.rel{display:flex;gap:8px;align-items:baseline;font-size:13.5px;margin-bottom:6px;cursor:pointer}
+.rel:hover .rn{text-decoration:underline}
+.rel .rt{color:var(--text-2);font-size:12.5px}
+.sw{display:inline-block;width:9px;height:9px;border-radius:50%;flex:none;transform:translateY(-1px)}
+/* lineage */
+.waves{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px}
+.wave{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:16px 18px}
+.wave .yr{font-size:12px;color:var(--text-2);letter-spacing:.06em}
+.wave ol{list-style:none;margin:10px 0 0;padding:0;border-left:2px solid var(--line)}
+.wave li{position:relative;padding:0 0 12px 14px;font-size:14px}
+.wave li::before{content:"";position:absolute;left:-6px;top:8px;width:10px;height:10px;border-radius:50%;background:var(--surface);border:2px solid var(--c0)}
+.wave li.ext::before{border-style:dashed;border-color:var(--text-2)}
+.wave li b{font-weight:700}
+.wave li span{display:block;color:var(--text-2);font-size:13px}
+.wave .take{margin-top:6px;font-size:13.5px;padding:8px 10px;background:var(--surface-2);border-radius:8px}
+/* table */
+.tbl-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:12px;background:var(--surface)}
+table{border-collapse:collapse;width:100%;min-width:820px;font-size:13.5px}
+th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:12px;color:var(--text-2);font-weight:500;letter-spacing:.05em;background:var(--surface-2);position:sticky;top:0}
+tbody tr{cursor:pointer}
+tbody tr:hover{background:var(--surface-2)}
+td .st{font-size:11.5px;color:var(--text-2);white-space:nowrap}
+/* framework */
+.layers{display:grid;gap:10px;margin-top:6px}
+.layer{display:grid;grid-template-columns:150px 1fr;gap:14px;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px 16px;align-items:start}
+.layer .ln{font-weight:700}
+.layer .ln small{display:block;font-weight:400;color:var(--text-2);font-size:12.5px}
+.layer p{margin:0;font-size:14px}
+.layer .lit{font-size:12.5px;color:var(--text-2);margin-top:4px}
+.center{border:1.5px solid var(--accent);background:var(--surface);border-radius:12px;padding:14px 16px;font-family:"Noto Serif TC",serif;font-size:18px}
+.claims{counter-reset:c;display:grid;gap:10px}
+.claim{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px 16px 14px 52px;position:relative;font-size:14.5px}
+.claim::before{counter-increment:c;content:counter(c);position:absolute;left:16px;top:13px;width:24px;height:24px;border-radius:50%;background:var(--accent);color:#fff;font-size:13px;display:grid;place-items:center;font-weight:700}
+.claim .vs{font-size:13px;color:var(--text-2);margin-top:4px}
+.qs .claim::before{background:var(--text)}
+:root[data-theme="dark"] .qs .claim::before{color:var(--bg)}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .qs .claim::before{color:var(--bg)}}
+.todo{columns:2 320px;column-gap:24px;padding-left:18px;margin:0}
+.todo li{break-inside:avoid;margin-bottom:8px;font-size:14px}
+.note{font-size:13px;color:var(--text-2)}
+footer{padding:28px 0 48px;font-size:13px;color:var(--text-2)}
+@media (max-width: 900px){
+  .map-wrap{grid-template-columns:1fr}
+  .stage{height:520px}
+  .hint{display:none}
+  .panel{height:auto;max-height:none}
+  .layer{grid-template-columns:1fr;gap:4px}
+}
+@media print{
+  .toolbar,.zoom,.hint,nav.toc,#themeBtn{display:none}
+  .stage{height:560px}
+  .panel{height:auto}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="top">
+  <div class="toprow">
+    <div>
+      <div class="eyebrow">指導教授面談 · 第二次 · 2026 年 12 月</div>
+      <h1>BL 的各種爬梳：中國耽美的英語世界研究</h1>
+      <p class="lede">上次面談已提出研究方向、材料與預計理論。這次的重點是<strong>補足英語圈 BL 理論文章</strong>：整理從 2006 年日本 BL 西傳北美以來的理論系譜，並說明它們如何接到我的研究問題。</p>
+    </div>
+    <button class="btn" id="themeBtn" type="button">切換深／淺色</button>
+  </div>
+  <nav class="toc">
+    <a href="#summary">本次重點</a><a href="#map">文獻星圖</a><a href="#lineage">英語圈 BL 理論系譜</a><a href="#table">文獻對照表</a><a href="#framework">架構草案與我的論點</a><a href="#questions">想請教老師</a><a href="#todo">待補清單</a>
+  </nav>
+</header>
+
+<section id="summary">
+  <h2>本次面談重點</h2>
+  <div class="cards">
+    <div class="card"><div class="k">研究問題（延續上次）</div><h3>為什麼中國過審的耽改劇幾乎都是古裝劇？</h3><p>審查制度、國風話語與古裝片廠基礎設施三者交織，是耽改劇得以存在並爆紅的前提。</p></div>
+    <div class="card"><div class="k">這次補上的</div><h3>英語圈 BL 理論的三波系譜</h3><p>日本 BL 西傳與「全球反公眾」（Wood 2006）→ 亞洲在地與「BL 即政治」（Welker 2022）→ 國家、審查與陽剛話語（Hu 等 2023–24）。</p></div>
+    <div class="card"><div class="k">我的主要觀點</div><h3>從「隱性消音」到「實質控制」</h3><p>英語圈文獻低估了中國國家對耽美的主動治理，也還沒處理 2021 年以後的發展與片廠產業條件。</p></div>
+  </div>
+</section>
+
+<section id="map">
+  <h2>文獻星圖</h2>
+  <div class="toolbar">
+    <div class="legend" id="legend"></div>
+    <input class="search" id="search" type="search" placeholder="搜尋作者、篇名、關鍵字…" aria-label="搜尋文獻">
+  </div>
+  <div class="keys">
+    <span><svg width="26" height="8"><line x1="0" y1="4" x2="26" y2="4" stroke="var(--edge)" stroke-width="1.4"/></svg>引用、收錄、理論承接</span>
+    <span><svg width="26" height="8"><line x1="0" y1="4" x2="26" y2="4" stroke="var(--accent)" stroke-width="1.6" stroke-dasharray="5 4"/></svg>我的觀點、批評或連結</span>
+    <span><svg width="14" height="14"><circle cx="7" cy="7" r="5.5" fill="var(--text-2)"/></svg>白板上的文獻筆記</span>
+    <span><svg width="14" height="14"><circle cx="7" cy="7" r="5.5" fill="var(--text-2)" fill-opacity=".25" stroke="var(--text-2)" stroke-dasharray="3 2"/></svg>文中引用或建議補充（請核對）</span>
+  </div>
+  <div class="map-wrap">
+    <div class="stage" id="stage">
+      <svg id="svg" viewBox="-500 -360 1000 720" preserveAspectRatio="xMidYMid meet" role="img" aria-label="文獻關聯星雲圖">
+        <defs>
+          <filter id="blur" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="28"/></filter>
+          <g id="gradients"></g>
+        </defs>
+        <g id="viewport">
+          <g id="halos" filter="url(#blur)"></g>
+          <g id="edges"></g>
+          <g id="nodes"></g>
+        </g>
+      </svg>
+      <div class="tip" id="tip"></div>
+      <div class="hint">拖曳節點可重新排列 · 滾輪縮放 · 拖曳背景平移</div>
+      <div class="zoom"><button class="btn" id="zin" type="button" aria-label="放大">＋</button><button class="btn" id="zout" type="button" aria-label="縮小">－</button><button class="btn" id="zreset" type="button">重置</button></div>
+    </div>
+    <aside class="panel" id="panel" aria-live="polite"></aside>
+  </div>
+</section>
+
+<section id="lineage">
+  <h2>英語圈 BL 理論系譜</h2>
+  <p class="note" style="margin:-6px 0 14px">實心點是白板上已讀的文獻，虛線點是文中引用或建議補充的文獻（書目由 Claude 依記憶整理，請以原文核對）。</p>
+  <div class="waves">
+    <div class="wave">
+      <div class="yr">第一波 · 2000–2010</div>
+      <h3>日本 BL 西傳：誰在讀、怎麼讀</h3>
+      <ol>
+        <li class="ext"><b>McLelland 2000</b><span>日本女性 BL 網站；主張日本與西方接收方式有文化差異</span></li>
+        <li class="ext"><b>Mizoguchi 2003 · Nagaike 2003</b><span>yaoi 史與次類型；作為女性向色情的 yaoi</span></li>
+        <li><b>Wood 2006</b><span>BL 進入北美市場；「全球反公眾」；反駁「異性戀女性的異性戀幻想」</span></li>
+        <li class="ext"><b>Levi, McHarry &amp; Pagliassotti 編 2010</b><span>BL 的性曖昧與跨文化粉絲</span></li>
+      </ol>
+      <div class="take">核心爭點：BL 是不是「異性戀女性的幻想」？Wood 用 Sedgwick 和 Warner 回答「不是」，BL 本身就是酷兒的。</div>
+    </div>
+    <div class="wave">
+      <div class="yr">第二波 · 2015–2022</div>
+      <h3>亞洲轉向：中國耽美進入英語學界</h3>
+      <ol>
+        <li class="ext"><b>McLelland, Nagaike, Suganuma &amp; Welker 編 2015</b><span>日本 BL 的歷史、文化與社群</span></li>
+        <li class="ext"><b>Yang &amp; Xu 2016 · Zhang 2016</b><span>耽美、限情與中國的酷兒網路公共領域；中國女性耽美迷的矛盾</span></li>
+        <li><b>Welker 編 2022</b><span>BL 的四個特徵：跨國、動搖性別規範、與 LGBTQ 不可分、BL 即政治</span></li>
+        <li><b>Lin 2022 · Wang 2022</b><span>中國耽美打破結構性沉默；台灣 BL 粉絲與同婚運動</span></li>
+        <li><b>Ge 2022</b><span>《陳情令》女孩作為反公眾的「雙重矛盾」</span></li>
+      </ol>
+      <div class="take">從「全球」轉向「亞洲各地」，但我認為在地轉譯還不夠深，太正向，也太強調跨國性。</div>
+    </div>
+    <div class="wave">
+      <div class="yr">第三波 · 2022–</div>
+      <h3>國家、審查與陽剛話語</h3>
+      <ol>
+        <li><b>Hu, Ge, Chen &amp; Xu 2023</b><span>「陽剛之氣危機」與含蓄政治，國家同時壓制耽美與男性女性化</span></li>
+        <li><b>Ng &amp; Li 2023</b><span>「國風」包裝耽改劇：Brand Nohomonationalism</span></li>
+        <li><b>Hu, Ge &amp; Wang 2024</b><span>耽美審查史三期（2004–15、2016–20、2021–）</span></li>
+      </ol>
+      <div class="take">把國家帶回分析。但文獻只寫到 2021 年，還沒有人從產業和基礎設施層面解釋「為什麼是古裝」。</div>
+    </div>
+  </div>
+</section>
+
+<section id="table">
+  <h2>文獻對照表</h2>
+  <p class="note" style="margin:-6px 0 12px">點選任一列，會在星圖中定位並開啟詳情。</p>
+  <div class="tbl-wrap"><table>
+    <thead><tr><th>群組</th><th>年份</th><th>作者</th><th>篇名／出處</th><th>重點</th><th>狀態</th></tr></thead>
+    <tbody id="tbody"></tbody>
+  </table></div>
+</section>
+
+<section id="framework">
+  <h2>架構草案與我的論點</h2>
+  <div class="center">中國耽改劇的「古裝化」是怎麼在審查、國族話語與片廠產業條件下形成的在地轉譯？</div>
+  <div class="layers" style="margin-top:12px">
+    <div class="layer"><div class="ln">粉絲與文本<small>BL 英語圈理論</small></div><div><p>BL 是酷兒文類，也是反公眾：粉絲在審查下用「友情」包裝閱讀同性情慾。</p><div class="lit">Sedgwick 1993 · Warner 2002 · Wood 2006 · Welker 2022 · Ge 2022</div></div></div>
+    <div class="layer"><div class="ln">國家與話語<small>審查與陽剛政治</small></div><div><p>國家用含蓄政治讓耽美隱形，同時以「國風」收編，並回應「陽剛之氣危機」。</p><div class="lit">劉人鵬、丁乃非 1998 · Connell · Song 2004 · Hu 等 2023/2024 · Ng &amp; Li 2023 · Ahmed 2004</div></div></div>
+    <div class="layer"><div class="ln">產業與基礎設施<small>待開發</small></div><div><p>橫店等古裝片廠是耽改劇得以拍攝、過審、量產的物質條件。</p><div class="lit">基礎設施理論（人類學／媒體研究）· 橫店影視城 · 中國片廠研究</div></div></div>
+  </div>
+  <h3 style="margin-top:26px">我和現有文獻的對話</h3>
+  <div class="claims" style="margin-top:10px">
+    <div class="claim">中國對 LGBTQ 與耽美的治理，已經<b>從隱性消音轉向實質的暴力控制</b>（包括判刑）。<div class="vs">對話對象：Welker 2022 沿用 Kong 的「三不」與隱性消音說 ↔ Hu, Ge &amp; Wang 2024 的審查史與刑事案件</div></div>
+    <div class="claim">英語圈 BL 研究<b>太強調跨國與全球性</b>，在地轉譯談得不夠深，基調也過於正向。<div class="vs">對話對象：Welker 2022 導論與後記</div></div>
+    <div class="claim">現有文獻都還沒處理 <b>2021 年以後</b>的發展：2024 年的跨境追捕、2025 年泰國同婚、中國 BL 被封殺後轉向環太平洋發行。<div class="vs">對話對象：Welker 2022（寫到 2020–22）、Hu 等 2024（寫到 2021）</div></div>
+    <div class="claim">國家的「陽剛之氣危機」可以理解成<b>國家的性別焦慮</b>：把國家想像成需要保護、不可溫柔的身體。<div class="vs">對話對象：Hu 等 2023 ↔ Ahmed《The Cultural Politics of Emotion》導論</div></div>
+  </div>
+</section>
+
+<section id="questions" class="qs">
+  <h2>想請教老師</h2>
+  <div class="claims">
+    <div class="claim">英語圈 BL 理論的主軸，要以<b>「反公眾」</b>（Warner → Wood → Ge）為主，還是<b>「BL 作為酷兒文類」</b>（Sedgwick → Welker）？或者兩者分層並用？</div>
+    <div class="claim">「從隱性消音到實質控制」適合當成論文的主要論證，還是當作背景？如果是主要論證，需要多少中文一手材料（官方文件、判決書、平台公告）？</div>
+    <div class="claim">基礎設施理論要選人類學取向（例如 Larkin）還是媒體研究取向（例如 Parks &amp; Starosielski）？要怎麼和酷兒／BL 理論接起來？橫店要做田野還是用二手資料？</div>
+    <div class="claim">論文定位在「與英語圈對話」的話，中文學界（如劉人鵬、丁乃非）和日文學界（如溝口彰子的日文著作）要納入到什麼程度？</div>
+    <div class="claim">2021 年以後的事件還缺學術文獻，可以用新聞報導、判決與平台公告當一手材料嗎？</div>
+  </div>
+</section>
+
+<section id="todo">
+  <h2>待補清單</h2>
+  <ul class="todo">
+    <li>閱讀 Butler《Undoing Gender》（2004），Wood 2006 有引用</li>
+    <li>核對 Connell 出處：白板寫 1996，原典應是《Masculinities》（1995）；2005 年的修正版是 Connell &amp; Messerschmidt 合寫</li>
+    <li>補上 Hu, Ge, Chen &amp; Xu（2023）的期刊出處與 MLA</li>
+    <li>補上 Ge（2022）〈Dual Ambivalence〉的筆記內容</li>
+    <li>填寫「基礎設施理論」「橫店影視城」「中國片廠研究」「結構性沉默」等空白卡片</li>
+    <li>核對 Kong 的出處年份（白板記為 2010，專書《Chinese Male Homosexualities》為 2011 年）</li>
+    <li>2024 年跨境追捕與 2025 年泰國同婚的資料來源</li>
+    <li>確認《魔道祖師》在晉江是否已解鎖（筆記寫「有開放了」，需要出處）</li>
+    <li>釐清 2004 年《自律規範》這類行內規約是否類似海斯法典</li>
+    <li>建議補讀：Levi 等編 2010、McLelland 等編 2015、Yang &amp; Xu 2016、Zhang 2016</li>
+  </ul>
+</section>
+
+<footer>
+  <p><b>關於全文：</b>這些期刊論文與專書章節受版權保護，無法直接附在檔案裡。每篇文獻的詳情面板都附有 DOI、JSTOR 或 Google Scholar 連結，可以透過學校圖書館取得全文。你在 Heptabase 白板上的筆記與閱後反思，已收錄在各篇的詳情面板。</p>
+  <p>標示「建議補充」或「文中引用」的書目由 Claude 依記憶整理，引用前請以原文核對。</p>
+</footer>
+</div>
+
+<script>
+const CL = [
+  {name:'英語圈 BL 研究', shape:'circle'},
+  {name:'中國耽美審查與國家話語', shape:'square'},
+  {name:'酷兒理論', shape:'diamond'},
+  {name:'陽剛氣質與情感政治', shape:'triangle'},
+  {name:'基礎設施與片廠（待開發）', shape:'hex'}
+];
+const STATUS = {board:'白板筆記', cited:'文中引用', suggest:'建議補充 · 請核對', gap:'文獻空白', rq:'研究問題'};
+
+const N = [
+{id:'rq', c:-1, s:'rq', label:'研究問題：為什麼是古裝？', ti:'為什麼中國過審的耽改劇幾乎都是古裝劇？',
+ pts:['審查制度：2016 年《電視劇內容製作通則》將同性戀列為「不正常的性關係」，耽改劇只能用「知己／朋友」包裝。','國族話語：官媒以「國風」（古琴、古詩詞）框架讚揚《陳情令》，避談耽美題材。','產業條件：古裝片廠基礎設施（如橫店影視城）讓這類劇得以量產。'],
+ refl:['Welker 2022 太強調跨域與全球性，各地區的在地轉譯還不夠深刻。為什麼中國過審的耽改劇都是古裝劇？審查制度對耽美文學的影響，以及中國的古裝片廠基礎建設，都是促成這些劇能夠爆紅的基本前提。']},
+
+// ---- cluster 0: English-language BL studies
+{id:'wood2006', c:0, s:'board', label:'Wood 2006', au:'Andrea Wood', yr:2006,
+ ti:'“Straight” Women, Queer Texts: Boy-Love Manga and the Rise of a Global Counterpublic',
+ venue:'Women’s Studies Quarterly 34.1/2（〈全球與親密〉專號）, 2006, pp. 394–414. The Feminist Press at CUNY.',
+ links:[['JSTOR 搜尋','https://www.jstor.org/action/doBasicSearch?Query=%22Boy-Love+Manga+and+the+Rise+of+a+Global+Counterpublic%22']],
+ pts:[
+  '北美市場崛起：2004 年美國與加拿大漫畫總銷售額達 2.07 億美元（Memmott 2005）；Tokyopop 於 2003 年秋推出數部酷兒系列，把「男愛漫畫」（boy-love manga）引進美國市場。',
+  'yaoi 是帶反諷的縮寫：「沒有高潮、沒有笑點、沒有意義」（Schodt 1996）。',
+  'McLelland（2000a）主張日本與西方閱聽人接收同性戀文本的方式不同，必須採用文化特定的分析架構；Wood 認為 BL 在美國的人氣顯示這些差異並未構成欣賞障礙。',
+  '網路促成跨國粉絲之間的論述交流與文本流通，形成既具顛覆性、又根本屬於酷兒的「全球反公眾」（global counterpublic）。',
+  '主流媒體（如《洛杉磯時報》Solomon 2004）認為 BL 是以女性為對象的浪漫敘事，因此「本質上描繪異性戀關係」；學界與業界也普遍假設讀者是異性戀（Behr 2003；Kinsella 2000；Mizoguchi 2003；Thorn 2004）。',
+  '陰陽同體的美少年：引用 Sedgwick（1993: 8）的酷兒定義，說明 BL 從根本上拒絕對性別與性認同的單一化理解；角色身上也可能編碼了女同性戀慾望。',
+  '少年愛與 yaoi：異性戀中心主義認為「被插入」等於去權、女性化；BL 則在視覺上肯定插入與被插入雙方的愉悅，關係強調平等與互惠。日本還有「可逆」（reversible）的 yaoi 次類型（Nagaike 2003）。',
+  '因論述而結合的陌生人：同人誌、配對創作與掃譯本網絡。Mizoguchi（2003: 65）：yaoi 中的幻想、現實與再現彼此關聯，但關係從不透明。',
+  '反公眾（Warner 2002）：由另類的性情傾向結構而成，是「透過論述流通而連結起來的陌生人共同體」；角色克服恐懼擁抱愛戀，是一種「抵抗幻想」（fantasy of resistance）。'],
+ refl:['這篇發表於 2006 年，距今約 20 年，但證明了 BL 從千禧年後就是全球性的發展：日本作為輸出國，把 BL 散播到北美與歐洲。','BL 是不是異性戀女性的異性戀幻想？這篇早就回答了「不是」。它承接 90 年代的女性主義與酷兒理論轉向，說明性別、性傾向與性慾望本來就不是單一、線性、本質的。','文中引用了 Butler 2004《Undoing Gender》，記得要讀。']},
+
+{id:'welker2022', c:0, s:'board', label:'Welker 編 2022', au:'James Welker 編（神奈川大學）', yr:2022,
+ ti:'Queer Transfigurations: Boys Love Media in Asia（《酷兒流變：亞洲的男孩愛媒體》）',
+ venue:'University of Hawai‘i Press, 2022.',
+ links:[['JSTOR 專書頁','https://www.jstor.org/stable/j.ctv1xcxqw2']],
+ pts:['刻意使用「酷兒」一詞：BL 對慾望的描述本身就在反陽性中心的異性戀文化。','BL 與粉絲群的四個相互重疊的特徵：① 跨國且跨文化的媒體現象；② 動搖性別與性規範的有效工具；③ 與 LGBT(Q) 議題（包括政治）無法分離；④ BL 即是政治。','後記：非常正面的結語。'],
+ refl:['近年亞洲 BL 研究中最完整且前衛的著作：把 BL 定性為酷兒文類與政治的一環，強調跨地域性，並說明 BL 的傳播本身就是斷裂、再製、再傳播的。','只寫到 2020–2022，沒寫到 2025 年泰國同婚法案通過（BL 即政治最直接的證明），也沒寫到中國耽美的跨洋追捕，以及中國 BL 被封殺後轉向環太平洋發行的策略。','整本書有點太正向，也過於強調跨域與全球性，各地區的在地轉譯還不夠深。','談中國時沿用 Travis S. K. Kong 的研究，認為國家以「三不政策」隱性消音；但胡婷婷、梁戈的審查研究和後續刑事案件顯示，治理早已轉向實質的暴力控制。']},
+
+{id:'lin2022', c:0, s:'board', label:'Lin 2022（Ch.3）', au:'Xi Lin（林曦）', yr:2022,
+ ti:'Breaking the Structural Silence: The Sociological Function of Danmei Novels in Contemporary China',
+ venue:'收於 Welker 編, Queer Transfigurations, University of Hawai‘i Press, 2022, pp. 31–42.',
+ links:[['JSTOR','https://www.jstor.org/stable/j.ctv1xcxqw2.8']],
+ pts:['第三章：打破結構性沉默，討論耽美小說在當代中國的社會學功能。','耽美文類於 1990 年代末期進入中國，受日本 BL 漫畫與小說影響，經台灣、香港等轉運港口引進。'],
+ refl:['延伸問題：中國的古裝 BL 劇，能不能用「基礎設施」的概念研究它的在地轉譯？']},
+
+{id:'wang2022', c:0, s:'board', label:'王佩迪 2022', au:'Wang Peiti（王佩迪）', yr:2022,
+ ti:'Repression or Revolution?: On the Taiwanese BL Fan Community’s Reactions to the Same-Sex Marriage Legalization Movement',
+ venue:'收於 Welker 編, Queer Transfigurations, University of Hawai‘i Press, 2022, pp. 108+.',
+ links:[['JSTOR','https://www.jstor.org/stable/j.ctv1xcxqw2.14']],
+ pts:['壓抑或革命：台灣 BL 粉絲社群如何回應同性婚姻合法化運動。','研究方法：觀眾研究、問卷調查與訪談。'], refl:[]},
+
+{id:'ge2022', c:0, s:'board', label:'Ge 2022', au:'Liang Ge（梁戈，King’s College London）', yr:2022,
+ ti:'Dual Ambivalence: The Untamed Girls as a Counterpublic',
+ venue:'Media, Culture & Society 44.5, 2022, pp. 1021–33（SSCI）.',
+ links:[['DOI','https://doi.org/10.1177/01634437221104713']],
+ pts:['雙重矛盾：作為反公眾的「陳情女孩」。','耽改劇把男性角色的親密關係詮釋為「朋友」或知己，讓耽美粉絲能一邊觀看改編作品，一邊主動想像並享受其中的同性情慾張力（Hu 等 2024 引用）。'],
+ refl:['筆記內容待補。可以和 Wood 2006 的「全球反公眾」對照：反公眾概念從全球尺度落到中國在地。']},
+
+{id:'mclelland2000', c:0, s:'cited', label:'McLelland 2000', au:'Mark McLelland', yr:2000,
+ ti:'No Climax, No Point, No Meaning? Japanese Women’s Boy-Love Sites on the Internet',
+ venue:'Journal of Communication Inquiry 24.3, 2000.（Wood 2006 引用為 2000a）',
+ pts:['主張日本與西方閱聽人在接收同性戀文本的方式上有明確差異，需要文化特定的分析架構。','描述 BL 角色以少女漫畫風格繪製：陰陽同體、修長、大眼、長髮。'], refl:[]},
+{id:'mizoguchi2003', c:0, s:'cited', label:'Mizoguchi 2003', au:'Akiko Mizoguchi（溝口彰子）', yr:2003,
+ ti:'Male-Male Romance by and for Women in Japan: A History and the Subgenres of Yaoi Fictions',
+ venue:'U.S.-Japan Women’s Journal 25, 2003.（Wood 2006 引用）',
+ pts:['yaoi 文本中，幻想、現實與再現總是相互關聯，但關係從不透明（2003: 65）。'], refl:[]},
+{id:'nagaike2003', c:0, s:'cited', label:'Nagaike 2003', au:'Kazumi Nagaike', yr:2003,
+ ti:'Perverse Sexualities, Perversive Desires: Representations of Female Fantasies and Yaoi Manga as Pornography Directed at Women',
+ venue:'U.S.-Japan Women’s Journal 25, 2003.（Wood 2006 引用）',
+ pts:['提出「可逆」（reversible）yaoi 次類型：不在攻與受之間劃界（2003: 88）。'], refl:[]},
+{id:'levi2010', c:0, s:'suggest', label:'Levi 等編 2010', au:'Antonia Levi, Mark McHarry & Dru Pagliassotti 編', yr:2010,
+ ti:'Boys’ Love Manga: Essays on the Sexual Ambiguity and Cross-Cultural Fandom of the Genre',
+ venue:'McFarland, 2010.', pts:['第一波英語圈 BL 研究的重要論文集，聚焦性曖昧與跨文化粉絲。'], refl:[]},
+{id:'mclelland2015', c:0, s:'suggest', label:'McLelland 等編 2015', au:'Mark McLelland, Kazumi Nagaike, Katsuhiko Suganuma & James Welker 編', yr:2015,
+ ti:'Boys Love Manga and Beyond: History, Culture, and Community in Japan',
+ venue:'University Press of Mississippi, 2015.', pts:['Welker 2022 的前一本論文集，奠定日本 BL 的歷史與社群研究。'], refl:[]},
+{id:'yangxu2016', c:0, s:'cited', label:'Yang & Xu 2016', au:'Ling Yang & Yanrui Xu', yr:2016,
+ ti:'Danmei, Xianqing, and the Making of a Queer Online Public Sphere in China',
+ venue:'Communication and the Public 1.2, 2016.（Hu 等 2024 引用：晉江自我審查）',
+ pts:['晉江禁止「脖子以下」的身體描寫，自我審查比政府要求更嚴格。','耽美作為中國的酷兒網路公共領域。'], refl:[]},
+{id:'zhang2016', c:0, s:'suggest', label:'Zhang 2016', au:'Chunyu Zhang', yr:2016,
+ ti:'Loving Boys Twice as Much: Chinese Women’s Paradoxical Fandom of “Boys’ Love” Fiction',
+ venue:'Women’s Studies in Communication 39.3, 2016.', pts:['中國女性耽美迷的矛盾處境，是早期把中國耽美帶進英語學界的研究。'], refl:[]},
+
+// ---- cluster 1: Chinese censorship & state discourse
+{id:'hu2024', c:1, s:'board', label:'Hu, Ge & Wang 2024', au:'胡婷婷（Tingting Hu）、梁戈（Liang Ge）、王悅（Cathy Yue Wang）', yr:2024,
+ ti:'A State Against Boys’ Love? Reviewing the Trajectory of Censorship over Danmei（國家反對男同性愛？回顧中國耽美審查軌跡與演變）',
+ venue:'Continuum: Journal of Media & Cultural Studies 38.2, 2024, pp. 229–38. Routledge／CSAA 官方期刊（SSCI、AHCI）.',
+ links:[['DOI','https://doi.org/10.1080/10304312.2024.2357335']],
+ pts:[
+  '分期：2004–2015｜2016–2020｜2021 至今。分類原則：作者群的檔案研究。審查除了毫不留情的打壓，也助長「輕視耽美文化」的媒體話語。',
+  '2004–2015 污名化為淫穢物：2004 年《互聯網站禁止傳播淫穢、色情等不良信息自律規範》首次在國家級文件中把同性戀宣稱為淫穢、把男男性愛場景歸為「性變態」。2011 年鄭州查封耽美網站、逮捕創辦人與年輕女性寫手。2014 年全國「淨網／掃黃打非」行動：百度封鎖耽美吧、腐女吧；晉江把「耽美」頻道改名為「純愛」，並禁止「脖子以下」的描寫（Yang and Xu 2016）。',
+  '2016–2020 網劇興起與打擊「非法」出版：2016 年 3 月 2 日《電視劇內容製作通則》把同性戀列為「不正常的性關係與性行為」；耽改劇改以「朋友」包裝（Ge 2022）。業餘作者「天一」「深海先生」因無書號出版被判刑；粉絲社群內的檢舉機制導致作者被捕或作品被封；《魔道祖師》等作品遭鎖文。',
+  '2021 至今：官媒配合「清朗行動」，打擊耽改劇並建立反耽美的媒體話語。',
+  '治理策略是讓耽美「隱形化」：下架耽改劇、屏蔽小說、刪除社群討論，最終目的是維繫異性戀父權的社會家庭體系。審查重心從網路文學轉向網絡劇。'],
+ refl:['只寫到 2021 年廣電總局的禁令，沒有寫到 2024 年的跨洋追捕；但非常仔細地爬梳了 2004–2021 年各媒介的審查方法與動態。','中國 1997 年除罪化同性戀、2001 年從精神疾病名單移除，但對 LGBTQ 媒體始終態度曖昧。','2004 年的行內規約，是否像海斯法典？需要再細部釐清。','《魔道祖師》被鎖文「至今未開放」：我的筆記寫「有開放了」，需要確認。']},
+
+{id:'hu2023', c:1, s:'board', label:'Hu 等 2023：陽剛危機', au:'胡婷婷、梁戈、Ziyao Chen、Xu Xia', yr:2023,
+ ti:'Masculinity in Crisis? Reticent/Han-xu Politics against Danmei and Male Effeminacy（陽剛之氣危機？反對耽美與男性女性化的含蓄政治）',
+ venue:'期刊出處待補。',
+ pts:[
+  '研究問題：與過去相比，對男性女性化與耽美的權威監管有什麼變化？當局試圖壓制到什麼程度？這種政策變化如何在社會政治話語中被解讀？',
+  '方法：對官方法規和官媒專題文章做批判性話語分析。主張含蓄政治是黨國回應「陽剛之氣危機」的戰略。',
+  '《人民日報》海外版 2019 年 6 月 28 日（《陳情令》首播隔天）刊出〈《陳情令》：書寫國風之美〉，強調古琴、古詩詞並連結民族主義情緒，完全不提耽美題材。',
+  '「陽剛之氣危機」被歸因於流行文化中柔性陽剛的盛行，被視為國家實力衰退的象徵（Song 2021），引發「恐娘症」。',
+  '文獻回顧：2000 年代以後的中國陽剛論述，包括 ① 柔性陽剛與軟實力；② 西方化與現代化；③ 富裕型與女性化陽剛的類型；④ 新型陽剛與國際化的協商（Louie 2014）。',
+  '理論框架：劉人鵬、丁乃非的含蓄政治。'],
+ refl:['和 Sara Ahmed《The Cultural Politics of Emotion》導論高度相似：把國家想像成需要保護、不能溫柔、否則會被攻擊的女性身體。可以思考兩者的關聯：國家的性別焦慮。']},
+
+{id:'ng2023', c:1, s:'board', label:'Ng & Li 2023：國風', au:'Eve Ng（Ohio University）、Xiaomeng Li（上海外國語大學）', yr:2023,
+ ti:'Brand Nohomonationalism: Guofeng (“National Style”) Framings of Boys’ Love Television Series in China',
+ venue:'Asian Studies Review 47.3, 2023, pp. 613–30.',
+ links:[['DOI','https://doi.org/10.1080/10357823.2022.2142933']],
+ pts:['中國政府對耽美的另一種包裝：國風。用國族風格框架耽改劇，同時抹去同性內容。'], refl:['和 Puar 的「同性戀國族主義」形成對照：不是「對同志友善」的國族主義，而是「去同志化」的國族品牌。']},
+
+{id:'kong', c:1, s:'cited', label:'Kong：隱性消音', au:'Travis S. K. Kong', yr:2011,
+ ti:'Chinese Male Homosexualities: Memba, Tongzhi and Golden Boy',
+ venue:'Routledge, 2011.（白板記為 2010；Welker 2022 沿用其論點）',
+ pts:['中國國家對 LGBTQ 的管理是維持隱性、不可見：「三不政策」（不支持、不反對、不提倡）；透過官媒禁止媒體討論酷兒群體。'],
+ refl:['我的批評：胡婷婷、梁戈的審查研究顯示，中國約 2010 年前後就把「同性戀」明列為被禁止的內容，並非忽略式管理；後續刑事案件更證明治理已從隱性消音轉向實質暴力控制（包括判刑）。']},
+
+{id:'gap', c:1, s:'gap', label:'2021 年後（文獻空白）', ti:'2021 年以後的發展：英語圈文獻尚未涵蓋',
+ pts:['2024 年對耽美作者的跨境追捕。','2025 年泰國同婚法案生效：BL 即政治最直接的證明。','中國 BL 被封殺後轉向環太平洋發行的策略。'],
+ refl:['這是我的研究可以補上的時間缺口，但目前缺學術文獻，需要和老師討論能否用新聞、判決與平台公告當一手材料。']},
+
+// ---- cluster 2: queer theory
+{id:'foucault1976', c:2, s:'board', label:'Foucault 1976', au:'Michel Foucault', yr:1976, ti:'The History of Sexuality, Vol. 1（《性史》第一卷）', venue:'',
+ pts:['理論源頭：「同性戀」不是永恆的生理本質，而是 19 世紀醫學與精神病學的論述建構；性是權力運作的密集節點。'], refl:[]},
+{id:'rich1980', c:2, s:'board', label:'Rich 1980', au:'Adrienne Rich', yr:1980, ti:'Compulsory Heterosexuality and Lesbian Existence（〈強制異性戀與女同性戀存在〉）', venue:'',
+ pts:['異性戀不是自然選擇，而是迫使女性依附男性的政治制度；提出「女同性戀連續體」。'], refl:[]},
+{id:'rubin1984', c:2, s:'board', label:'Rubin 1984', au:'Gayle Rubin', yr:1984, ti:'Thinking Sex（〈思考性〉）', venue:'',
+ pts:['性與性別必須分開分析；批判「魅力圈」把非生殖、非一對一的性實踐妖魔化。'], refl:[]},
+{id:'butler1990', c:2, s:'board', label:'Butler 1990', au:'Judith Butler', yr:1990, ti:'Gender Trouble（《性別麻煩》）', venue:'',
+ pts:['性別操演性：性別沒有內在核心，而是透過重複的身體展演與模仿建構出來的效果。'], refl:[]},
+{id:'sedgwick1990', c:2, s:'board', label:'Sedgwick 1990', au:'Eve Kosofsky Sedgwick', yr:1990, ti:'Epistemology of the Closet（《衣櫃的認識論》）', venue:'',
+ pts:['現代西方文化的核心矛盾建立在同性戀／異性戀二元對立上；「衣櫃」是支配知識、秘密與無知的認識論結構。'], refl:[]},
+{id:'delauretis1991', c:2, s:'board', label:'de Lauretis 1991', au:'Teresa de Lauretis', yr:1991, ti:'differences 期刊專號導言', venue:'',
+ pts:['首次在學術場域系統性使用「酷兒理論」一詞，對抗男女同性戀研究趨向同化與本質化。'], refl:[]},
+{id:'sedgwick1993', c:2, s:'board', label:'Sedgwick 1993', au:'Eve Kosofsky Sedgwick', yr:1993, ti:'Tendencies', venue:'Duke University Press, 1993.',
+ pts:['酷兒的定義：性別與性傾向的構成元素無法整齊對齊時，所產生的「縫隙、重疊、不和諧與共鳴」（1993: 8）。','從「定義身分」轉向「流動的關係網」；從認識論轉向情感與展演（羞恥感）；書寫形式的酷兒化。'],
+ refl:['Wood 2006 使用的就是 Sedgwick 這本書的酷兒定義。']},
+{id:'warner2002', c:2, s:'cited', label:'Warner 2002', au:'Michael Warner', yr:2002, ti:'Publics and Counterpublics', venue:'Zone Books, 2002.（Wood 2006 引用）',
+ pts:['反公眾的論述交流「由另類的性情傾向或規約所結構」（2002: 56–57）；公眾是「透過論述流通而連結起來的陌生人共同體」（2002: 74, 86）。'], refl:[]},
+{id:'sedgwick2003', c:2, s:'board', label:'Sedgwick 2003', au:'Eve Kosofsky Sedgwick', yr:2003, ti:'Touching Feeling', venue:'',
+ pts:['情感轉向：從「偏執式閱讀」轉向「修復式閱讀」，關注酷兒如何在敵意世界中尋找快樂與生存資源。'], refl:[]},
+{id:'butler2004', c:2, s:'cited', label:'Butler 2004（待讀）', au:'Judith Butler', yr:2004, ti:'Undoing Gender（《解構性別》）', venue:'Routledge, 2004.（Wood 2006 引用）',
+ pts:['待讀。'], refl:['記得閱讀這本書。']},
+{id:'puar2007', c:2, s:'board', label:'Puar 2007', au:'Jasbir Puar', yr:2007, ti:'Terrorist Assemblages', venue:'',
+ pts:['同性戀國族主義：西方國家利用「對同志友善」作為道德優越，合理化對伊斯蘭世界與移民的排斥。'], refl:[]},
+
+// ---- cluster 3: masculinity & affect
+{id:'connell', c:3, s:'board', label:'Connell：霸權陽剛', au:'R. W. Connell', yr:1995, ti:'Masculinities；Hegemonic Masculinity: Rethinking the Concept（與 Messerschmidt 合著, 2005）', venue:'白板記為 Connell 1996，請核對。',
+ pts:['霸權陽剛氣質與國家權力相互支持。'], refl:['理論文獻待補充。']},
+{id:'louie1994', c:3, s:'board', label:'Louie & Edwards 1994', au:'Kam Louie & Louise Edwards', yr:1994, ti:'Chinese Masculinity: Theorizing Wen and Wu', venue:'',
+ pts:['中國的特殊陽剛之氣：文武合一範式。'], refl:[]},
+{id:'song2004', c:3, s:'board', label:'Song 2004', au:'Geng Song（宋耕）', yr:2004, ti:'The Fragile Scholar: Power and Masculinity in Chinese Culture', venue:'',
+ pts:['陽剛氣質成為證明男性統治合理性的意識形態。Song 2021 也被 Hu 等 2023 用來說明「陽剛之氣危機」。'], refl:[]},
+{id:'kimmel1996', c:3, s:'board', label:'Kimmel 1996', au:'Michael Kimmel', yr:1996, ti:'Manhood in America', venue:'', pts:['陽剛氣質處於不斷變化的狀態。'], refl:[]},
+{id:'bridges2014', c:3, s:'board', label:'Bridges & Pascoe 2014', au:'Tristan Bridges & C. J. Pascoe', yr:2014, ti:'Hybrid Masculinities', venue:'Sociology Compass, 2014.',
+ pts:['混合陽剛：男性選擇性地納入與邊緣化、從屬陽剛及女性氣質相關的表演與身分元素（2014: 246）。'], refl:[]},
+{id:'liuding', c:3, s:'board', label:'劉人鵬、丁乃非：含蓄政治', au:'劉人鵬、丁乃非', yr:1998, ti:'罔兩問景：含蓄美學與酷兒政略（英文版 Reticent Poetics, Queer Politics, 2005）', venue:'',
+ pts:['Hu 等 2023 的理論框架：以含蓄、不明說的方式讓酷兒存在保持不可見。'], refl:[]},
+{id:'ahmed2004', c:3, s:'board', label:'Ahmed 2004', au:'Sara Ahmed', yr:2004, ti:'The Cultural Politics of Emotion', venue:'',
+ pts:['導論把國家想像成需要保護、不可溫柔、否則會被攻擊的女性身體（feel your way）。'], refl:['可以和「陽剛之氣危機」與「恐娘症」對照：國家的性別焦慮。']},
+
+// ---- cluster 4: infrastructure
+{id:'infra', c:4, s:'board', label:'基礎設施理論', ti:'基礎設施理論：人類學／其他', pts:['白板卡片內容待補。也有「基礎設施與社會複雜性」一張卡片。'], refl:['想問：中國的古裝 BL 劇，能不能用基礎設施的概念研究它的在地轉譯？']},
+{id:'hengdian', c:4, s:'board', label:'橫店影視城', ti:'基礎設施：大片廠＿橫店影視城', pts:['白板卡片內容待補。','另有「橫店的影視城研究＿觀光導向的研究」：現有研究多從觀光切入。'], refl:[]},
+{id:'studio', c:4, s:'board', label:'中國片廠研究', ti:'中國片廠研究：過去與現在', pts:['白板卡片內容待補。'], refl:[]},
+{id:'larkin2013', c:4, s:'suggest', label:'Larkin 2013', au:'Brian Larkin', yr:2013, ti:'The Politics and Poetics of Infrastructure', venue:'Annual Review of Anthropology 42, 2013.',
+ links:[['DOI','https://doi.org/10.1146/annurev-anthro-092412-155522']],
+ pts:['人類學取向的基礎設施理論經典回顧：基礎設施同時是技術系統，也是承載政治與美學的形式。'], refl:[]},
+{id:'parks2015', c:4, s:'suggest', label:'Parks & Starosielski 2015', au:'Lisa Parks & Nicole Starosielski 編', yr:2015, ti:'Signal Traffic: Critical Studies of Media Infrastructures', venue:'University of Illinois Press, 2015.',
+ pts:['媒體研究取向的基礎設施研究，關注媒體流通背後的物質條件。'], refl:[]}
+];
+
+const E = [
+ ['wood2006','sedgwick1993','t','使用 Sedgwick 的酷兒定義'],
+ ['wood2006','warner2002','t','「全球反公眾」的理論來源'],
+ ['wood2006','butler2004','c','引用《Undoing Gender》'],
+ ['wood2006','mclelland2000','c','引用並反駁：文化接收差異'],
+ ['wood2006','mizoguchi2003','c','引用：幻想與現實的關係'],
+ ['wood2006','nagaike2003','c','引用：可逆 yaoi'],
+ ['ge2022','warner2002','t','反公眾'],
+ ['ge2022','wood2006','m','反公眾概念：從全球落到中國在地'],
+ ['welker2022','wood2006','m','延續 BL 跨國性的論述'],
+ ['lin2022','welker2022','c','收錄於'],
+ ['wang2022','welker2022','c','收錄於'],
+ ['mclelland2015','welker2022','c','同一編者的前一本論文集'],
+ ['levi2010','wood2006','c','同一波英語圈 BL 研究'],
+ ['zhang2016','yangxu2016','c','2016 年中國耽美進入英語學界'],
+ ['welker2022','kong','c','沿用「隱性消音」說'],
+ ['hu2024','kong','m','我的批評：審查史反證隱性消音說'],
+ ['hu2024','hu2023','c','同一作者群延續'],
+ ['hu2024','yangxu2016','c','引用：晉江自我審查'],
+ ['hu2024','ge2022','c','引用：耽改劇的「朋友」包裝'],
+ ['hu2023','liuding','t','理論框架：含蓄政治'],
+ ['hu2023','connell','t','霸權陽剛氣質'],
+ ['hu2023','song2004','t','陽剛與統治的意識形態'],
+ ['hu2023','louie1994','t','文武範式'],
+ ['hu2023','bridges2014','t','混合陽剛'],
+ ['hu2023','kimmel1996','t','陽剛的流動性'],
+ ['hu2023','ahmed2004','m','我的連結：國家的性別焦慮'],
+ ['ng2023','puar2007','t','改寫同性戀國族主義'],
+ ['ng2023','hu2023','m','人民日報海外版的「國風」框架'],
+ ['gap','welker2022','m','書中未涵蓋'],
+ ['gap','hu2024','m','只寫到 2021 年'],
+ ['sedgwick1990','sedgwick1993','t','延伸'],
+ ['sedgwick1993','sedgwick2003','t','後期轉向：修復式閱讀'],
+ ['foucault1976','butler1990','t','論述建構'],
+ ['rubin1984','sedgwick1990','t','性與性別分開分析'],
+ ['rich1980','butler1990','t','異性戀作為制度'],
+ ['delauretis1991','sedgwick1993','t','酷兒理論的命名'],
+ ['butler1990','sedgwick1993','t','操演性 × 羞恥'],
+ ['butler1990','butler2004','t','延伸'],
+ ['ahmed2004','sedgwick2003','t','情感轉向'],
+ ['infra','larkin2013','t','人類學取向（建議）'],
+ ['infra','parks2015','t','媒體研究取向（建議）'],
+ ['infra','hengdian','t','研究對象'],
+ ['hengdian','studio','t','片廠史'],
+ ['lin2022','infra','m','我的問題：能否用基礎設施研究在地轉譯'],
+ ['rq','hu2024','r','審查：為什麼只能古裝'],
+ ['rq','ng2023','r','國風包裝'],
+ ['rq','hengdian','r','片廠產業條件'],
+ ['rq','welker2022','m','在地轉譯不足'],
+ ['rq','gap','r','時間缺口'],
+ ['rq','ge2022','r','粉絲如何閱讀']
+];
+
+// ---------- graph setup
+const byId = Object.fromEntries(N.map(n=>[n.id,n]));
+const edges = E.map(([a,b,t,l])=>({a:byId[a],b:byId[b],t,l}));
+N.forEach(n=>n.nb=[]);
+edges.forEach(e=>{e.a.nb.push({n:e.b,e});e.b.nb.push({n:e.a,e});});
+
+const R = [{x:-290,y:-170},{x:280,y:-160},{x:-310,y:180},{x:310,y:190},{x:0,y:260}];
+let seed = 7; const rnd=()=>{seed=(seed*16807)%2147483647;return seed/2147483647;};
+N.forEach(n=>{
+  if(n.c<0){n.x=0;n.y=-20;n.fixed=true;}
+  else{n.x=R[n.c].x+(rnd()-.5)*120;n.y=R[n.c].y+(rnd()-.5)*120;}
+  n.vx=0;n.vy=0;
+});
+function tick(alpha){
+  for(let i=0;i<N.length;i++)for(let j=i+1;j<N.length;j++){
+    const a=N[i],b=N[j];let dx=b.x-a.x,dy=b.y-a.y;let d2=dx*dx+dy*dy;if(d2<1){dx=rnd()-.5;dy=rnd()-.5;d2=1;}
+    if(d2>122500)continue;
+    const f=5200*alpha/Math.max(d2,500),d=Math.sqrt(d2);
+    const fx=dx/d*f,fy=dy/d*f;a.vx-=fx;a.vy-=fy;b.vx+=fx;b.vy+=fy;
+  }
+  edges.forEach(e=>{
+    const a=e.a,b=e.b,dx=b.x-a.x,dy=b.y-a.y,d=Math.sqrt(dx*dx+dy*dy)||1;
+    const L=a.c===b.c?100:180,k=(d-L)/d*.035*alpha;
+    a.vx+=dx*k;a.vy+=dy*k;b.vx-=dx*k;b.vy-=dy*k;
+  });
+  N.forEach(n=>{
+    if(n.c>=0){n.vx+=(R[n.c].x-n.x)*.012*alpha;n.vy+=(R[n.c].y-n.y)*.012*alpha;}
+    if(n.fixed||n.drag){n.vx=n.vy=0;return;}
+    n.vx*=.8;n.vy*=.8;n.x+=n.vx;n.y+=n.vy;
+  });
+}
+for(let i=0;i<500;i++)tick(1-i/600);
+
+// ---------- render
+const NS='http://www.w3.org/2000/svg';
+const el=(t,a={},p)=>{const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);if(p)p.appendChild(e);return e;};
+const svg=document.getElementById('svg'),vp=document.getElementById('viewport');
+const gH=document.getElementById('halos'),gE=document.getElementById('edges'),gN=document.getElementById('nodes'),gG=document.getElementById('gradients');
+const col=c=>c<0?'var(--text)':`var(--c${c})`;
+function shapePath(shape,r){
+  switch(shape){
+    case 'square':return `M${-r*.88},${-r*.88}h${r*1.76}v${r*1.76}h${-r*1.76}z`;
+    case 'diamond':return `M0,${-r*1.2}L${r*1.2},0L0,${r*1.2}L${-r*1.2},0z`;
+    case 'triangle':return `M0,${-r*1.2}L${r*1.1},${r*.8}L${-r*1.1},${r*.8}z`;
+    case 'hex':{let p='';for(let i=0;i<6;i++){const a=Math.PI/3*i-Math.PI/2;p+=(i?'L':'M')+(r*1.08*Math.cos(a)).toFixed(2)+','+(r*1.08*Math.sin(a)).toFixed(2);}return p+'z';}
+    case 'star':{let p='';for(let i=0;i<10;i++){const rr=i%2?r*.5:r*1.25,a=Math.PI/5*i-Math.PI/2;p+=(i?'L':'M')+(rr*Math.cos(a)).toFixed(2)+','+(rr*Math.sin(a)).toFixed(2);}return p+'z';}
+    default:return `M${r},0A${r},${r} 0 1,1 ${-r},0A${r},${r} 0 1,1 ${r},0z`;
+  }
+}
+CL.forEach((c,i)=>{
+  const g=el('radialGradient',{id:'hg'+i},gG);
+  el('stop',{offset:'0%',style:`stop-color:var(--c${i});stop-opacity:var(--halo)`},g);
+  el('stop',{offset:'100%',style:`stop-color:var(--c${i});stop-opacity:0`},g);
+});
+const halos=CL.map((c,i)=>el('ellipse',{fill:`url(#hg${i})`},gH));
+edges.forEach(e=>{e.el=el('line',{class:'edge'+(e.t==='m'?' mine':'')+(e.t==='r'?' rq':'')},gE);});
+N.forEach(n=>{
+  const shape=n.c<0?'star':CL[n.c].shape;
+  const r=n.c<0?13:(n.s==='board'||n.s==='gap'?9:7.5);
+  n.r=r;
+  const g=el('g',{class:'node'+(n.s==='cited'||n.s==='suggest'?' ext':''),tabindex:0,role:'button','aria-label':(n.label||'')},gN);
+  el('path',{class:'ring',d:shapePath('circle',r+6)},g);
+  const m=el('path',{class:'mark',d:shapePath(shape,r)},g);
+  m.style.fill=col(n.c);
+  if(n.c<0)m.style.fill='var(--accent)';
+  if(n.s==='cited'||n.s==='suggest'){m.style.stroke=col(n.c);}
+  const t=el('text',{y:r+14,'text-anchor':'middle'},g);t.textContent=n.label;
+  if(n.c<0){t.style.fontWeight='700';t.style.fontSize='13px';}
+  n.el=g;
+});
+function draw(){
+  edges.forEach(e=>{e.el.setAttribute('x1',e.a.x);e.el.setAttribute('y1',e.a.y);e.el.setAttribute('x2',e.b.x);e.el.setAttribute('y2',e.b.y);});
+  N.forEach(n=>n.el.setAttribute('transform',`translate(${n.x.toFixed(1)},${n.y.toFixed(1)})`));
+  CL.forEach((c,i)=>{
+    const ms=N.filter(n=>n.c===i&&!hidden.has(i));const h=halos[i];
+    if(!ms.length){h.setAttribute('rx',0);h.setAttribute('ry',0);return;}
+    const cx=ms.reduce((s,n)=>s+n.x,0)/ms.length,cy=ms.reduce((s,n)=>s+n.y,0)/ms.length;
+    const sx=Math.max(...ms.map(n=>Math.abs(n.x-cx))),sy=Math.max(...ms.map(n=>Math.abs(n.y-cy)));
+    h.setAttribute('cx',cx);h.setAttribute('cy',cy);h.setAttribute('rx',sx+90);h.setAttribute('ry',sy+80);
+  });
+}
+
+// ---------- view transform
+let view={k:1,x:0,y:0};
+const applyView=()=>vp.setAttribute('transform',`translate(${view.x},${view.y}) scale(${view.k})`);
+function svgPt(ev){const p=svg.createSVGPoint();p.x=ev.clientX;p.y=ev.clientY;return p.matrixTransform(svg.getScreenCTM().inverse());}
+function worldPt(ev){const p=svgPt(ev);return{x:(p.x-view.x)/view.k,y:(p.y-view.y)/view.k};}
+function zoomAt(f,px=0,py=0){const k=Math.min(3,Math.max(.4,view.k*f));view.x=px-(px-view.x)*k/view.k;view.y=py-(py-view.y)*k/view.k;view.k=k;applyView();}
+svg.addEventListener('wheel',ev=>{ev.preventDefault();const p=svgPt(ev);zoomAt(ev.deltaY<0?1.12:1/1.12,p.x,p.y);},{passive:false});
+document.getElementById('zin').onclick=()=>zoomAt(1.2);
+document.getElementById('zout').onclick=()=>zoomAt(1/1.2);
+document.getElementById('zreset').onclick=()=>{view={k:1,x:0,y:0};applyView();};
+
+// ---------- animation
+let alpha=0,raf=null;
+function kick(a=.35){alpha=Math.max(alpha,a);if(!raf)raf=requestAnimationFrame(loop);}
+function loop(){tick(alpha);draw();alpha*=.96;if(alpha>.01)raf=requestAnimationFrame(loop);else raf=null;}
+
+// ---------- interaction
+let drag=null,pan=null;
+N.forEach(n=>{
+  n.el.addEventListener('pointerdown',ev=>{ev.stopPropagation();try{n.el.setPointerCapture(ev.pointerId)}catch(_){};drag={n,sx:ev.clientX,sy:ev.clientY,moved:false};});
+  n.el.addEventListener('pointermove',ev=>{
+    if(drag&&drag.n===n){
+      if(Math.hypot(ev.clientX-drag.sx,ev.clientY-drag.sy)>4)drag.moved=true;
+      if(drag.moved){const w=worldPt(ev);n.x=w.x;n.y=w.y;n.drag=true;hideTip();kick(.3);}
+    } else if(!drag&&!pan) showTip(n,ev);
+  });
+  n.el.addEventListener('pointerup',()=>{if(drag&&drag.n===n){n.drag=false;if(!drag.moved)select(n);drag=null;}});
+  n.el.addEventListener('pointerenter',ev=>{if(!drag&&!pan){highlight(n);showTip(n,ev);}});
+  n.el.addEventListener('pointerleave',()=>{if(!drag){highlight(selected);hideTip();}});
+  n.el.addEventListener('keydown',ev=>{if(ev.key==='Enter'||ev.key===' '){ev.preventDefault();select(n);}});
+});
+svg.addEventListener('pointerdown',ev=>{pan={sx:ev.clientX,sy:ev.clientY,vx:view.x,vy:view.y,moved:false};try{svg.setPointerCapture(ev.pointerId)}catch(_){};svg.classList.add('panning');});
+svg.addEventListener('pointermove',ev=>{if(!pan)return;const r=svg.getBoundingClientRect(),s=1000/r.width;const dx=(ev.clientX-pan.sx),dy=(ev.clientY-pan.sy);if(Math.hypot(dx,dy)>3)pan.moved=true;view.x=pan.vx+dx*s;view.y=pan.vy+dy*s;applyView();});
+svg.addEventListener('pointerup',()=>{if(pan&&!pan.moved){select(null);}pan=null;svg.classList.remove('panning');});
+
+const tip=document.getElementById('tip'),stage=document.getElementById('stage');
+function showTip(n,ev){
+  const r=stage.getBoundingClientRect();
+  tip.innerHTML=`<b>${esc(n.label)}</b>${esc(n.ti||'')}${n.yr?` · ${n.yr}`:''}<br><span style="color:var(--text-2)">${n.c<0?'研究問題':esc(CL[n.c].name)} · ${STATUS[n.s]}</span>`;
+  tip.style.display='block';
+  let x=ev.clientX-r.left+14,y=ev.clientY-r.top+14;
+  if(x+290>r.width)x=ev.clientX-r.left-294;if(y+90>r.height)y=ev.clientY-r.top-90;
+  tip.style.left=x+'px';tip.style.top=y+'px';
+}
+function hideTip(){tip.style.display='none';}
+function esc(s){return String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));}
+
+let selected=null;
+function highlight(n){
+  N.forEach(m=>m.el.classList.remove('hl'));edges.forEach(e=>e.el.classList.remove('hl'));
+  if(!n){if(!searchSet)svg.classList.remove('dim');else applySearch();return;}
+  svg.classList.add('dim');n.el.classList.add('hl');
+  n.nb.forEach(({n:m,e})=>{m.el.classList.add('hl');e.el.classList.add('hl');});
+}
+function select(n){
+  if(selected)selected.el.classList.remove('sel');
+  selected=n;if(n)n.el.classList.add('sel');
+  highlight(n);renderPanel(n);
+}
+
+// ---------- panel
+const panel=document.getElementById('panel');
+function renderPanel(n){
+  if(!n){
+    panel.innerHTML=`<span class="badge board">使用說明</span><h3>點選星點查看文獻詳情</h3>
+    <p class="meta">每個星點是一篇文獻或一個概念，五團星雲是五個主題群組。中央的星形是研究問題。</p>
+    <h4>群組</h4><ul style="list-style:none;padding:0">${CL.map((c,i)=>`<li><span class="sw" style="background:var(--c${i})"></span> ${c.name}（${N.filter(m=>m.c===i).length}）</li>`).join('')}</ul>
+    <h4>建議先看</h4>${['wood2006','welker2022','hu2024','hu2023','rq'].map(id=>relRow(byId[id],'')).join('')}`;
+    bindRel();return;
+  }
+  const links=(n.links||[]).slice();
+  if(n.au&&n.c!==2&&n.c!==3)links.push(['Google Scholar','https://scholar.google.com/scholar?q='+encodeURIComponent(n.ti.replace(/（.*?）/g,''))]);
+  else if(n.au)links.push(['Google Scholar','https://scholar.google.com/scholar?q='+encodeURIComponent((n.au+' '+n.ti).replace(/（.*?）/g,''))]);
+  panel.innerHTML=`
+   <span class="badge ${n.s==='board'?'board':''}">${STATUS[n.s]}</span><span class="badge">${n.c<0?'核心':esc(CL[n.c].name)}</span>
+   <h3>${esc(n.ti||n.label)}</h3>
+   <div class="meta">${n.au?esc(n.au):''}${n.yr?` · ${n.yr}`:''}</div>
+   ${n.venue?`<div class="cite">${esc(n.venue)}</div>`:''}
+   ${links.length?`<h4>全文與出處連結</h4><div class="links">${links.map(([t,u])=>`<a href="${u}" target="_blank" rel="noopener">${esc(t)} ↗</a>`).join('')}</div>`:''}
+   ${n.pts&&n.pts.length?`<h4>重點筆記</h4><ul>${n.pts.map(p=>`<li>${esc(p)}</li>`).join('')}</ul>`:''}
+   ${n.refl&&n.refl.length?`<h4>我的反思</h4><ul class="refl">${n.refl.map(p=>`<li>${esc(p)}</li>`).join('')}</ul>`:''}
+   ${n.nb.length?`<h4>關聯（${n.nb.length}）</h4>${n.nb.map(({n:m,e})=>relRow(m,e.l,e.t)).join('')}`:''}`;
+  bindRel();panel.scrollTop=0;
+}
+function relRow(m,label,t){
+  const c=m.c<0?'var(--accent)':`var(--c${m.c})`;
+  return `<div class="rel" data-id="${m.id}"><span class="sw" style="background:${c}"></span><div><span class="rn">${esc(m.label)}</span>${label?` <span class="rt">${t==='m'?'· 我的觀點：':'· '}${esc(label)}</span>`:''}</div></div>`;
+}
+function bindRel(){panel.querySelectorAll('.rel').forEach(r=>r.onclick=()=>select(byId[r.dataset.id]));}
+
+// ---------- legend
+const hidden=new Set();
+const legend=document.getElementById('legend');
+CL.forEach((c,i)=>{
+  const b=document.createElement('button');b.type='button';b.className='lg';b.setAttribute('aria-pressed','true');
+  b.innerHTML=`<svg viewBox="-9 -9 18 18"><path d="${shapePath(c.shape,6)}" style="fill:var(--c${i})"/></svg>${c.name}`;
+  b.onclick=()=>{
+    if(hidden.has(i))hidden.delete(i);else hidden.add(i);
+    b.setAttribute('aria-pressed',!hidden.has(i));
+    N.forEach(n=>{if(n.c===i)n.el.style.display=hidden.has(i)?'none':'';});
+    edges.forEach(e=>{e.el.style.display=(hidden.has(e.a.c)||hidden.has(e.b.c))?'none':'';});
+    draw();
+  };
+  legend.appendChild(b);
+});
+
+// ---------- search
+let searchSet=null;
+const search=document.getElementById('search');
+function applySearch(){
+  N.forEach(m=>m.el.classList.remove('hl'));edges.forEach(e=>e.el.classList.remove('hl'));
+  if(!searchSet){svg.classList.remove('dim');return;}
+  svg.classList.add('dim');searchSet.forEach(m=>m.el.classList.add('hl'));
+}
+search.addEventListener('input',()=>{
+  const q=search.value.trim().toLowerCase();
+  if(!q){searchSet=null;highlight(selected);return;}
+  searchSet=N.filter(n=>[n.label,n.ti,n.au,n.venue,...(n.pts||[]),...(n.refl||[])].join(' ').toLowerCase().includes(q));
+  if(selected){selected.el.classList.remove('sel');selected=null;}
+  applySearch();
+});
+
+// ---------- table
+const tbody=document.getElementById('tbody');
+N.filter(n=>n.c>=0&&n.yr).sort((a,b)=>a.c-b.c||a.yr-b.yr).forEach(n=>{
+  const tr=document.createElement('tr');
+  tr.innerHTML=`<td><span class="sw" style="background:var(--c${n.c})"></span> ${esc(CL[n.c].name)}</td><td>${n.yr}</td><td>${esc(n.au||'')}</td><td>${esc(n.ti)}${n.venue?`<br><span class="st">${esc(n.venue)}</span>`:''}</td><td>${esc((n.pts&&n.pts[0])||'')}</td><td><span class="st">${STATUS[n.s]}</span></td>`;
+  tr.onclick=()=>{document.getElementById('map').scrollIntoView({behavior:'smooth'});select(n);};
+  tbody.appendChild(tr);
+});
+
+// ---------- theme
+const root=document.documentElement;
+try{const t=localStorage.getItem('bl-map-theme');if(t)root.dataset.theme=t;}catch(e){}
+document.getElementById('themeBtn').onclick=()=>{
+  const cur=root.dataset.theme||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');
+  root.dataset.theme=cur==='dark'?'light':'dark';
+  try{localStorage.setItem('bl-map-theme',root.dataset.theme);}catch(e){}
+};
+
+draw();applyView();renderPanel(null);
+</script>
+</body>
+</html>
