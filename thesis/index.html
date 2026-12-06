@@ -72,6 +72,7 @@ input[readonly],textarea[readonly]{background:transparent;border-style:dashed}
 .bh[hidden]{display:none}.bh button{min-height:30px;font-size:13px;background:transparent;color:var(--bg);border-color:color-mix(in srgb,var(--bg) 40%,transparent);flex:none}
 #cust{display:flex;flex-direction:column;gap:12px;padding:12px;border:1px dashed var(--line);border-radius:10px;background:var(--bg)}#cust[hidden]{display:none}
 .sw{display:flex;gap:8px;flex-wrap:wrap}.sw button{width:30px;height:30px;min-height:30px;padding:0;border-radius:50%;border:2px solid var(--bg);box-shadow:0 0 0 1px var(--line)}.sw button[aria-pressed=true]{box-shadow:0 0 0 2px var(--ink)}
+.xyz{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:6px}.xyz label{margin:0 0 2px}.xyz input{padding:6px 8px}
 .wr{display:grid;grid-template-columns:5em minmax(0,1fr) 2.2em;gap:8px;align-items:center;font-size:13px}.wr label{margin:0;font-weight:700}.wr output{text-align:end;color:var(--mute)}
 input[type=range]{padding:0;border:0;background:transparent;accent-color:var(--ink);min-height:28px}
 #cdel{align-self:flex-start}#cdel.arm{background:var(--red);color:#fff;border-color:var(--red)}
@@ -123,7 +124,7 @@ input[type=range]{padding:0;border:0;background:transparent;accent-color:var(--i
         <div class="seg" id="fmode" role="group" aria-label="模型顯示哪些部分">
           <button type="button" data-m="all">全部</button><button type="button" data-m="v">只看點</button><button type="button" data-m="e">只看邊</button><button type="button" data-m="f">只看面</button><button type="button" data-m="sel">只看選取</button>
         </div>
-        <button class="sm" id="fade" type="button" aria-pressed="false">其他部分：變淡</button>
+        <button class="sm" id="fade" type="button" aria-pressed="false">其他部分：變淡</button><button class="sm" id="pyrv" type="button">原本的金字塔：顯示</button>
         <span class="sp"></span>
         <span id="build" class="bgrp"><span>建立</span><span class="seg" id="bmode" role="group" aria-label="建立"><button type="button" data-b="v">＋點</button><button type="button" data-b="e">＋線</button><button type="button" data-b="f">＋面</button></span></span>
       </div>
@@ -149,7 +150,7 @@ input[type=range]{padding:0;border:0;background:transparent;accent-color:var(--i
         <div><label for="cname">名稱</label><input id="cname" maxlength="60"></div>
         <div class="kind" id="cends"></div>
         <div><label>顏色</label><div class="sw" id="csw"></div></div>
-        <div><div class="kind" id="cwl">位置：和四個主題各有多近（拖曳調整）</div><div id="cwr"></div></div>
+        <div><div class="kind">位置：在模型上直接拖曳這個點（沿螢幕平面移動，轉個角度再拖就能前後移動），或輸入座標。金字塔大約在 −1 到 1 之間。</div><div id="cwr" class="xyz"></div></div>
         <button type="button" id="cdel">刪除</button>
       </div>
       <div><label for="tags">關鍵詞</label><input id="tags" placeholder="例：收編、抵抗"></div>
@@ -287,13 +288,13 @@ const col=c=>c.startsWith('--')?css(c):c;
 const cvar=c=>c.startsWith('--')?`var(${c})`:c;
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const uid=()=>'u'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
-function W4(key){if(V[key])return K.map(k=>k===key?1:0);const p=custom.points.find(q=>q.id===key);if(!p)return[.25,.25,.25,.25];
-  const s=p.w.reduce((a,b)=>a+b,0);return s>0?p.w.map(x=>x/s):[.25,.25,.25,.25]}
-function p3of(w){return[0,1,2].map(i=>w.reduce((s,x,j)=>s+x*V[K[j]].p[i],0))}
+function p3of(w){const s=w.reduce((a,b)=>a+b,0)||1;return[0,1,2].map(i=>w.reduce((t,x,j)=>t+x/s*V[K[j]].p[i],0))}
+const pos=k=>PTS[k]?PTS[k].p3:[0,0,0];
+const r2=v=>v.map(x=>Math.round(x*100)/100);
 function rebuild(){
   ITEMS={};PTS={};LNS=[];FCS=[];REF={};
   for(const k of K){PTS[k]={n:V[k].n,c:V[k].c,p3:V[k].p};ITEMS['v-'+k]={kind:'頂點',title:V[k].n,col:V[k].c,short:V[k].n,nc:V[k].c};REF['v-'+k]={t:'v',key:k}}
-  for(const p of custom.points){PTS[p.id]={n:p.name,c:p.color,p3:p3of(W4(p.id)),custom:true};
+  for(const p of custom.points){PTS[p.id]={n:p.name,c:p.color,p3:p.p,custom:true};
     ITEMS['v-'+p.id]={kind:'自訂點',title:p.name,col:p.color,short:p.name,nc:p.color,custom:'points'};REF['v-'+p.id]={t:'v',key:p.id,custom:true}}
   const pn=k=>PTS[k]?PTS[k].n:'?';
   for(const[a,b]of E){const id='e-'+a+'-'+b;LNS.push({id,a,b});ITEMS[id]={kind:'邊 · 兩個主題的關係',title:V[a].n+' — '+V[b].n,short:SH[a]+'—'+SH[b],nc:'--edge'};REF[id]={t:'e',a,b}}
@@ -305,13 +306,16 @@ function rebuild(){
     ITEMS[id]={kind:'自訂面',title:f.name,short:f.name,nc:f.color,col:f.color,custom:'faces',ends:f.v.map(pn).join(' ・ ')};REF[id]={t:'f',v:f.v,custom:true}}
 }
 function sanitize(c){const ok=c&&typeof c==='object'?c:{};const hex=x=>/^#[0-9a-f]{6}$/i.test(x)?x:PAL[3];const nm=(x,d)=>String(x==null?d:x).slice(0,60);
-  const pts=(Array.isArray(ok.points)?ok.points:[]).filter(p=>p&&typeof p.id==='string'&&/^u[a-z0-9]+$/.test(p.id)).map(p=>({id:p.id,name:nm(p.name,'點'),color:hex(p.color),w:K.map((_,i)=>Math.max(0,Math.min(100,Number((p.w||[])[i])||0)))}));
+  const pts=(Array.isArray(ok.points)?ok.points:[]).filter(p=>p&&typeof p.id==='string'&&/^u[a-z0-9]+$/.test(p.id)).map(p=>({id:p.id,name:nm(p.name,'點'),color:hex(p.color),p:Array.isArray(p.p)&&p.p.length===3&&p.p.every(x=>Number.isFinite(+x))?p.p.map(x=>Math.max(-3,Math.min(3,+x))):r2(p3of(K.map((_,i)=>Math.max(0,Number((p.w||[])[i])||0))))}));
   const has=k=>V[k]||pts.some(p=>p.id===k);
   const lines=(Array.isArray(ok.lines)?ok.lines:[]).filter(l=>l&&/^u[a-z0-9]+$/.test(l.id||'')&&has(l.a)&&has(l.b)).map(l=>({id:l.id,name:nm(l.name,'線'),color:hex(l.color),a:l.a,b:l.b}));
   const faces=(Array.isArray(ok.faces)?ok.faces:[]).filter(f=>f&&/^u[a-z0-9]+$/.test(f.id||'')&&Array.isArray(f.v)&&f.v.length===3&&f.v.every(has)).map(f=>({id:f.id,name:nm(f.name,'面'),color:hex(f.color),v:f.v.slice()}));
   return{points:pts,lines,faces}}
 rebuild();
 
+let view={cx:0,cy:0,k:1,o3:[0,0,0]};
+function unrot(v){const[x1,y1,z2]=v,ca=Math.cos(yaw),sa=Math.sin(yaw),cb=Math.cos(pitch),sb=Math.sin(pitch);
+  const y=y1*cb+z2*sb,z1=-y1*sb+z2*cb;return[x1*ca-z1*sa,y,x1*sa+z1*ca]}
 function rot(p){const[x,y,z]=p,ca=Math.cos(yaw),sa=Math.sin(yaw),cb=Math.cos(pitch),sb=Math.sin(pitch);
   const x1=x*ca+z*sa,z1=-x*sa+z*ca;return[x1,y*cb-z1*sb,y*sb+z1*cb]}
 function tagOf(id){const t=(data[id]&&data[id].tags)||'';return t.split(/[、,，;；]/)[0].trim()}
@@ -321,8 +325,12 @@ function draw(){
   const dock=W<600&&nmode==='sel';let k=Math.min(W,H)*(nmode==='none'?.34:nmode==='sel'&&W>=600?.32:.27),cy=H/2+k*.06;
   if(dock){const ne=NOTE[sel]&&NOTE[sel].el;let nh=0;if(ne&&!ne.hidden){ne.style.width=(W-24)+'px';nh=ne.offsetHeight}
     const av=H-nh-60;k=Math.max(60,Math.min(W*.3,(av-95)/2.1));cy=48+1.15*k}
-  const cx=W/2,d=4.2,P={},R={};
-  for(const n in PTS){const r=rot(PTS[n].p3);R[n]=r;const s=d/(d-r[2]);P[n]=[cx+r[0]*k*s,cy-r[1]*k*s]}
+  const solo=pyr==='hide'&&custom.points.length>0;
+  const o3=solo?[0,1,2].map(i=>custom.points.reduce((t,p)=>t+p.p[i],0)/custom.points.length):[0,0,0];
+  const ext=custom.points.reduce((m,p)=>Math.max(m,Math.hypot(p.p[0]-o3[0],p.p[1]-o3[1],p.p[2]-o3[2])),solo?.4:1.1);
+  k*=solo?Math.min(2.4,1.1/ext):1.1/Math.max(1.1,ext);if(solo)cy=H/2;if(drag&&drag.mv&&drag.kf){k=drag.kf;cy=drag.cyf;o3.splice(0,3,...drag.of)}
+  const cx=W/2,d=4.2,P={},R={};view={cx,cy,k,o3};
+  for(const n in PTS){const q=PTS[n].p3,r=rot([q[0]-o3[0],q[1]-o3[1],q[2]-o3[2]]);R[n]=r;const s=d/(d-r[2]);P[n]=[cx+r[0]*k*s,cy-r[1]*k*s]}
   lastP=P;lastC=[0,1].map(i=>K.reduce((s,n)=>s+P[n][i]/4,0));
   const cr=rot([0,(1.05-1.5)/4,0]),front={},light={};
   for(const f in F){const[a,b,c]=F[f].v.map(n=>R[n]);
@@ -333,7 +341,8 @@ function draw(){
     front[f]=nz>0;const L=Math.hypot(nx,ny,nz)||1;light[f]=Math.max(0,(-.4*nx+.7*ny+.6*nz)/L)}
   const eVis=(a,b)=>Object.keys(F).some(f=>front[f]&&F[f].v.includes(a)&&F[f].v.includes(b));
   const ink=css('--ink'),bg=css('--bg');
-  const lv=id=>{if(focus==='all'||id===sel)return 1;if(focus!=='sel'&&id.startsWith(focus+'-'))return 1;return fade==='hide'?0:.13};
+  const lv0=id=>{if(focus==='all'||id===sel)return 1;if(focus!=='sel'&&id.startsWith(focus+'-'))return 1;return fade==='hide'?0:.13};
+  const lv=id=>{const o=lv0(id);if(REF[id]&&REF[id].custom||id===sel)return o;return pyr==='hide'?0:pyr==='dim'?o*.22:o};
   const g=(id,h)=>{const o=lv(id);return o?(o<1?`<g opacity="${o}">${h}</g>`:h):''};
   const pts=v=>v.map(n=>P[n].join(',')).join(' ');
   const poly=(f,on)=>{const id='f-'+f,s=sel===id;return `<polygon data-id="${id}" points="${pts(F[f].v)}" fill="${s?css('--apex'):ink}" fill-opacity="${s?.26:on?(.05+.13*(1-light[f])).toFixed(3):.035}" stroke="${focus==='f'||(focus==='sel'&&s)?ink:'none'}" stroke-opacity="${on?.55:.3}" stroke-width="1.5" ${on?'':'stroke-dasharray="5 5"'} style="cursor:pointer"/>`};
@@ -358,22 +367,26 @@ function draw(){
   const obs=[];
   for(const p of custom.points.slice().sort((a,b)=>R[a.id][2]-R[b.id][2])){const id='v-'+p.id,s=sel===id,c=col(p.color),[x,y]=P[p.id],r=s?9:7;
     obs.push({x:x-12,y:y-12,w:24,h:24});
-    out+=g(id,`<circle cx="${x}" cy="${y}" r="16" fill="transparent" data-id="${id}" style="cursor:pointer"/><circle cx="${x}" cy="${y}" r="${r}" fill="${c}" stroke="${bg}" stroke-width="2.5" pointer-events="none"/><text x="${x+12}" y="${y-10}" font-size="14" font-weight="700" fill="${c}">${esc(p.name.slice(0,14))}</text>`)}
+    out+=g(id,`<circle cx="${x}" cy="${y}" r="16" fill="transparent" data-id="${id}" style="cursor:${canWrite&&!bmode?'move':'pointer'}"/><circle cx="${x}" cy="${y}" r="${r}" fill="${c}" stroke="${bg}" stroke-width="2.5" pointer-events="none"/><text x="${x+12}" y="${y-10}" font-size="14" font-weight="700" fill="${c}">${esc(p.name.slice(0,14))}</text>`)}
   for(const n of K.slice().sort((a,b)=>R[a][2]-R[b][2])){const[x,y]=P[n],id='v-'+n,s=sel===id,c=css(V[n].c),r=s?13:10;
-    const up=n==='apex'||y<cy;const ly=n==='apex'?y-24:y+(up?-22:34);const hw=W<520?40:48;obs.push({x:x-hw,y:Math.min(y,ly)-20,w:hw*2,h:Math.abs(ly-y)+34});
+    const up=n==='apex'||y<cy;const ly=n==='apex'?y-24:y+(up?-22:34);const hw=W<520?40:48;if(pyr!=='hide')obs.push({x:x-hw,y:Math.min(y,ly)-20,w:hw*2,h:Math.abs(ly-y)+34});
     const o=lv(id);
     out+=g(id,`<circle cx="${x}" cy="${y}" r="${r+12}" fill="transparent" data-id="${id}" style="cursor:pointer"/><circle cx="${x}" cy="${y}" r="${r}" fill="${c}" stroke="${bg}" stroke-width="3" pointer-events="none"/>`);
-    out+=`<text x="${x}" y="${ly}" text-anchor="middle" font-size="${W<520?17:21}" font-weight="700" fill="${c}" opacity="${o===1?1:.3}">${V[n].n}</text>`}
+    out+=`<text x="${x}" y="${ly}" text-anchor="middle" font-size="${W<520?17:21}" font-weight="700" fill="${c}" opacity="${pyr==="hide"&&!o?0:o===1?1:pyr==="dim"?.3:.3}">${V[n].n}</text>`}
   for(const key of picks)if(P[key])out+=`<circle cx="${P[key][0]}" cy="${P[key][1]}" r="17" fill="none" stroke="${ink}" stroke-width="2.5" stroke-dasharray="4 3" pointer-events="none"/>`;
   svg.innerHTML=placeNotes(P,front,eVis,W,H,k,obs,dock)+out;
 }
 const ro=new ResizeObserver(draw);ro.observe(svg);
 let drag=null;
-svg.addEventListener('pointerdown',e=>{drag={x:e.clientX,y:e.clientY,y0:yaw,p0:pitch,t:e.target.closest('[data-id]'),moved:false};svg.setPointerCapture(e.pointerId)});
+svg.addEventListener('pointerdown',e=>{const t=e.target.closest('[data-id]'),r=t&&REF[t.dataset.id];
+  const mv=!bmode&&canWrite&&r&&r.t==='v'&&r.custom?custom.points.find(p=>p.id===r.key):null;
+  drag={x:e.clientX,y:e.clientY,y0:yaw,p0:pitch,t,moved:false,mv,start:mv&&mv.p.slice(),kf:view.k,cyf:view.cy,of:view.o3.slice()};svg.setPointerCapture(e.pointerId)});
 svg.addEventListener('pointermove',e=>{if(!drag)return;const dx=e.clientX-drag.x,dy=e.clientY-drag.y;
   if(!drag.moved&&Math.hypot(dx,dy)>5){drag.moved=true;svg.classList.add('drag');setSpin(false)}
-  if(drag.moved){yaw=drag.y0+dx*.01;pitch=Math.max(-.2,Math.min(1.2,drag.p0+dy*.008));draw()}});
-const end=e=>{if(!drag)return;const d=drag;drag=null;svg.classList.remove('drag');if(d.moved)return;
+  if(!drag.moved)return;
+  if(drag.mv){const d3=unrot([dx/view.k,-dy/view.k,0]);drag.mv.p=r2(drag.start.map((x,i)=>Math.max(-3,Math.min(3,x+d3[i]))));PTS[drag.mv.id].p3=drag.mv.p;if(sel==='v-'+drag.mv.id)fillXYZ(drag.mv);draw();return}
+  yaw=drag.y0+dx*.01;pitch=Math.max(-.2,Math.min(1.2,drag.p0+dy*.008));draw()});
+const end=e=>{if(!drag)return;const d=drag;drag=null;svg.classList.remove('drag');if(d.moved){if(d.mv){select('v-'+d.mv.id);queueSave()}return}
   if(bmode){const r=svg.getBoundingClientRect();buildClick(d.t?d.t.dataset.id:null,[d.x-r.left,d.y-r.top]);return}
   if(d.t)select(d.t.dataset.id)};
 svg.addEventListener('pointerup',end);svg.addEventListener('pointercancel',()=>{drag=null;svg.classList.remove('drag')});
@@ -385,24 +398,24 @@ let last=0;function tick(t){if(!spin)return;if(last&&t)yaw+=(t-last)*.00018;last
 
 /* ---------- 建立點、線、面 ---------- */
 let bmode=null,picks=[];
-const BH={v:'點模型上的面、邊或點來放置新的點；點空白處會放在中心。',e:'依序點兩個點（頂點或自訂點）連成一條線。',f:'依序點三個點（頂點或自訂點）圍成一個面。'};
+const BH={v:'點空白處，就在那裡放一個新的點（可以在金字塔外面）；點在面、邊或點上，會放在它們上面或旁邊。',e:'依序點兩個點（頂點或自訂點）連成一條線。',f:'依序點三個點（頂點或自訂點）圍成一個面。'};
 function setBuild(m){bmode=m;picks=[];for(const b of $('bmode').querySelectorAll('button'))b.setAttribute('aria-pressed',b.dataset.b===m);
   $('bh').hidden=!m;if(m){$('bht').textContent=BH[m];setSpin(false)}svg.style.cursor=m?'crosshair':'';draw()}
 $('bmode').addEventListener('click',e=>{const b=e.target.closest('button');if(b)setBuild(bmode===b.dataset.b?null:b.dataset.b)});
 $('bcancel').onclick=()=>setBuild(null);
 addEventListener('keydown',e=>{if(e.key==='Escape'&&bmode)setBuild(null)});
-const mix=(ws,bs)=>K.map((_,i)=>ws.reduce((s,w,j)=>s+w[i]*bs[j],0));
 function bary(q,a,b,c){const v0=[b[0]-a[0],b[1]-a[1]],v1=[c[0]-a[0],c[1]-a[1]],v2=[q[0]-a[0],q[1]-a[1]];
   const d00=v0[0]*v0[0]+v0[1]*v0[1],d01=v0[0]*v1[0]+v0[1]*v1[1],d11=v1[0]*v1[0]+v1[1]*v1[1],d20=v2[0]*v0[0]+v2[1]*v0[1],d21=v2[0]*v1[0]+v2[1]*v1[1];
   const den=d00*d11-d01*d01||1;let v=(d11*d20-d01*d21)/den,w=(d00*d21-d01*d20)/den;v=Math.max(0,v);w=Math.max(0,w);if(v+w>1){const s=v+w;v/=s;w/=s}return[1-v-w,v,w]}
 function nextColor(){const n=custom.points.length+custom.lines.length+custom.faces.length;return PAL[n%PAL.length]}
 function buildClick(id,q){
   const r=id&&REF[id];
-  if(bmode==='v'){let w=[.25,.25,.25,.25];
-    if(r&&r.t==='f'){const b=bary(q,...r.v.map(n=>lastP[n]));w=mix(r.v.map(W4),b)}
-    else if(r&&r.t==='e'){const A=lastP[r.a],B=lastP[r.b],dx=B[0]-A[0],dy=B[1]-A[1];const t=Math.max(0,Math.min(1,((q[0]-A[0])*dx+(q[1]-A[1])*dy)/(dx*dx+dy*dy||1)));w=mix([W4(r.a),W4(r.b)],[1-t,t])}
-    else if(r&&r.t==='v'){w=mix([W4(r.key),[.25,.25,.25,.25]],[.85,.15])}
-    const p={id:uid(),name:'新的點 '+(custom.points.length+1),color:nextColor(),w:w.map(x=>Math.round(x*100))};
+  if(bmode==='v'){let p3;const lin=(ps,bs)=>[0,1,2].map(i=>ps.reduce((t,v,j)=>t+v[i]*bs[j],0));
+    if(r&&r.t==='f'){const b=bary(q,...r.v.map(n=>lastP[n]));p3=lin(r.v.map(pos),b)}
+    else if(r&&r.t==='e'){const A=lastP[r.a],B=lastP[r.b],dx=B[0]-A[0],dy=B[1]-A[1];const t=Math.max(0,Math.min(1,((q[0]-A[0])*dx+(q[1]-A[1])*dy)/(dx*dx+dy*dy||1)));p3=lin([pos(r.a),pos(r.b)],[1-t,t])}
+    else if(r&&r.t==='v'){p3=pos(r.key).map((x,i)=>x+[.18,.12,0][i])}
+    else p3=unrot([(q[0]-view.cx)/view.k,(view.cy-q[1])/view.k,0]).map((x,i)=>x+view.o3[i]);
+    const p={id:uid(),name:'新的點 '+(custom.points.length+1),color:nextColor(),p:r2(p3.map(x=>Math.max(-3,Math.min(3,x))))};
     custom.points.push(p);created('v-'+p.id);return}
   if(!r||r.t!=='v'){$('bht').textContent='請點「點」：內建頂點或你建立的點。';return}
   if(picks.includes(r.key)){picks=picks.filter(x=>x!==r.key);draw();return}
@@ -416,6 +429,10 @@ function created(id){structChanged();setBuild(null);opened.add(id);saveUi();sele
 function structChanged(){rebuild();syncNotes();renderIdx();fillNotes();applyNotes();queueSave();draw()}
 
 /* ---------- 單獨顯示 ---------- */
+let pyr=ls.get('thesis-pyr')||'show';
+const PYR={show:'原本的金字塔：顯示',dim:'原本的金字塔：淡化',hide:'原本的金字塔：隱藏'};
+function applyPyr(){$('pyrv').textContent=PYR[pyr];$('pyrv').setAttribute('aria-pressed',pyr!=='show')}
+$('pyrv').onclick=()=>{pyr={show:'dim',dim:'hide',hide:'show'}[pyr];ls.set('thesis-pyr',pyr);applyPyr();applyNotes();draw()};
 let focus=ls.get('thesis-focus')||'all',fade=ls.get('thesis-fade')||'dim';
 function applyFocus(){for(const b of $('fmode').querySelectorAll('button'))b.setAttribute('aria-pressed',b.dataset.m===focus);
   $('fade').textContent=fade==='hide'?'其他部分：隱藏':'其他部分：變淡';$('fade').setAttribute('aria-pressed',fade==='hide');$('fade').disabled=focus==='all'}
@@ -438,7 +455,7 @@ function syncNotes(){
 function fillNotes(){for(const id in NOTE){const d=data[id]||{},el=NOTE[id].el,tags=(d.tags||'').trim(),tx=(d.notes||'').trim();
   el.querySelector('.tg').textContent=tagOf(id);el.querySelector('.tgs').textContent=tags;el.querySelector('.tgs').hidden=!tags;
   const t=el.querySelector('.tx');t.textContent=tx||'還沒有筆記';t.classList.toggle('em',!tx)}}
-function shown(id){if(nmode==='none')return false;if(nmode==='all')return true;if(nmode==='sel')return id===sel;return id.startsWith(nmode+'-')}
+function shown(id){if(nmode==='none')return false;if(pyr==='hide'&&!(REF[id]&&REF[id].custom)&&id!==sel)return false;if(nmode==='all')return true;if(nmode==='sel')return id===sel;return id.startsWith(nmode+'-')}
 function applyNotes(){for(const id in NOTE){const el=NOTE[id].el,o=opened.has(id);el.hidden=!shown(id);el.classList.toggle('open',o);el.classList.toggle('sel',id===sel);el.querySelector('.sh').setAttribute('aria-expanded',o)}
   for(const b of $('nmode').querySelectorAll('button'))b.setAttribute('aria-pressed',b.dataset.m===nmode)}
 function placeNotes(P,front,eVis,W,H,k,obs,dock){
@@ -489,7 +506,8 @@ if(ls.get('thesis-panel')==='0')setPanel(false);
 
 /* ---------- 編輯欄 ---------- */
 const cobj=id=>{const it=ITEMS[id];if(!it||!it.custom)return null;return custom[it.custom].find(x=>id.endsWith('-'+x.id))};
-$('cwr').innerHTML=K.map((k,i)=>`<div class="wr"><label for="w${i}" style="color:var(${V[k].c})">${V[k].n}</label><input type="range" id="w${i}" min="0" max="100" step="1"><output id="wo${i}"></output></div>`).join('');
+$('cwr').innerHTML=['X 左右','Y 上下','Z 前後'].map((l,i)=>`<div><label for="w${i}">${l}</label><input type="number" id="w${i}" min="-3" max="3" step="0.1" inputmode="decimal"></div>`).join('');
+function fillXYZ(o){[0,1,2].forEach(i=>{if(document.activeElement!==$('w'+i))$('w'+i).value=o.p[i]})}
 $('csw').innerHTML=PAL.map(c=>`<button type="button" data-c="${c}" style="background:${c}" aria-label="顏色 ${c}"></button>`).join('');
 function select(id){
   if(!ITEMS[id])id='v-apex';sel=id;const it=ITEMS[id];
@@ -503,7 +521,7 @@ function select(id){
   if(o){if(document.activeElement!==$('cname'))$('cname').value=o.name;
     for(const b of $('csw').querySelectorAll('button'))b.setAttribute('aria-pressed',b.dataset.c===o.color);
     $('cwr').parentNode.hidden=it.custom!=='points';$('cends').textContent=it.ends?'連接：'+it.ends:'';
-    if(it.custom==='points')K.forEach((_,i)=>{$('w'+i).value=o.w[i];$('wo'+i).textContent=o.w[i]});
+    if(it.custom==='points')fillXYZ(o);
     disarm()}
   for(const b of $('idx').querySelectorAll('button'))b.setAttribute('aria-pressed',b.dataset.id===id);
   if(loaded&&!opened.has(id)){opened.add(id);saveUi()}
@@ -518,8 +536,8 @@ $('idx').addEventListener('click',e=>{const b=e.target.closest('button');if(b)se
 $('cname').addEventListener('input',()=>{const o=cobj(sel);if(!o)return;o.name=$('cname').value.slice(0,60)||'未命名';rebuild();syncNotes();renderIdx();
   $('ttl').innerHTML=`<i style="background:${o.color}"></i>`+esc(o.name);queueSave();draw()});
 $('csw').addEventListener('click',e=>{const b=e.target.closest('button'),o=cobj(sel);if(!b||!o)return;o.color=b.dataset.c;structChanged();select(sel)});
-$('cwr').addEventListener('input',e=>{const o=cobj(sel);if(!o||!o.w)return;const i=+e.target.id.slice(1);o.w[i]=+e.target.value;$('wo'+i).textContent=o.w[i];
-  if(o.w.every(x=>x===0))o.w[i]=1;rebuild();queueSave();draw()});
+$('cwr').addEventListener('input',e=>{const o=cobj(sel);if(!o||!o.p)return;const i=+e.target.id.slice(1),v=parseFloat(e.target.value);if(!Number.isFinite(v))return;
+  o.p[i]=Math.max(-3,Math.min(3,v));rebuild();queueSave();draw()});
 let armT=null;
 function disarm(){clearTimeout(armT);$('cdel').classList.remove('arm');$('cdel').textContent='刪除'}
 $('cdel').onclick=()=>{const o=cobj(sel);if(!o)return;const it=ITEMS[sel];
@@ -552,13 +570,14 @@ async function loadPyr(){
   if(db){const s=await withTimeout(db.doc('thesis/pyramid').get(),10000);
     if(s!=='__timeout'&&s.exists){const b=s.data();if(b.items&&typeof b.items==='object')data=JSON.parse(JSON.stringify(b.items));custom=sanitize(JSON.parse(JSON.stringify(b.custom||{})))}}
   loaded=true;rebuild();syncNotes();renderIdx();fillNotes();
-  if(!canWrite){for(const x of ['tags','notes','cname'])$(x).readOnly=true;$('build').hidden=true;$('cdel').hidden=true;$('csw').hidden=true;for(let i=0;i<4;i++)$('w'+i).disabled=true;$('psave').textContent='唯讀檢視'}
+  if(!canWrite){for(const x of ['tags','notes','cname'])$(x).readOnly=true;$('build').hidden=true;$('cdel').hidden=true;$('csw').hidden=true;for(let i=0;i<3;i++)$('w'+i).disabled=true;$('psave').textContent='唯讀檢視'}
   select(sel);
 }
 
 syncNotes();
 fillNotes();
 applyFocus();
+applyPyr();
 route();
 select(sel);
 if(spin)requestAnimationFrame(tick);
