@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>中國BL劇碩論架構</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=LXGW+WenKai+TC:wght@400;700&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: 研究者的工作台，安靜、清楚，像攤開的手稿
+   IDEA: 手稿上的藍、紅、綠三色筆，延伸成一塊白板和一座可轉動的金字塔
+   PICTURE: 全幅 Excalidraw 白板；可拖曳旋轉的 SVG 四面體，點頂點／邊／面看筆記
+   COLOUR and TYPE: 白紙底、墨藍字；審查紅 #c62828、文本藍 #1f4e9c、商業綠 #2e7d32、性別操演洋紅 #a0337a；霞鶩文楷 + Noto Sans TC
+   LAYOUT: 頂部窄條（標題＋分頁＋同步狀態），下面整個畫面是工作區 */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#14161c);--panel:light-dark(#f4f5f8,#1d2029);--line:light-dark(#d9dce4,#323745);--ink:light-dark(#1b2440,#e8eaf0);--mute:light-dark(#5b6478,#9aa3b8);
+--red:light-dark(#c62828,#ff6b6b);--blue:light-dark(#1f4e9c,#7aa7ff);--green:light-dark(#2e7d32,#6fcf7a);--apex:light-dark(#a0337a,#f07cc4)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans TC",system-ui,sans-serif;overflow-x:clip;display:flex;flex-direction:column}
+header{display:flex;align-items:center;gap:16px;flex-wrap:wrap;padding:8px max(2vw,12px);border-bottom:1px solid var(--line)}
+h1{font:700 clamp(18px,2.2vw,22px)/1.2 "LXGW WenKai TC",serif;margin:0;flex:1 1 auto}
+h1 small{font:400 13px "Noto Sans TC",sans-serif;color:var(--mute);margin-inline-start:8px}
+nav{display:flex;gap:4px;background:var(--panel);border-radius:10px;padding:4px}
+nav a{display:inline-flex;align-items:center;min-height:36px;padding:0 16px;border-radius:7px;color:var(--mute);text-decoration:none;font-weight:500}
+nav a[aria-current=page]{background:var(--bg);color:var(--ink);box-shadow:0 1px 3px #0002}
+nav a:focus-visible,button:focus-visible,textarea:focus-visible,input:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+#sync{font-size:13px;color:var(--mute);white-space:nowrap}
+#sync.err{color:var(--red)}
+main{flex:1;position:relative;min-height:0}
+section{position:absolute;inset:0;display:none}
+section.on{display:flex}
+#board{flex-direction:column}
+#ex{flex:1;min-height:0}
+.bar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:6px max(2vw,12px);border-bottom:1px solid var(--line);font-size:13px;color:var(--mute)}
+.bar .sp{flex:1}
+button{font:inherit;font-size:14px;min-height:36px;padding:0 14px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+button:hover{background:var(--panel)}
+button[hidden]{display:none}
+.note{margin:auto;max-width:34em;padding:24px;text-align:center;color:var(--mute)}
+/* pyramid */
+#pyramid{display:none;overflow:auto}
+#pyramid.on{display:grid;grid-template-columns:minmax(0,1fr) minmax(300px,400px)}
+.stage{position:relative;min-height:440px;display:flex;flex-direction:column}
+.stage .fig{flex:1;position:relative;min-height:400px}
+.fig svg{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:grab;user-select:none}
+.fig svg.drag{cursor:grabbing}
+.fig svg text{font-family:"LXGW WenKai TC","Noto Sans TC",sans-serif;paint-order:stroke;stroke:var(--bg);stroke-width:5px;stroke-linejoin:round;pointer-events:none}
+.hint{position:absolute;left:max(2vw,12px);bottom:10px;font-size:13px;color:var(--mute);pointer-events:none}
+.ctl{position:absolute;right:12px;bottom:8px;display:flex;gap:6px}
+aside{border-inline-start:1px solid var(--line);background:var(--panel);padding:20px;display:flex;flex-direction:column;gap:14px;overflow:auto}
+.kind{font-size:13px;color:var(--mute)}
+#ttl{word-break:keep-all;font:700 24px/1.25 "LXGW WenKai TC",serif;margin:2px 0 0;text-wrap:balance}
+#ttl i{font-style:normal;display:inline-block;width:14px;height:14px;border-radius:50%;margin-inline-end:8px;vertical-align:2px}
+label{font-size:13px;color:var(--mute);display:block;margin-bottom:4px}
+input,textarea{width:100%;font:16px/1.6 "Noto Sans TC",sans-serif;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:8px 10px}
+textarea{min-height:220px;resize:vertical}
+input[readonly],textarea[readonly]{background:transparent;border-style:dashed}
+.idx h3{font-size:13px;color:var(--mute);font-weight:500;margin:8px 0 6px}
+.idx div{display:flex;flex-wrap:wrap;gap:6px}
+.idx button{font-size:13px;min-height:32px;padding:0 10px;border-radius:16px}
+.idx button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+@media(max-width:860px){#pyramid.on{display:block}.stage{height:62vh}aside{border:0;border-top:1px solid var(--line)}}
+@media(max-width:600px){h1 small{display:none}header{gap:8px}.hint{display:none}}
+</style>
+</head>
+<body>
+<header>
+  <h1>中國 BL 劇研究<small>碩論架構工作台</small></h1>
+  <nav aria-label="區塊">
+    <a href="#board" id="tab-board">白板</a>
+    <a href="#pyramid" id="tab-pyramid">金字塔模型</a>
+  </nav>
+  <span id="sync" role="status">連線中…</span>
+</header>
+<main>
+  <section id="board" aria-label="白板">
+    <div class="bar">
+      <span id="bmsg">白板會自動存到雲端。手繪、文字、箭頭都在左上角工具列。</span>
+      <span class="sp"></span>
+      <button id="png" type="button" hidden>匯出 PNG</button>
+      <button id="json" type="button" hidden>匯出備份 (.json)</button>
+    </div>
+    <div id="ex"><p class="note" id="exload">白板載入中…</p></div>
+  </section>
+  <section id="pyramid" aria-label="金字塔模型">
+    <div class="stage">
+      <div class="fig"><svg id="pyr" tabindex="0" role="img" aria-label="四面體：頂點性別操演，底面國家審查、作品文本、商業類型"></svg></div>
+      <div class="hint">拖曳旋轉 · 點選頂點、邊或面看筆記</div>
+      <div class="ctl"><button id="spin" type="button" aria-pressed="true">暫停旋轉</button><button id="reset" type="button">重設角度</button></div>
+    </div>
+    <aside>
+      <div>
+        <div class="kind" id="kind">頂點</div>
+        <h2 id="ttl"></h2>
+      </div>
+      <div><label for="tags">關鍵詞</label><input id="tags" placeholder="例：收編、抵抗"></div>
+      <div><label for="notes">筆記</label><textarea id="notes" placeholder="寫下這個部分的論述、文獻、案例…"></textarea></div>
+      <div class="kind" id="psave"></div>
+      <div class="idx" id="idx"></div>
+    </aside>
+  </section>
+</main>
+<script>window.EXCALIDRAW_ASSET_PATH="https://unpkg.com/@excalidraw/excalidraw@0.17.6/dist/";</script>
+<script src="https://unpkg.com/react@18.2.0/umd/react.production.min.js"></script>
+<script src="https://unpkg.com/react-dom@18.2.0/umd/react-dom.production.min.js"></script>
+<script src="https://unpkg.com/@excalidraw/excalidraw@0.17.6/dist/excalidraw.production.min.js"></script>
+<script>
+{
+const $=id=>document.getElementById(id);
+const syncEl=$('sync');
+const setSync=(t,err)=>{syncEl.textContent=t;syncEl.classList.toggle('err',!!err)};
+const hm=()=>{const d=new Date();return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')};
+const ls={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+
+/* ---------- 雲端 ---------- */
+let db=null,canWrite=true;
+const ready=(async()=>{
+  if(!window.claude||!claude.use){setSync('離線：只存在這個瀏覽器',true);canWrite=true;return}
+  db=await claude.use('db');
+  if(!db){setSync('雲端無法連線：只存在這個瀏覽器',true);return}
+  const u=await claude.use('user');
+  if(u){try{const w=await u.canEdit();if(w===false)canWrite=false}catch(e){}}
+  setSync(canWrite?'已連上雲端':'唯讀檢視');
+})();
+const withTimeout=(p,ms)=>Promise.race([p,new Promise(r=>setTimeout(()=>r('__timeout'),ms))]);
+
+/* ---------- 分頁 ---------- */
+let api=null;
+function route(){
+  const v=location.hash==='#pyramid'?'pyramid':'board';
+  for(const s of ['board','pyramid']){$(s).classList.toggle('on',s===v);$('tab-'+s).toggleAttribute('aria-current',s===v);if(s===v)$('tab-'+s).setAttribute('aria-current','page')}
+  if(v==='board'&&api)setTimeout(()=>api.refresh(),0);
+  if(v==='pyramid')draw();
+}
+addEventListener('hashchange',route);
+
+/* ---------- 白板 (Excalidraw) ---------- */
+const CHUNK=180000;
+let lastVer=-1,saveT=null,saving=false,pending=false,boardReady=false;
+function themeNow(){const t=document.documentElement.dataset.theme;if(t==='dark'||t==='light')return t;return matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'}
+function slim(els){return els.filter(e=>!e.isDeleted).map(e=>e.type==='freedraw'&&e.points?{...e,points:e.points.map(p=>[Math.round(p[0]*10)/10,Math.round(p[1]*10)/10]),pressures:[]}:e)}
+async function loadBoard(){
+  await ready;
+  const L=window.ExcalidrawLib;
+  const local=()=>{const s=ls.get('thesis-board');try{return s?JSON.parse(s):null}catch(e){return null}};
+  if(!db)return local()||[];
+  const meta=await withTimeout(db.doc('thesis/board').get(),10000);
+  if(meta==='__timeout'){setSync('雲端回應太慢，先顯示本機備份',true);return local()||[]}
+  if(!meta.exists)return local()||[];
+  const m=meta.data();
+  if(m.format==='skeleton'&&Array.isArray(m.skeleton))return L.convertToExcalidrawElements(m.skeleton);
+  const parts=[];
+  for(let i=0;i<(m.chunks||0);i++){const c=await db.doc('thesis/board/chunks/c'+i).get();parts.push(c.exists?String(c.data().s||''):'')}
+  try{return JSON.parse(parts.join(''))}catch(e){setSync('雲端白板讀取失敗，顯示本機備份',true);return local()||[]}
+}
+async function saveBoard(){
+  if(!api||!canWrite)return;
+  if(saving){pending=true;return}
+  saving=true;
+  const els=slim(api.getSceneElements());
+  const s=JSON.stringify(els);
+  ls.set('thesis-board',s);
+  if(db){
+    setSync('儲存中…');
+    try{
+      const n=Math.max(1,Math.ceil(s.length/CHUNK));
+      for(let i=0;i<n;i++)await db.doc('thesis/board/chunks/c'+i).set({s:s.slice(i*CHUNK,(i+1)*CHUNK)});
+      await db.doc('thesis/board').set({format:'elements',chunks:n,count:els.length,savedAt:new Date().toLocaleString('zh-TW')});
+      setSync('白板已存到雲端 · '+hm());
+    }catch(e){setSync(e&&e.code==='quota_exceeded'?'雲端空間已滿，只存在本機':'雲端儲存失敗，已存在本機',true)}
+  }else setSync('已存在本機 · '+hm());
+  saving=false;
+  if(pending){pending=false;saveBoard()}
+}
+function mountBoard(){
+  const L=window.ExcalidrawLib;
+  if(!L||!window.React||!window.ReactDOM){$('exload').textContent='白板元件載入失敗，請檢查網路後重新整理頁面。';return}
+  const props={
+    langCode:'zh-TW',theme:themeNow(),
+    initialData:loadBoard().then(els=>(fitOnce(),{elements:els,appState:{viewBackgroundColor:'transparent',currentItemStrokeColor:'#1f4e9c',currentItemFontFamily:1},scrollToContent:true})),
+    excalidrawAPI:a=>{api=a;fitOnce()},
+    UIOptions:{canvasActions:{loadScene:false,saveToActiveFile:false,export:false,saveAsImage:false,toggleTheme:false}},
+    onChange:els=>{
+      const v=L.getSceneVersion(els);
+      if(!boardReady){boardReady=true;lastVer=v;return}
+      if(v===lastVer)return;lastVer=v;
+      clearTimeout(saveT);saveT=setTimeout(saveBoard,1500);
+    }
+  };
+  ReactDOM.createRoot($('ex')).render(React.createElement(L.Excalidraw,props));
+  ready.then(()=>{if(!canWrite&&api)api.updateScene({appState:{viewModeEnabled:true}})});
+  new MutationObserver(()=>api&&api.updateScene({appState:{theme:themeNow()}})).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+  claude_dl().then(dl=>{
+    if(!dl)return;
+    $('png').hidden=false;$('json').hidden=false;
+    $('png').onclick=async()=>{
+      if(!api)return;
+      try{const blob=await L.exportToBlob({elements:api.getSceneElements(),appState:{...api.getAppState(),exportBackground:true,viewBackgroundColor:'#ffffff'},files:api.getFiles(),mimeType:'image/png'});
+        await dl.save({filename:'碩論白板.png',data:blob})}catch(e){if(e&&e.code!=='declined')$('bmsg').textContent='匯出沒有完成，請再試一次。'}
+    };
+    $('json').onclick=async()=>{
+      if(!api)return;
+      try{await dl.save({filename:'碩論白板備份.json',data:JSON.stringify({type:'excalidraw',version:2,elements:slim(api.getSceneElements())})})}catch(e){}
+    };
+  });
+}
+let fitted=false;function fitOnce(){setTimeout(()=>{if(fitted||!api)return;const els=api.getSceneElements();if(!els.length)return;fitted=true;api.scrollToContent(els,{fitToContent:true})},400)}
+async function claude_dl(){try{return window.claude&&claude.use?await claude.use('downloads'):null}catch(e){return null}}
+
+/* ---------- 金字塔 ---------- */
+const V={
+  apex:{n:'性別操演',c:'--apex',p:[0,1.05,0],sub:'頂點 · 研究方法'},
+  censor:{n:'國家審查',c:'--red',p:[0,-.5,-1.05],sub:'底面頂點'},
+  text:{n:'作品文本',c:'--blue',p:[-.91,-.5,.525],sub:'底面頂點'},
+  comm:{n:'商業類型',c:'--green',p:[.91,-.5,.525],sub:'底面頂點'}
+};
+const E=[['censor','text'],['censor','comm'],['text','comm'],['apex','censor'],['apex','text'],['apex','comm']];
+const F={base:{n:'底面',v:['censor','text','comm']},f1:{n:'①',v:['apex','censor','text']},f2:{n:'②',v:['apex','censor','comm']},f3:{n:'③',v:['apex','text','comm']}};
+const ITEMS={};
+for(const k in V)ITEMS['v-'+k]={kind:'頂點',title:V[k].n,col:V[k].c};
+for(const [a,b] of E)ITEMS['e-'+a+'-'+b]={kind:'邊 · 兩個主題的關係',title:V[a].n+' — '+V[b].n};
+for(const k in F)ITEMS['f-'+k]={kind:k==='base'?'底面 · 三大主題':'面 · 兩個主題＋性別操演',title:k==='base'?'底面：審查・文本・商業':F[k].n+' '+F[k].v.filter(x=>x!=='apex').map(x=>V[x].n).join(' ＋ ')+' ＋ 性別操演'};
+let data={},sel='v-apex',yaw=.6,pitch=.32,spin=!matchMedia('(prefers-reduced-motion: reduce)').matches;
+const svg=$('pyr');
+const css=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function rot(p){const[x,y,z]=p,ca=Math.cos(yaw),sa=Math.sin(yaw),cb=Math.cos(pitch),sb=Math.sin(pitch);
+  const x1=x*ca+z*sa,z1=-x*sa+z*ca;return[x1,y*cb-z1*sb,y*sb+z1*cb]}
+function tagOf(id){const t=(data[id]&&data[id].tags)||'';return t.split(/[、,，;；]/)[0].trim()}
+function draw(){
+  const W=svg.clientWidth,H=svg.clientHeight;if(!W||!H)return;
+  const k=Math.min(W,H)*.34,cx=W/2,cy=H/2+k*.06,d=4.2;
+  const P={},R={};
+  for(const n in V){const r=rot(V[n].p);R[n]=r;const s=d/(d-r[2]);P[n]=[cx+r[0]*k*s,cy-r[1]*k*s]}
+  const ctr=[0,(1.05-1.5)/4,0],cr=rot(ctr);
+  const front={},light={};
+  for(const f in F){const[a,b,c]=F[f].v.map(n=>R[n]);
+    const u=[b[0]-a[0],b[1]-a[1],b[2]-a[2]],w=[c[0]-a[0],c[1]-a[1],c[2]-a[2]];
+    let nx=u[1]*w[2]-u[2]*w[1],ny=u[2]*w[0]-u[0]*w[2],nz=u[0]*w[1]-u[1]*w[0];
+    const m=[(a[0]+b[0]+c[0])/3,(a[1]+b[1]+c[1])/3,(a[2]+b[2]+c[2])/3];
+    if(nx*(m[0]-cr[0])+ny*(m[1]-cr[1])+nz*(m[2]-cr[2])<0){nz=-nz}
+    front[f]=nz>0;const L=Math.hypot(nx,ny,nz)||1;light[f]=Math.max(0,(-.4*nx+.7*ny+.6*nz)/L)}
+  const ink=css('--ink'),accent=V[(sel.split('-')[1])]?css(V[sel.split('-')[1]].c):css('--blue');
+  const poly=(f,on)=>{const id='f-'+f,s=sel===id;return `<polygon data-id="${id}" points="${F[f].v.map(n=>P[n].join(',')).join(' ')}" fill="${s?css('--apex'):ink}" fill-opacity="${s?.26:on?(.05+.13*(1-light[f])).toFixed(3):.035}" stroke="none" style="cursor:pointer"/>`};
+  const edge=(a,b,vis)=>{const id='e-'+a+'-'+b,s=sel===id;const[x1,y1]=P[a],[x2,y2]=P[b];
+    return `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${s?css('--apex'):ink}" stroke-width="${s?4:vis?2.2:1.4}" stroke-opacity="${vis||s?.9:.45}" ${vis||s?'':'stroke-dasharray="6 6"'}/><line data-id="${id}" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="transparent" stroke-width="18" style="cursor:pointer"/>`};
+  const eVis=(a,b)=>Object.keys(F).some(f=>front[f]&&F[f].v.includes(a)&&F[f].v.includes(b));
+  let out='';
+  for(const f in F)if(!front[f])out+=poly(f,false);
+  for(const[a,b]of E)if(!eVis(a,b))out+=edge(a,b,false);
+  for(const f in F)if(front[f])out+=poly(f,true);
+  for(const[a,b]of E)if(eVis(a,b))out+=edge(a,b,true);
+  const fs=Math.max(12,Math.min(14,W/50));
+  for(const f in F)if(front[f]){const c=F[f].v.map(n=>P[n]);const x=(c[0][0]+c[1][0]+c[2][0])/3,y=(c[0][1]+c[1][1]+c[2][1])/3;
+    out+=`<text x="${x}" y="${y}" text-anchor="middle" dominant-baseline="middle" font-size="${f==='base'?15:24}" fill="${ink}" fill-opacity=".55">${F[f].n}</text>`}
+  if(W>520)for(const[a,b]of E){const t=tagOf('e-'+a+'-'+b);if(!t||!eVis(a,b))continue;
+    out+=`<text x="${(P[a][0]+P[b][0])/2}" y="${(P[a][1]+P[b][1])/2+4}" text-anchor="middle" font-size="${fs}" fill="${css('--mute')}">${esc(t.slice(0,10))}</text>`}
+  const order=Object.keys(V).sort((a,b)=>R[a][2]-R[b][2]);
+  for(const n of order){const[x,y]=P[n],id='v-'+n,s=sel===id,col=css(V[n].c),r=s?13:10;
+    const up=n==='apex'||y<cy;const ly=n==='apex'?y-24:y+(up?-22:34);
+    out+=`<circle cx="${x}" cy="${y}" r="${r+12}" fill="transparent" data-id="${id}" style="cursor:pointer"/><circle cx="${x}" cy="${y}" r="${r}" fill="${col}" stroke="${css('--bg')}" stroke-width="3" pointer-events="none"/>`;
+    out+=`<text x="${x}" y="${ly}" text-anchor="middle" font-size="${W<520?17:21}" font-weight="700" fill="${col}">${V[n].n}</text>`}
+  svg.innerHTML=out;
+}
+const ro=new ResizeObserver(draw);ro.observe(svg);
+let drag=null;
+svg.addEventListener('pointerdown',e=>{drag={x:e.clientX,y:e.clientY,y0:yaw,p0:pitch,t:e.target.closest('[data-id]'),moved:false};svg.setPointerCapture(e.pointerId)});
+svg.addEventListener('pointermove',e=>{if(!drag)return;const dx=e.clientX-drag.x,dy=e.clientY-drag.y;
+  if(!drag.moved&&Math.hypot(dx,dy)>5){drag.moved=true;svg.classList.add('drag');setSpin(false)}
+  if(drag.moved){yaw=drag.y0+dx*.01;pitch=Math.max(-.2,Math.min(1.2,drag.p0+dy*.008));draw()}});
+const end=()=>{if(!drag)return;if(!drag.moved&&drag.t)select(drag.t.dataset.id);drag=null;svg.classList.remove('drag')};
+svg.addEventListener('pointerup',end);svg.addEventListener('pointercancel',()=>{drag=null;svg.classList.remove('drag')});
+svg.addEventListener('keydown',e=>{const m={ArrowLeft:[-.15,0],ArrowRight:[.15,0],ArrowUp:[0,-.1],ArrowDown:[0,.1]}[e.key];if(!m)return;e.preventDefault();setSpin(false);yaw+=m[0];pitch=Math.max(-.2,Math.min(1.2,pitch+m[1]));draw()});
+function setSpin(on){spin=on;$('spin').setAttribute('aria-pressed',on);$('spin').textContent=on?'暫停旋轉':'自動旋轉';if(on)tick()}
+$('spin').onclick=()=>setSpin(!spin);
+$('reset').onclick=()=>{yaw=.6;pitch=.32;draw()};
+let last=0;function tick(t){if(!spin)return;if(last&&t)yaw+=(t-last)*.00018;last=t||0;if($('pyramid').classList.contains('on'))draw();requestAnimationFrame(tick)}
+
+function select(id){
+  if(!ITEMS[id])return;sel=id;const it=ITEMS[id];
+  $('kind').textContent=it.kind;
+  $('ttl').innerHTML=(it.col?`<i style="background:var(${it.col})"></i>`:'')+esc(it.title);
+  const d=data[id]||{};
+  if(document.activeElement!==$('tags'))$('tags').value=d.tags||'';
+  if(document.activeElement!==$('notes'))$('notes').value=d.notes||'';
+  $('notes').placeholder=d.notes===undefined&&loaded?'這裡還沒有筆記，直接開始寫。':'寫下這個部分的論述、文獻、案例…';
+  for(const b of $('idx').querySelectorAll('button'))b.setAttribute('aria-pressed',b.dataset.id===id);
+  draw();
+}
+$('idx').innerHTML=[['頂點','v-'],['邊（關係）','e-'],['面','f-']].map(([h,p])=>`<h3>${h}</h3><div>${Object.keys(ITEMS).filter(k=>k.startsWith(p)).map(k=>`<button type="button" data-id="${k}">${esc(ITEMS[k].title)}</button>`).join('')}</div>`).join('');
+$('idx').addEventListener('click',e=>{const b=e.target.closest('button');if(b)select(b.dataset.id)});
+
+let loaded=false,pT=null,pSaving=false,pAgain=false;
+function edit(){const id=sel;data[id]={tags:$('tags').value,notes:$('notes').value};$('psave').textContent='編輯中…';ls.set('thesis-pyramid',JSON.stringify(data));draw();clearTimeout(pT);pT=setTimeout(savePyr,900)}
+$('tags').addEventListener('input',edit);$('notes').addEventListener('input',edit);
+async function savePyr(){
+  if(!db||!canWrite){$('psave').textContent='已存在本機 · '+hm();return}
+  if(pSaving){pAgain=true;return}pSaving=true;
+  try{await db.doc('thesis/pyramid').set({items:data,savedAt:new Date().toLocaleString('zh-TW')});$('psave').textContent='已存到雲端 · '+hm()}
+  catch(e){$('psave').textContent='雲端儲存失敗，已存在本機'}
+  pSaving=false;if(pAgain){pAgain=false;savePyr()}
+}
+async function loadPyr(){
+  await ready;
+  try{data=JSON.parse(ls.get('thesis-pyramid')||'{}')}catch(e){data={}}
+  if(db){const s=await withTimeout(db.doc('thesis/pyramid').get(),10000);
+    if(s!=='__timeout'&&s.exists){const it=s.data().items;if(it&&typeof it==='object')data=JSON.parse(JSON.stringify(it))}}
+  loaded=true;
+  if(!canWrite){$('tags').readOnly=true;$('notes').readOnly=true;$('psave').textContent='唯讀檢視'}
+  select(sel);
+}
+
+route();
+select(sel);
+if(spin)requestAnimationFrame(tick);
+mountBoard();
+loadPyr();
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,10 @@
+# 中國 BL 劇研究：碩論架構工作台
+
+- 線上版（Claude Artifact，資料存雲端）：https://claude.ai/artifact/VkuwpqjmhTMPjbKkggupyX
+- `index.html`：網站本體，分成兩個區塊：
+  - **白板**：嵌入 Excalidraw 0.17.6，會自動存檔
+  - **金字塔模型**：可旋轉的四面體，頂點是性別操演，底面三點是國家審查、作品文本、商業類型，點選頂點、邊或面可編輯筆記
+- `whiteboard-seed.js`：產生白板初始心智圖（依手稿整理）的腳本，輸出 Excalidraw skeleton JSON
+
+雲端資料位置：`thesis/board`（白板，分塊存在 `thesis/board/chunks/c*`）、`thesis/pyramid`（金字塔筆記）。
+在 Artifact 之外開啟時，資料只會存在瀏覽器的 localStorage。
