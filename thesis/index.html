@@ -37,7 +37,7 @@ section.on{display:flex}
 .bar .sp{flex:1}
 button{font:inherit;font-size:14px;min-height:36px;padding:0 14px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
 button:hover{background:var(--panel)}
-button[hidden]{display:none}
+button[hidden]{display:none}button:disabled{opacity:.45;cursor:default}
 .note{margin:auto;max-width:34em;padding:24px;text-align:center;color:var(--mute)}
 /* pyramid */
 #pyramid{display:none;overflow:auto}
@@ -66,7 +66,7 @@ input[readonly],textarea[readonly]{background:transparent;border-style:dashed}
 .seg button,.ntool .sm{min-height:32px;font-size:13px;padding:0 10px}
 .seg button{border:0;background:transparent;color:var(--mute)}
 .seg button[aria-pressed=true]{background:var(--bg);color:var(--ink);box-shadow:0 1px 2px #0002}
-.ntool .sp{flex:1}
+.ntool .sp{flex:1}.ntool+.ntool{border-top:0;padding-top:0}
 #pyramid.nopanel.on{grid-template-columns:minmax(0,1fr)}#pyramid.nopanel aside{display:none}
 .stk{position:absolute;inset:0;pointer-events:none;overflow:hidden}
 .sn{--c:var(--ink);position:absolute;left:0;top:0;width:max-content;max-width:190px;pointer-events:auto;background:color-mix(in srgb,var(--c) 12%,var(--paper));border-top:4px solid var(--c);border-radius:2px 2px 7px 7px;box-shadow:0 8px 18px -8px #0006,0 1px 2px #0002;font-size:13.5px;line-height:1.5;color:var(--ink);transition:opacity .2s}
@@ -84,8 +84,8 @@ input[readonly],textarea[readonly]{background:transparent;border-style:dashed}
 .sb .tgs{font-size:12.5px;color:var(--mute);margin:0 0 4px}
 .sb .tx{white-space:pre-wrap;margin:0}
 .sb .em{color:var(--mute);font-style:italic}
-@media(max-width:860px){#pyramid.on{display:block}.stage{height:74vh;min-height:520px}aside{border:0;border-top:1px solid var(--line)}}
-@media(max-width:600px){h1 small{display:none}header{gap:8px}.hint{display:none}.sn.open{width:170px}.sb{max-height:130px}}
+@media(max-width:860px){#pyramid.on{display:block}.stage{height:82vh;min-height:560px}aside{border:0;border-top:1px solid var(--line)}}
+@media(max-width:600px){h1 small{display:none}header{gap:8px}.hint{display:none}.ntool{padding:6px 8px;gap:4px 6px}.sn.open{width:170px}.sb{max-height:130px}}
 </style>
 </head>
 <body>
@@ -109,6 +109,13 @@ input[readonly],textarea[readonly]{background:transparent;border-style:dashed}
   </section>
   <section id="pyramid" aria-label="金字塔模型">
     <div class="stage">
+      <div class="ntool">
+        <span>模型</span>
+        <div class="seg" id="fmode" role="group" aria-label="模型顯示哪些部分">
+          <button type="button" data-m="all">全部</button><button type="button" data-m="v">只看點</button><button type="button" data-m="e">只看邊</button><button type="button" data-m="f">只看面</button><button type="button" data-m="sel">只看選取</button>
+        </div>
+        <button class="sm" id="fade" type="button" aria-pressed="false">其他部分：變淡</button>
+      </div>
       <div class="ntool">
         <span>便利貼</span>
         <div class="seg" id="nmode" role="group" aria-label="顯示哪些便利貼">
@@ -264,7 +271,10 @@ function rot(p){const[x,y,z]=p,ca=Math.cos(yaw),sa=Math.sin(yaw),cb=Math.cos(pit
 function tagOf(id){const t=(data[id]&&data[id].tags)||'';return t.split(/[、,，;；]/)[0].trim()}
 function draw(){
   const W=svg.clientWidth,H=svg.clientHeight;if(!W||!H)return;
-  const dock=W<600&&nmode==='sel',k=Math.min(W,H)*(nmode==='none'?.34:nmode==='sel'&&W>=600?.32:.27),cx=W/2,cy=(dock?H*.3:H/2)+k*.06,d=4.2;
+  const dock=W<600&&nmode==='sel';let k=Math.min(W,H)*(nmode==='none'?.34:nmode==='sel'&&W>=600?.32:.27),cy=H/2+k*.06;
+  if(dock){const ne=NOTE[sel]&&NOTE[sel].el;let nh=0;if(ne&&!ne.hidden){ne.style.width=(W-24)+'px';nh=ne.offsetHeight}
+    const av=H-nh-60;k=Math.max(60,Math.min(W*.3,(av-95)/2.1));cy=48+1.15*k}
+  const cx=W/2,d=4.2;
   const P={},R={};
   for(const n in V){const r=rot(V[n].p);R[n]=r;const s=d/(d-r[2]);P[n]=[cx+r[0]*k*s,cy-r[1]*k*s]}
   const ctr=[0,(1.05-1.5)/4,0],cr=rot(ctr);
@@ -276,25 +286,28 @@ function draw(){
     if(nx*(m[0]-cr[0])+ny*(m[1]-cr[1])+nz*(m[2]-cr[2])<0){nz=-nz}
     front[f]=nz>0;const L=Math.hypot(nx,ny,nz)||1;light[f]=Math.max(0,(-.4*nx+.7*ny+.6*nz)/L)}
   const ink=css('--ink'),accent=V[(sel.split('-')[1])]?css(V[sel.split('-')[1]].c):css('--blue');
-  const poly=(f,on)=>{const id='f-'+f,s=sel===id;return `<polygon data-id="${id}" points="${F[f].v.map(n=>P[n].join(',')).join(' ')}" fill="${s?css('--apex'):ink}" fill-opacity="${s?.26:on?(.05+.13*(1-light[f])).toFixed(3):.035}" stroke="none" style="cursor:pointer"/>`};
+  const poly=(f,on)=>{const id='f-'+f,s=sel===id;return `<polygon data-id="${id}" points="${F[f].v.map(n=>P[n].join(',')).join(' ')}" fill="${s?css('--apex'):ink}" fill-opacity="${s?.26:on?(.05+.13*(1-light[f])).toFixed(3):.035}" stroke="${focus==='f'||(focus==='sel'&&s)?ink:'none'}" stroke-opacity="${on?.55:.3}" stroke-width="1.5" ${on?'':'stroke-dasharray="5 5"'} style="cursor:pointer"/>`};
   const edge=(a,b,vis)=>{const id='e-'+a+'-'+b,s=sel===id;const[x1,y1]=P[a],[x2,y2]=P[b];
     return `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${s?css('--apex'):ink}" stroke-width="${s?4:vis?2.2:1.4}" stroke-opacity="${vis||s?.9:.45}" ${vis||s?'':'stroke-dasharray="6 6"'}/><line data-id="${id}" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="transparent" stroke-width="18" style="cursor:pointer"/>`};
   const eVis=(a,b)=>Object.keys(F).some(f=>front[f]&&F[f].v.includes(a)&&F[f].v.includes(b));
+  const lv=id=>{if(focus==='all'||id===sel)return 1;if(focus!=='sel'&&id.startsWith(focus+'-'))return 1;return fade==='hide'?0:.13};
+  const g=(id,h)=>{const o=lv(id);return o?(o<1?`<g opacity="${o}">${h}</g>`:h):''};
   let out='';
-  for(const f in F)if(!front[f])out+=poly(f,false);
-  for(const[a,b]of E)if(!eVis(a,b))out+=edge(a,b,false);
-  for(const f in F)if(front[f])out+=poly(f,true);
-  for(const[a,b]of E)if(eVis(a,b))out+=edge(a,b,true);
+  for(const f in F)if(!front[f])out+=g('f-'+f,poly(f,false));
+  for(const[a,b]of E)if(!eVis(a,b))out+=g('e-'+a+'-'+b,edge(a,b,false));
+  for(const f in F)if(front[f])out+=g('f-'+f,poly(f,true));
+  for(const[a,b]of E)if(eVis(a,b))out+=g('e-'+a+'-'+b,edge(a,b,true));
   const fs=Math.max(12,Math.min(14,W/50));
   for(const f in F)if(front[f]){const c=F[f].v.map(n=>P[n]);const x=(c[0][0]+c[1][0]+c[2][0])/3,y=(c[0][1]+c[1][1]+c[2][1])/3;
-    out+=`<text x="${x}" y="${y}" text-anchor="middle" dominant-baseline="middle" font-size="${f==='base'?15:24}" fill="${ink}" fill-opacity=".55">${F[f].n}</text>`}
+    out+=g('f-'+f,`<text x="${x}" y="${y}" text-anchor="middle" dominant-baseline="middle" font-size="${f==='base'?15:24}" fill="${ink}" fill-opacity=".55">${F[f].n}</text>`)}
   if(W>520&&nmode!=='e'&&nmode!=='all')for(const[a,b]of E){const t=tagOf('e-'+a+'-'+b);if(!t||!eVis(a,b))continue;
-    out+=`<text x="${(P[a][0]+P[b][0])/2}" y="${(P[a][1]+P[b][1])/2+4}" text-anchor="middle" font-size="${fs}" fill="${css('--mute')}">${esc(t.slice(0,10))}</text>`}
+    out+=g('e-'+a+'-'+b,`<text x="${(P[a][0]+P[b][0])/2}" y="${(P[a][1]+P[b][1])/2+4}" text-anchor="middle" font-size="${fs}" fill="${css('--mute')}">${esc(t.slice(0,10))}</text>`)}
   const order=Object.keys(V).sort((a,b)=>R[a][2]-R[b][2]),obs=[];
   for(const n of order){const[x,y]=P[n],id='v-'+n,s=sel===id,col=css(V[n].c),r=s?13:10;
     const up=n==='apex'||y<cy;const ly=n==='apex'?y-24:y+(up?-22:34);const hw=W<520?40:48;obs.push({x:x-hw,y:Math.min(y,ly)-20,w:hw*2,h:Math.abs(ly-y)+34});
-    out+=`<circle cx="${x}" cy="${y}" r="${r+12}" fill="transparent" data-id="${id}" style="cursor:pointer"/><circle cx="${x}" cy="${y}" r="${r}" fill="${col}" stroke="${css('--bg')}" stroke-width="3" pointer-events="none"/>`;
-    out+=`<text x="${x}" y="${ly}" text-anchor="middle" font-size="${W<520?17:21}" font-weight="700" fill="${col}">${V[n].n}</text>`}
+    const o=lv(id);
+    out+=g(id,`<circle cx="${x}" cy="${y}" r="${r+12}" fill="transparent" data-id="${id}" style="cursor:pointer"/><circle cx="${x}" cy="${y}" r="${r}" fill="${col}" stroke="${css('--bg')}" stroke-width="3" pointer-events="none"/>`);
+    out+=`<text x="${x}" y="${ly}" text-anchor="middle" font-size="${W<520?17:21}" font-weight="700" fill="${col}" opacity="${o===1?1:o?.3:.3}">${V[n].n}</text>`}
   svg.innerHTML=placeNotes(P,front,eVis,W,H,k,obs,dock)+out;
 }
 const ro=new ResizeObserver(draw);ro.observe(svg);
@@ -310,6 +323,14 @@ function setSpin(on){spin=on;$('spin').setAttribute('aria-pressed',on);$('spin')
 $('spin').onclick=()=>setSpin(!spin);
 $('reset').onclick=()=>{yaw=.6;pitch=.32;draw()};
 let last=0;function tick(t){if(!spin)return;if(last&&t)yaw+=(t-last)*.00018;last=t||0;if($('pyramid').classList.contains('on'))draw();requestAnimationFrame(tick)}
+
+/* ---------- 單獨顯示 ---------- */
+let focus=ls.get('thesis-focus')||'all',fade=ls.get('thesis-fade')||'dim';
+function applyFocus(){for(const b of $('fmode').querySelectorAll('button'))b.setAttribute('aria-pressed',b.dataset.m===focus);
+  $('fade').textContent=fade==='hide'?'其他部分：隱藏':'其他部分：變淡';$('fade').setAttribute('aria-pressed',fade==='hide');$('fade').disabled=focus==='all'}
+$('fmode').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;focus=b.dataset.m;ls.set('thesis-focus',focus);
+  if(focus!=='all'&&nmode!=='none'){nmode=focus;saveUi();applyNotes()}applyFocus();draw()});
+$('fade').onclick=()=>{fade=fade==='hide'?'dim':'hide';ls.set('thesis-fade',fade);applyFocus();draw()};
 
 /* ---------- 便利貼 ---------- */
 const NOTE={};let nmode=ls.get('thesis-nmode')||(innerWidth<700?'sel':'v');
@@ -347,13 +368,13 @@ function placeNotes(P,front,eVis,W,H,k,obs,dock){
     const ox=Math.min(p.x+p.w,o.x+o.w)-Math.max(p.x,o.x)+6,oy=Math.min(p.y+p.h,o.y+o.h)-Math.max(p.y,o.y)+6;
     if(ox>0&&oy>0){hit=true;const x0=p.x,y0=p.y;
       const ov=()=>Math.min(p.x+p.w,o.x+o.w)>Math.max(p.x,o.x)&&Math.min(p.y+p.h,o.y+o.h)>Math.max(p.y,o.y);
-      const tries=[[o.x+o.w+6-p.x,0],[-(p.x+p.w+6-o.x),0],[0,o.y+o.h+6-p.y],[0,-(p.y+p.h+6-o.y)]].sort((a,b)=>Math.abs(a[0]+a[1])-Math.abs(b[0]+b[1]));
+      const tries=[[o.x+o.w+6-p.x,0],[-(p.x+p.w+6-o.x),0],[0,o.y+o.h+6-p.y],[0,-(p.y+p.h+6-o.y)]].map(m=>[m[0],m[1],Math.abs(m[0]+m[1])+((m[0]*(C[0]-p.x-p.w/2)+m[1]*(C[1]-p.y-p.h/2))>0?260:0)]).sort((a,b)=>a[2]-b[2]);
       let ok=false;for(const[mx,my]of tries){p.x=x0+mx;p.y=y0+my;cl(p);if(!ov()){ok=true;break}}
       if(!ok){p.x=x0;p.y=y0}}}return hit};
-  for(let it=0;it<10;it++){if(!avoid())break;
-    for(let i=0;i<L.length;i++)for(let j=i+1;j<L.length;j++){const p=L[i],q=L[j];
+  const pairs=()=>{let hit=false;for(let i=0;i<L.length;i++)for(let j=i+1;j<L.length;j++){const p=L[i],q=L[j];
       const ox=Math.min(p.x+p.w,q.x+q.w)-Math.max(p.x,q.x)+8,oy=Math.min(p.y+p.h,q.y+q.h)-Math.max(p.y,q.y)+8;
-      if(ox>0&&oy>0){if(ox<oy){const s=(p.x+p.w/2<q.x+q.w/2?-1:1)*ox/2;p.x+=s;q.x-=s}else{const s=(p.y+p.h/2<q.y+q.h/2?-1:1)*oy/2;p.y+=s;q.y-=s}cl(p);cl(q)}}}
+      if(ox>0&&oy>0){hit=true;if(ox<oy){const s=(p.x+p.w/2<q.x+q.w/2?-1:1)*ox/2;p.x+=s;q.x-=s}else{const s=(p.y+p.h/2<q.y+q.h/2?-1:1)*oy/2;p.y+=s;q.y-=s}cl(p);cl(q)}}return hit};
+  for(let it=0;it<16;it++){const a=avoid(),b=pairs();if(!a&&!b)break}
   avoid();
   }
   let lines='';
@@ -410,6 +431,7 @@ async function loadPyr(){
 }
 
 fillNotes();
+applyFocus();
 route();
 select(sel);
 if(spin)requestAnimationFrame(tick);
