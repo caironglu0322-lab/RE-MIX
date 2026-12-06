@@ -14,7 +14,7 @@
    COLOUR and TYPE: 白紙底、墨藍字；審查紅 #c62828、文本藍 #1f4e9c、商業綠 #2e7d32、性別操演洋紅 #a0337a；霞鶩文楷 + Noto Sans TC
    LAYOUT: 頂部窄條（標題＋分頁＋同步狀態），下面整個畫面是工作區 */
 :root{color-scheme:light dark;--bg:light-dark(#ffffff,#14161c);--panel:light-dark(#f4f5f8,#1d2029);--line:light-dark(#d9dce4,#323745);--ink:light-dark(#1b2440,#e8eaf0);--mute:light-dark(#5b6478,#9aa3b8);
---red:light-dark(#c62828,#ff6b6b);--blue:light-dark(#1f4e9c,#7aa7ff);--green:light-dark(#2e7d32,#6fcf7a);--apex:light-dark(#a0337a,#f07cc4)}
+--red:light-dark(#c62828,#ff6b6b);--blue:light-dark(#1f4e9c,#7aa7ff);--green:light-dark(#2e7d32,#6fcf7a);--apex:light-dark(#a0337a,#f07cc4);--edge:light-dark(#a87b00,#e3c15a);--paper:light-dark(#fffdf2,#23262f)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
@@ -61,8 +61,31 @@ input[readonly],textarea[readonly]{background:transparent;border-style:dashed}
 .idx div{display:flex;flex-wrap:wrap;gap:6px}
 .idx button{font-size:13px;min-height:32px;padding:0 10px;border-radius:16px}
 .idx button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
-@media(max-width:860px){#pyramid.on{display:block}.stage{height:62vh}aside{border:0;border-top:1px solid var(--line)}}
-@media(max-width:600px){h1 small{display:none}header{gap:8px}.hint{display:none}}
+.ntool{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;padding:8px 12px;border-bottom:1px solid var(--line);font-size:13px;color:var(--mute)}
+.seg{display:flex;flex-wrap:wrap;background:var(--panel);border-radius:9px;padding:3px;gap:2px}
+.seg button,.ntool .sm{min-height:32px;font-size:13px;padding:0 10px}
+.seg button{border:0;background:transparent;color:var(--mute)}
+.seg button[aria-pressed=true]{background:var(--bg);color:var(--ink);box-shadow:0 1px 2px #0002}
+.ntool .sp{flex:1}
+#pyramid.nopanel.on{grid-template-columns:minmax(0,1fr)}#pyramid.nopanel aside{display:none}
+.stk{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.sn{--c:var(--ink);position:absolute;left:0;top:0;width:max-content;max-width:190px;pointer-events:auto;background:color-mix(in srgb,var(--c) 12%,var(--paper));border-top:4px solid var(--c);border-radius:2px 2px 7px 7px;box-shadow:0 8px 18px -8px #0006,0 1px 2px #0002;font-size:13.5px;line-height:1.5;color:var(--ink);transition:opacity .2s}
+.sn.open{width:210px;max-width:none}
+.sn[hidden]{display:none}
+.sn.back{opacity:.55}.sn.back:hover{opacity:1}
+.sn.sel{outline:2px solid var(--c);outline-offset:2px}
+.sh{display:flex;width:100%;gap:6px;align-items:center;border:0;background:transparent;min-height:34px;padding:3px 8px;text-align:start;border-radius:0;color:inherit}
+.sh:hover{background:transparent}
+.sh b{font:700 14px/1.3 "LXGW WenKai TC",serif;flex:none}
+.sh .tg{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--mute);font-size:12.5px;max-width:9em}
+.sh::after{content:"▸";color:var(--c);font-size:12px}.open .sh::after{content:"▾"}
+.sb{display:none;padding:0 10px 8px;max-height:180px;overflow:auto;cursor:pointer}
+.open .sb{display:block}.open .sh .tg{display:none}
+.sb .tgs{font-size:12.5px;color:var(--mute);margin:0 0 4px}
+.sb .tx{white-space:pre-wrap;margin:0}
+.sb .em{color:var(--mute);font-style:italic}
+@media(max-width:860px){#pyramid.on{display:block}.stage{height:74vh;min-height:520px}aside{border:0;border-top:1px solid var(--line)}}
+@media(max-width:600px){h1 small{display:none}header{gap:8px}.hint{display:none}.sn.open{width:170px}.sb{max-height:130px}}
 </style>
 </head>
 <body>
@@ -86,8 +109,17 @@ input[readonly],textarea[readonly]{background:transparent;border-style:dashed}
   </section>
   <section id="pyramid" aria-label="金字塔模型">
     <div class="stage">
-      <div class="fig"><svg id="pyr" tabindex="0" role="img" aria-label="四面體：頂點性別操演，底面國家審查、作品文本、商業類型"></svg></div>
-      <div class="hint">拖曳旋轉 · 點選頂點、邊或面看筆記</div>
+      <div class="ntool">
+        <span>便利貼</span>
+        <div class="seg" id="nmode" role="group" aria-label="顯示哪些便利貼">
+          <button type="button" data-m="sel">只看選取</button><button type="button" data-m="v">頂點</button><button type="button" data-m="e">邊</button><button type="button" data-m="f">面</button><button type="button" data-m="all">全部</button><button type="button" data-m="none">隱藏</button>
+        </div>
+        <button class="sm" id="nopen" type="button">全部展開</button><button class="sm" id="nclose" type="button">全部收合</button>
+        <span class="sp"></span>
+        <button class="sm" id="npanel" type="button" aria-pressed="false">收合編輯欄</button>
+      </div>
+      <div class="fig"><svg id="pyr" tabindex="0" role="img" aria-label="四面體：頂點性別操演，底面國家審查、作品文本、商業類型"></svg><div class="stk" id="stk"></div></div>
+      <div class="hint">拖曳旋轉 · 點便利貼標題收合／展開，點內文到編輯欄修改</div>
       <div class="ctl"><button id="spin" type="button" aria-pressed="true">暫停旋轉</button><button id="reset" type="button">重設角度</button></div>
     </div>
     <aside>
@@ -219,9 +251,10 @@ const V={
 const E=[['censor','text'],['censor','comm'],['text','comm'],['apex','censor'],['apex','text'],['apex','comm']];
 const F={base:{n:'底面',v:['censor','text','comm']},f1:{n:'①',v:['apex','censor','text']},f2:{n:'②',v:['apex','censor','comm']},f3:{n:'③',v:['apex','text','comm']}};
 const ITEMS={};
-for(const k in V)ITEMS['v-'+k]={kind:'頂點',title:V[k].n,col:V[k].c};
-for(const [a,b] of E)ITEMS['e-'+a+'-'+b]={kind:'邊 · 兩個主題的關係',title:V[a].n+' — '+V[b].n};
-for(const k in F)ITEMS['f-'+k]={kind:k==='base'?'底面 · 三大主題':'面 · 兩個主題＋性別操演',title:k==='base'?'底面：審查・文本・商業':F[k].n+' '+F[k].v.filter(x=>x!=='apex').map(x=>V[x].n).join(' ＋ ')+' ＋ 性別操演'};
+for(const k in V)ITEMS['v-'+k]={kind:'頂點',title:V[k].n,col:V[k].c,short:V[k].n,nc:V[k].c};
+const SH={apex:'性別',censor:'審查',text:'文本',comm:'商業'};
+for(const [a,b] of E)ITEMS['e-'+a+'-'+b]={kind:'邊 · 兩個主題的關係',title:V[a].n+' — '+V[b].n,short:SH[a]+'—'+SH[b],nc:'--edge'};
+for(const k in F)ITEMS['f-'+k]={kind:k==='base'?'底面 · 三大主題':'面 · 兩個主題＋性別操演',title:k==='base'?'底面：審查・文本・商業':F[k].n+' '+F[k].v.filter(x=>x!=='apex').map(x=>V[x].n).join(' ＋ ')+' ＋ 性別操演',short:k==='base'?'底面':F[k].n+' '+F[k].v.filter(x=>x!=='apex').map(x=>SH[x]).join('・'),nc:'--apex'};
 let data={},sel='v-apex',yaw=.6,pitch=.32,spin=!matchMedia('(prefers-reduced-motion: reduce)').matches;
 const svg=$('pyr');
 const css=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();
@@ -231,7 +264,7 @@ function rot(p){const[x,y,z]=p,ca=Math.cos(yaw),sa=Math.sin(yaw),cb=Math.cos(pit
 function tagOf(id){const t=(data[id]&&data[id].tags)||'';return t.split(/[、,，;；]/)[0].trim()}
 function draw(){
   const W=svg.clientWidth,H=svg.clientHeight;if(!W||!H)return;
-  const k=Math.min(W,H)*.34,cx=W/2,cy=H/2+k*.06,d=4.2;
+  const dock=W<600&&nmode==='sel',k=Math.min(W,H)*(nmode==='none'?.34:nmode==='sel'&&W>=600?.32:.27),cx=W/2,cy=(dock?H*.3:H/2)+k*.06,d=4.2;
   const P={},R={};
   for(const n in V){const r=rot(V[n].p);R[n]=r;const s=d/(d-r[2]);P[n]=[cx+r[0]*k*s,cy-r[1]*k*s]}
   const ctr=[0,(1.05-1.5)/4,0],cr=rot(ctr);
@@ -255,14 +288,14 @@ function draw(){
   const fs=Math.max(12,Math.min(14,W/50));
   for(const f in F)if(front[f]){const c=F[f].v.map(n=>P[n]);const x=(c[0][0]+c[1][0]+c[2][0])/3,y=(c[0][1]+c[1][1]+c[2][1])/3;
     out+=`<text x="${x}" y="${y}" text-anchor="middle" dominant-baseline="middle" font-size="${f==='base'?15:24}" fill="${ink}" fill-opacity=".55">${F[f].n}</text>`}
-  if(W>520)for(const[a,b]of E){const t=tagOf('e-'+a+'-'+b);if(!t||!eVis(a,b))continue;
+  if(W>520&&nmode!=='e'&&nmode!=='all')for(const[a,b]of E){const t=tagOf('e-'+a+'-'+b);if(!t||!eVis(a,b))continue;
     out+=`<text x="${(P[a][0]+P[b][0])/2}" y="${(P[a][1]+P[b][1])/2+4}" text-anchor="middle" font-size="${fs}" fill="${css('--mute')}">${esc(t.slice(0,10))}</text>`}
-  const order=Object.keys(V).sort((a,b)=>R[a][2]-R[b][2]);
+  const order=Object.keys(V).sort((a,b)=>R[a][2]-R[b][2]),obs=[];
   for(const n of order){const[x,y]=P[n],id='v-'+n,s=sel===id,col=css(V[n].c),r=s?13:10;
-    const up=n==='apex'||y<cy;const ly=n==='apex'?y-24:y+(up?-22:34);
+    const up=n==='apex'||y<cy;const ly=n==='apex'?y-24:y+(up?-22:34);const hw=W<520?40:48;obs.push({x:x-hw,y:Math.min(y,ly)-20,w:hw*2,h:Math.abs(ly-y)+34});
     out+=`<circle cx="${x}" cy="${y}" r="${r+12}" fill="transparent" data-id="${id}" style="cursor:pointer"/><circle cx="${x}" cy="${y}" r="${r}" fill="${col}" stroke="${css('--bg')}" stroke-width="3" pointer-events="none"/>`;
     out+=`<text x="${x}" y="${ly}" text-anchor="middle" font-size="${W<520?17:21}" font-weight="700" fill="${col}">${V[n].n}</text>`}
-  svg.innerHTML=out;
+  svg.innerHTML=placeNotes(P,front,eVis,W,H,k,obs,dock)+out;
 }
 const ro=new ResizeObserver(draw);ro.observe(svg);
 let drag=null;
@@ -278,6 +311,69 @@ $('spin').onclick=()=>setSpin(!spin);
 $('reset').onclick=()=>{yaw=.6;pitch=.32;draw()};
 let last=0;function tick(t){if(!spin)return;if(last&&t)yaw+=(t-last)*.00018;last=t||0;if($('pyramid').classList.contains('on'))draw();requestAnimationFrame(tick)}
 
+/* ---------- 便利貼 ---------- */
+const NOTE={};let nmode=ls.get('thesis-nmode')||(innerWidth<700?'sel':'v');
+let opened;try{opened=new Set(JSON.parse(ls.get('thesis-nopen')||'null')||['v-apex','v-censor','v-text','v-comm'])}catch(e){opened=new Set()}
+const saveUi=()=>{ls.set('thesis-nmode',nmode);ls.set('thesis-nopen',JSON.stringify([...opened]))};
+const stk=$('stk');
+for(const id in ITEMS){const it=ITEMS[id],el=document.createElement('div');el.className='sn';el.dataset.id=id;el.style.setProperty('--c',`var(${it.nc})`);
+  el.innerHTML=`<button type="button" class="sh" aria-expanded="false"><b></b><span class="tg"></span></button><div class="sb" title="點一下在編輯欄修改"><p class="tgs"></p><p class="tx"></p></div>`;
+  el.querySelector('b').textContent=it.short;stk.appendChild(el);NOTE[id]={el,rot:((id.length*7)%5-2)*.6}}
+function fillNotes(){for(const id in NOTE){const d=data[id]||{},el=NOTE[id].el,tags=(d.tags||'').trim(),tx=(d.notes||'').trim();
+  el.querySelector('.tg').textContent=tagOf(id);el.querySelector('.tgs').textContent=tags;el.querySelector('.tgs').hidden=!tags;
+  const t=el.querySelector('.tx');t.textContent=tx||'還沒有筆記';t.classList.toggle('em',!tx)}}
+function shown(id){if(nmode==='none')return false;if(nmode==='all')return true;if(nmode==='sel')return id===sel;return id.startsWith(nmode+'-')}
+function applyNotes(){for(const id in NOTE){const el=NOTE[id].el,o=opened.has(id);el.hidden=!shown(id);el.classList.toggle('open',o);el.classList.toggle('sel',id===sel);el.querySelector('.sh').setAttribute('aria-expanded',o)}
+  for(const b of $('nmode').querySelectorAll('button'))b.setAttribute('aria-pressed',b.dataset.m===nmode)}
+function placeNotes(P,front,eVis,W,H,k,obs,dock){
+  const C=[0,0];for(const n in V){C[0]+=P[n][0]/4;C[1]+=P[n][1]/4}
+  const L=[],dyUp=q=>q[1]<C[1];
+  for(const id in NOTE){const el=NOTE[id].el;if(el.hidden)continue;
+    const[t,a,b]=id.split('-');let A,vis=true,gap;
+    if(t==='v'){A=P[a];gap=a==='apex'||dyUp(P[a])?44:40;vis=!Object.keys(F).every(f=>!front[f]||!F[f].v.includes(a))}
+    else if(t==='e'){A=[(P[a][0]+P[b][0])/2,(P[a][1]+P[b][1])/2];gap=34;vis=eVis(a,b)}
+    else{const vs=F[a].v;A=[0,1].map(i=>vs.reduce((s,n)=>s+P[n][i],0)/3);gap=k*.75;vis=front[a]}
+    let dx=A[0]-C[0],dy=A[1]-C[1],m=Math.hypot(dx,dy);if(m<8){dx=0;dy=1;m=1}dx/=m;dy/=m;
+    el.style.width=dock?(W-24)+'px':'';const w=el.offsetWidth,h=el.offsetHeight;
+    if(dock){L.push({id,el,A,vis,w,h,x:12,y:H-h-52});continue}
+    L.push({id,el,A,vis,w,h,x:A[0]+dx*gap+dx*w/2-w/2,y:A[1]+dy*gap+dy*h/2-h/2})}
+  const cl=n=>{n.x=Math.max(6,Math.min(W-n.w-6,n.x));n.y=Math.max(6,Math.min(H-n.h-52,n.y))};
+  L.forEach(cl);
+  if(!dock){
+  for(let it=0;it<10;it++)for(let i=0;i<L.length;i++)for(let j=i+1;j<L.length;j++){const p=L[i],q=L[j];
+    const ox=Math.min(p.x+p.w,q.x+q.w)-Math.max(p.x,q.x)+8,oy=Math.min(p.y+p.h,q.y+q.h)-Math.max(p.y,q.y)+8;
+    if(ox>0&&oy>0){if(ox<oy){const s=(p.x+p.w/2<q.x+q.w/2?-1:1)*ox/2;p.x+=s;q.x-=s}else{const s=(p.y+p.h/2<q.y+q.h/2?-1:1)*oy/2;p.y+=s;q.y-=s}cl(p);cl(q)}}
+  const avoid=()=>{let hit=false;for(const p of L)for(const o of obs){
+    const ox=Math.min(p.x+p.w,o.x+o.w)-Math.max(p.x,o.x)+6,oy=Math.min(p.y+p.h,o.y+o.h)-Math.max(p.y,o.y)+6;
+    if(ox>0&&oy>0){hit=true;const x0=p.x,y0=p.y;
+      const ov=()=>Math.min(p.x+p.w,o.x+o.w)>Math.max(p.x,o.x)&&Math.min(p.y+p.h,o.y+o.h)>Math.max(p.y,o.y);
+      const tries=[[o.x+o.w+6-p.x,0],[-(p.x+p.w+6-o.x),0],[0,o.y+o.h+6-p.y],[0,-(p.y+p.h+6-o.y)]].sort((a,b)=>Math.abs(a[0]+a[1])-Math.abs(b[0]+b[1]));
+      let ok=false;for(const[mx,my]of tries){p.x=x0+mx;p.y=y0+my;cl(p);if(!ov()){ok=true;break}}
+      if(!ok){p.x=x0;p.y=y0}}}return hit};
+  for(let it=0;it<10;it++){if(!avoid())break;
+    for(let i=0;i<L.length;i++)for(let j=i+1;j<L.length;j++){const p=L[i],q=L[j];
+      const ox=Math.min(p.x+p.w,q.x+q.w)-Math.max(p.x,q.x)+8,oy=Math.min(p.y+p.h,q.y+q.h)-Math.max(p.y,q.y)+8;
+      if(ox>0&&oy>0){if(ox<oy){const s=(p.x+p.w/2<q.x+q.w/2?-1:1)*ox/2;p.x+=s;q.x-=s}else{const s=(p.y+p.h/2<q.y+q.h/2?-1:1)*oy/2;p.y+=s;q.y-=s}cl(p);cl(q)}}}
+  avoid();
+  }
+  let lines='';
+  for(const n of L){const it=ITEMS[n.id],col=css(it.nc);
+    const ex=Math.max(n.x,Math.min(n.x+n.w,n.A[0])),ey=Math.max(n.y,Math.min(n.y+n.h,n.A[1]));
+    lines+=`<line x1="${n.A[0]}" y1="${n.A[1]}" x2="${ex}" y2="${ey}" stroke="${col}" stroke-width="1.4" stroke-dasharray="3 4" stroke-opacity="${n.vis?.8:.4}" pointer-events="none"/><circle cx="${n.A[0]}" cy="${n.A[1]}" r="3" fill="${col}" pointer-events="none"/>`;
+    n.el.classList.toggle('back',!n.vis);
+    n.el.style.transform=`translate(${Math.round(n.x)}px,${Math.round(n.y)}px) rotate(${NOTE[n.id].rot}deg)`}
+  return lines;
+}
+stk.addEventListener('click',e=>{const el=e.target.closest('.sn');if(!el)return;const id=el.dataset.id;
+  if(e.target.closest('.sh')){opened.has(id)?opened.delete(id):opened.add(id);saveUi();applyNotes();draw();return}
+  if(e.target.closest('.sb')){if($('pyramid').classList.contains('nopanel'))setPanel(true);select(id);$('notes').focus({preventScroll:innerWidth>860});if(innerWidth<=860)$('notes').scrollIntoView({block:'center'})}});
+$('nmode').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;nmode=b.dataset.m;saveUi();applyNotes();draw()});
+$('nopen').onclick=()=>{for(const id in NOTE)if(shown(id))opened.add(id);saveUi();applyNotes();draw()};
+$('nclose').onclick=()=>{for(const id in NOTE)if(shown(id))opened.delete(id);saveUi();applyNotes();draw()};
+function setPanel(on){$('pyramid').classList.toggle('nopanel',!on);$('npanel').textContent=on?'收合編輯欄':'展開編輯欄';$('npanel').setAttribute('aria-pressed',!on);ls.set('thesis-panel',on?'1':'0')}
+$('npanel').onclick=()=>setPanel($('pyramid').classList.contains('nopanel'));
+if(ls.get('thesis-panel')==='0')setPanel(false);
+
 function select(id){
   if(!ITEMS[id])return;sel=id;const it=ITEMS[id];
   $('kind').textContent=it.kind;
@@ -287,13 +383,14 @@ function select(id){
   if(document.activeElement!==$('notes'))$('notes').value=d.notes||'';
   $('notes').placeholder=d.notes===undefined&&loaded?'這裡還沒有筆記，直接開始寫。':'寫下這個部分的論述、文獻、案例…';
   for(const b of $('idx').querySelectorAll('button'))b.setAttribute('aria-pressed',b.dataset.id===id);
-  draw();
+  if(loaded&&!opened.has(id)){opened.add(id);saveUi()}
+  applyNotes();draw();
 }
 $('idx').innerHTML=[['頂點','v-'],['邊（關係）','e-'],['面','f-']].map(([h,p])=>`<h3>${h}</h3><div>${Object.keys(ITEMS).filter(k=>k.startsWith(p)).map(k=>`<button type="button" data-id="${k}">${esc(ITEMS[k].title)}</button>`).join('')}</div>`).join('');
 $('idx').addEventListener('click',e=>{const b=e.target.closest('button');if(b)select(b.dataset.id)});
 
 let loaded=false,pT=null,pSaving=false,pAgain=false;
-function edit(){const id=sel;data[id]={tags:$('tags').value,notes:$('notes').value};$('psave').textContent='編輯中…';ls.set('thesis-pyramid',JSON.stringify(data));draw();clearTimeout(pT);pT=setTimeout(savePyr,900)}
+function edit(){const id=sel;data[id]={tags:$('tags').value,notes:$('notes').value};$('psave').textContent='編輯中…';ls.set('thesis-pyramid',JSON.stringify(data));fillNotes();draw();clearTimeout(pT);pT=setTimeout(savePyr,900)}
 $('tags').addEventListener('input',edit);$('notes').addEventListener('input',edit);
 async function savePyr(){
   if(!db||!canWrite){$('psave').textContent='已存在本機 · '+hm();return}
@@ -307,11 +404,12 @@ async function loadPyr(){
   try{data=JSON.parse(ls.get('thesis-pyramid')||'{}')}catch(e){data={}}
   if(db){const s=await withTimeout(db.doc('thesis/pyramid').get(),10000);
     if(s!=='__timeout'&&s.exists){const it=s.data().items;if(it&&typeof it==='object')data=JSON.parse(JSON.stringify(it))}}
-  loaded=true;
+  loaded=true;fillNotes();
   if(!canWrite){$('tags').readOnly=true;$('notes').readOnly=true;$('psave').textContent='唯讀檢視'}
   select(sel);
 }
 
+fillNotes();
 route();
 select(sel);
 if(spin)requestAnimationFrame(tick);
