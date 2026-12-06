@@ -73,6 +73,7 @@ input[readonly],textarea[readonly]{background:transparent;border-style:dashed}
 #cust{display:flex;flex-direction:column;gap:12px;padding:12px;border:1px dashed var(--line);border-radius:10px;background:var(--bg)}#cust[hidden]{display:none}
 .sw{display:flex;gap:8px;flex-wrap:wrap}.sw button{width:30px;height:30px;min-height:30px;padding:0;border-radius:50%;border:2px solid var(--bg);box-shadow:0 0 0 1px var(--line)}.sw button[aria-pressed=true]{box-shadow:0 0 0 2px var(--ink)}.sw .auto{width:auto;padding:0 10px;border-radius:15px;font-size:12px;color:#fff;font-weight:700;background:conic-gradient(var(--red),var(--apex),var(--blue),var(--green),var(--red));text-shadow:0 1px 2px #0008}
 .crow{display:flex;flex-wrap:wrap;gap:8px}
+#colrow{display:flex;flex-direction:column;gap:6px}#colrow[hidden]{display:none}#colrow>label{margin:0}
 .xyz{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:6px}.xyz label{margin:0 0 2px}.xyz input{padding:6px 8px}
 .wr{display:grid;grid-template-columns:5em minmax(0,1fr) 2.2em;gap:8px;align-items:center;font-size:13px}.wr label{margin:0;font-weight:700}.wr output{text-align:end;color:var(--mute)}
 input[type=range]{padding:0;border:0;background:transparent;accent-color:var(--ink);min-height:28px}
@@ -147,10 +148,10 @@ input[type=range]{padding:0;border:0;background:transparent;accent-color:var(--i
         <div class="kind" id="kind">頂點</div>
         <h2 id="ttl"></h2>
       </div>
+      <div id="colrow"><label>顏色</label><div class="sw" id="csw"></div><div class="kind" id="colhint"></div></div>
       <div id="cust" hidden>
         <div><label for="cname">名稱</label><input id="cname" maxlength="60"></div>
         <div class="kind" id="cends"></div>
-        <div><label>顏色</label><div class="sw" id="csw"></div></div>
         <div><div class="kind">位置：在模型上直接拖曳這個點（沿螢幕平面移動，轉個角度再拖就能前後移動），或輸入座標。金字塔大約在 −1 到 1 之間。</div><div id="cwr" class="xyz"></div></div>
         <div class="crow"><button type="button" id="cdel">刪除</button><button type="button" id="callauto">全部自建項目改成自動配色</button></div>
       </div>
@@ -280,7 +281,7 @@ const E=[['censor','text'],['censor','comm'],['text','comm'],['apex','censor'],[
 const F={base:{n:'底面',v:['censor','text','comm']},f1:{n:'①',v:['apex','censor','text']},f2:{n:'②',v:['apex','censor','comm']},f3:{n:'③',v:['apex','text','comm']}};
 const SH={apex:'性別',censor:'審查',text:'文本',comm:'商業'};
 const PAL=['#c62828','#1f4e9c','#2e7d32','#a0337a','#a87b00','#00838f','#6d4c41','#455a64'];
-let custom={points:[],lines:[],faces:[]};
+let custom={points:[],lines:[],faces:[],colors:{}};
 let ITEMS={},PTS={},LNS=[],FCS=[],REF={};
 let data={},sel='v-apex',yaw=.6,pitch=.32,spin=!matchMedia('(prefers-reduced-motion: reduce)').matches;
 const svg=$('pyr');
@@ -300,21 +301,23 @@ function vivid(c){const[r,g,b]=c.map(x=>x/255),mx=Math.max(r,g,b),mn=Math.min(r,
   let h=mx===r?((g-b)/d)%6:mx===g?(b-r)/d+2:(r-g)/d+4;h*=60;if(h<0)h+=360;let sat=d/(1-Math.abs(2*l-1));sat=Math.max(sat,.55);
   const C=(1-Math.abs(2*l-1))*sat,X=C*(1-Math.abs((h/60)%2-1)),m=l-C/2;const[a,b2,e]=h<60?[C,X,0]:h<120?[X,C,0]:h<180?[0,C,X]:h<240?[0,X,C]:h<300?[X,0,C]:[C,0,X];return[a+m,b2+m,e+m].map(x=>x*255)}
 function blend(cols,ws){const t=ws.reduce((a,b)=>a+b,0)||1;const rs=cols.map(rgbOf);return toHex(vivid([0,1,2].map(i=>rs.reduce((s,r,j)=>s+r[i]*ws[j]/t,0))))}
-function posColor(p){const ws=K.map(k=>{const v=V[k].p;return 1/((p[0]-v[0])**2+(p[1]-v[1])**2+(p[2]-v[2])**2+.04)**1.5});return blend(K.map(k=>V[k].c),ws)}
+const vc=k=>(custom.colors||{})['v-'+k]||V[k].c;
+function posColor(p){const ws=K.map(k=>{const v=V[k].p;return 1/((p[0]-v[0])**2+(p[1]-v[1])**2+(p[2]-v[2])**2+.04)**1.5});return blend(K.map(vc),ws)}
 let PCOL={};
-function ptCol(key){return PCOL[key]||(V[key]?toHex(rgbOf(V[key].c)):'#888888')}
+function ptCol(key){return PCOL[key]||(V[key]?toHex(rgbOf(vc(key))):'#888888')}
 function rebuild(){
   PCOL={};for(const p of custom.points)PCOL[p.id]=p.color==='auto'?posColor(p.p):p.color;
   ITEMS={};PTS={};LNS=[];FCS=[];REF={};
-  for(const k of K){PTS[k]={n:V[k].n,c:V[k].c,p3:V[k].p};ITEMS['v-'+k]={kind:'頂點',title:V[k].n,col:V[k].c,short:V[k].n,nc:V[k].c};REF['v-'+k]={t:'v',key:k}}
+  const BC=custom.colors||{};
+  for(const k of K){PTS[k]={n:V[k].n,c:vc(k),p3:V[k].p};ITEMS['v-'+k]={kind:'頂點',title:V[k].n,col:vc(k),short:V[k].n,nc:vc(k),def:V[k].c};REF['v-'+k]={t:'v',key:k}}
   for(const p of custom.points){const pc=PCOL[p.id];PTS[p.id]={n:p.name,c:pc,p3:p.p,custom:true};
     ITEMS['v-'+p.id]={kind:'自訂點',title:p.name,col:pc,short:p.name,nc:pc,custom:'points'};REF['v-'+p.id]={t:'v',key:p.id,custom:true}}
   const pn=k=>PTS[k]?PTS[k].n:'?';
-  for(const[a,b]of E){const id='e-'+a+'-'+b;LNS.push({id,a,b});ITEMS[id]={kind:'邊 · 兩個主題的關係',title:V[a].n+' — '+V[b].n,short:SH[a]+'—'+SH[b],nc:'--edge'};REF[id]={t:'e',a,b}}
+  for(const[a,b]of E){const id='e-'+a+'-'+b;LNS.push({id,a,b});ITEMS[id]={kind:'邊 · 兩個主題的關係',title:V[a].n+' — '+V[b].n,short:SH[a]+'—'+SH[b],nc:BC[id]||'--edge',col:BC[id]||null,def:'--edge'};REF[id]={t:'e',a,b}}
   for(const l of custom.lines){const id='e-'+l.id,au=l.color==='auto',ca=ptCol(l.a),cb=ptCol(l.b),lc=au?blend([ca,cb],[1,1]):l.color;LNS.push({id,a:l.a,b:l.b,custom:true,c:lc,grad:au?[ca,cb]:null});
     ITEMS[id]={kind:'自訂線',title:l.name,short:l.name,nc:lc,col:lc,custom:'lines',ends:pn(l.a)+' — '+pn(l.b)};REF[id]={t:'e',a:l.a,b:l.b,custom:true}}
   for(const k in F){const id='f-'+k;FCS.push({id,v:F[k].v,key:k});
-    ITEMS[id]={kind:k==='base'?'底面 · 三大主題':'面 · 兩個主題＋性別操演',title:k==='base'?'底面：審查・文本・商業':F[k].n+' '+F[k].v.filter(x=>x!=='apex').map(x=>V[x].n).join(' ＋ ')+' ＋ 性別操演',short:k==='base'?'底面':F[k].n+' '+F[k].v.filter(x=>x!=='apex').map(x=>SH[x]).join('・'),nc:'--apex'};REF[id]={t:'f',v:F[k].v,key:k}}
+    ITEMS[id]={kind:k==='base'?'底面 · 三大主題':'面 · 兩個主題＋性別操演',title:k==='base'?'底面：審查・文本・商業':F[k].n+' '+F[k].v.filter(x=>x!=='apex').map(x=>V[x].n).join(' ＋ ')+' ＋ 性別操演',short:k==='base'?'底面':F[k].n+' '+F[k].v.filter(x=>x!=='apex').map(x=>SH[x]).join('・'),nc:BC[id]||'--apex',col:BC[id]||null,def:'--apex'};REF[id]={t:'f',v:F[k].v,key:k}}
   for(const f of custom.faces){const id='f-'+f.id,fc=f.color==='auto'?blend(f.v.map(ptCol),[1,1,1]):f.color;FCS.push({id,v:f.v,custom:true,c:fc});
     ITEMS[id]={kind:'自訂面',title:f.name,short:f.name,nc:fc,col:fc,custom:'faces',ends:f.v.map(pn).join(' ・ ')};REF[id]={t:'f',v:f.v,custom:true}}
 }
@@ -323,7 +326,9 @@ function sanitize(c){const ok=c&&typeof c==='object'?c:{};const hex=x=>x==='auto
   const has=k=>V[k]||pts.some(p=>p.id===k);
   const lines=(Array.isArray(ok.lines)?ok.lines:[]).filter(l=>l&&/^u[a-z0-9]+$/.test(l.id||'')&&has(l.a)&&has(l.b)).map(l=>({id:l.id,name:nm(l.name,'線'),color:hex(l.color),a:l.a,b:l.b}));
   const faces=(Array.isArray(ok.faces)?ok.faces:[]).filter(f=>f&&/^u[a-z0-9]+$/.test(f.id||'')&&Array.isArray(f.v)&&f.v.length===3&&f.v.every(has)).map(f=>({id:f.id,name:nm(f.name,'面'),color:hex(f.color),v:f.v.slice()}));
-  return{points:pts,lines,faces}}
+  const colors={};const BID=/^(v-(apex|censor|text|comm)|e-(censor|apex)-(text|comm|censor)|f-(base|f1|f2|f3))$/;
+  if(ok.colors&&typeof ok.colors==='object')for(const k in ok.colors)if(BID.test(k)&&/^#[0-9a-f]{6}$/i.test(ok.colors[k]))colors[k]=ok.colors[k];
+  return{points:pts,lines,faces,colors}}
 rebuild();
 
 let view={cx:0,cy:0,k:1,o3:[0,0,0]};
@@ -353,14 +358,14 @@ function draw(){
     if(nx*(m[0]-cr[0])+ny*(m[1]-cr[1])+nz*(m[2]-cr[2])<0){nx=-nx;ny=-ny;nz=-nz}
     front[f]=nz>0;const L=Math.hypot(nx,ny,nz)||1;light[f]=Math.max(0,(-.4*nx+.7*ny+.6*nz)/L)}
   const eVis=(a,b)=>Object.keys(F).some(f=>front[f]&&F[f].v.includes(a)&&F[f].v.includes(b));
-  const ink=css('--ink'),bg=css('--bg');
+  const ink=css('--ink'),bg=css('--bg'),BCc=id=>{const c=(custom.colors||{})[id];return c||null};
   const lv0=id=>{if(focus==='all'||id===sel)return 1;if(focus!=='sel'&&id.startsWith(focus+'-'))return 1;return fade==='hide'?0:.13};
   const lv=id=>{const o=lv0(id);if(REF[id]&&REF[id].custom||id===sel)return o;return pyr==='hide'?0:pyr==='dim'?o*.22:o};
   const g=(id,h)=>{const o=lv(id);return o?(o<1?`<g opacity="${o}">${h}</g>`:h):''};
   const pts=v=>v.map(n=>P[n].join(',')).join(' ');
-  const poly=(f,on)=>{const id='f-'+f,s=sel===id;return `<polygon data-id="${id}" points="${pts(F[f].v)}" fill="${s?css('--apex'):ink}" fill-opacity="${s?.26:on?(.05+.13*(1-light[f])).toFixed(3):.035}" stroke="${focus==='f'||(focus==='sel'&&s)?ink:'none'}" stroke-opacity="${on?.55:.3}" stroke-width="1.5" ${on?'':'stroke-dasharray="5 5"'} style="cursor:pointer"/>`};
+  const poly=(f,on)=>{const id='f-'+f,s=sel===id;return `<polygon data-id="${id}" points="${pts(F[f].v)}" fill="${s?css('--apex'):BCc('f-'+f)||ink}" fill-opacity="${s?.26:BCc('f-'+f)?(on?.24:.1):on?(.05+.13*(1-light[f])).toFixed(3):.035}" stroke="${focus==='f'||(focus==='sel'&&s)?ink:'none'}" stroke-opacity="${on?.55:.3}" stroke-width="1.5" ${on?'':'stroke-dasharray="5 5"'} style="cursor:pointer"/>`};
   const edge=(a,b,vis)=>{const id='e-'+a+'-'+b,s=sel===id;const[x1,y1]=P[a],[x2,y2]=P[b];
-    return `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${s?css('--apex'):ink}" stroke-width="${s?4:vis?2.2:1.4}" stroke-opacity="${vis||s?.9:.45}" ${vis||s?'':'stroke-dasharray="6 6"'}/><line data-id="${id}" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="transparent" stroke-width="18" style="cursor:pointer"/>`};
+    return `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${s?css('--apex'):BCc(id)||ink}" stroke-width="${s?4:BCc(id)?(vis?3:2):vis?2.2:1.4}" stroke-opacity="${vis||s?.9:.45}" ${vis||s?'':'stroke-dasharray="6 6"'}/><line data-id="${id}" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="transparent" stroke-width="18" style="cursor:pointer"/>`};
   let out='';
   for(const f in F)if(!front[f])out+=g('f-'+f,poly(f,false));
   for(const[a,b]of E)if(!eVis(a,b))out+=g('e-'+a+'-'+b,edge(a,b,false));
@@ -382,7 +387,7 @@ function draw(){
   for(const p of custom.points.slice().sort((a,b)=>R[a.id][2]-R[b.id][2])){const id='v-'+p.id,s=sel===id,c=PCOL[p.id]||col(p.color),[x,y]=P[p.id],r=s?9:7;
     obs.push({x:x-12,y:y-12,w:24,h:24});
     out+=g(id,`<circle cx="${x}" cy="${y}" r="16" fill="transparent" data-id="${id}" style="cursor:${canWrite&&!bmode?'move':'pointer'}"/><circle cx="${x}" cy="${y}" r="${r}" fill="${c}" stroke="${bg}" stroke-width="2.5" pointer-events="none"/><text x="${x+12}" y="${y-10}" font-size="14" font-weight="700" fill="${c}">${esc(p.name.slice(0,14))}</text>`)}
-  for(const n of K.slice().sort((a,b)=>R[a][2]-R[b][2])){const[x,y]=P[n],id='v-'+n,s=sel===id,c=css(V[n].c),r=s?13:10;
+  for(const n of K.slice().sort((a,b)=>R[a][2]-R[b][2])){const[x,y]=P[n],id='v-'+n,s=sel===id,c=col(vc(n)),r=s?13:10;
     const up=n==='apex'||y<cy;const ly=n==='apex'?y-24:y+(up?-22:34);const hw=W<520?40:48;if(pyr!=='hide')obs.push({x:x-hw,y:Math.min(y,ly)-20,w:hw*2,h:Math.abs(ly-y)+34});
     const o=lv(id);
     out+=g(id,`<circle cx="${x}" cy="${y}" r="${r+12}" fill="transparent" data-id="${id}" style="cursor:pointer"/><circle cx="${x}" cy="${y}" r="${r}" fill="${c}" stroke="${bg}" stroke-width="3" pointer-events="none"/>`);
@@ -532,8 +537,11 @@ function select(id){
   if(document.activeElement!==$('notes'))$('notes').value=d.notes||'';
   $('notes').placeholder=d.notes===undefined&&loaded?'這裡還沒有筆記，直接開始寫。':'寫下這個部分的論述、文獻、案例…';
   const o=cobj(id);$('cust').hidden=!o;
+  {const cur=o?o.color:((custom.colors||{})[id]||'auto'),ab=$('csw').querySelector('[data-c=auto]');ab.textContent=o?'自動':'預設';ab.title=o?'自動配色':'恢復預設顏色';
+    for(const b of $('csw').querySelectorAll('button'))b.setAttribute('aria-pressed',b.dataset.c===cur);
+    $('colhint').textContent=o?(o.color==='auto'?'自動：依位置或連接的點決定顏色':''):(id.startsWith('v-')?'改這個主題的顏色，靠近它的自建點也會跟著變':'');}
   if(o){if(document.activeElement!==$('cname'))$('cname').value=o.name;
-    for(const b of $('csw').querySelectorAll('button'))b.setAttribute('aria-pressed',b.dataset.c===o.color);
+
     $('cwr').parentNode.hidden=it.custom!=='points';$('cends').textContent=it.ends?'連接：'+it.ends:'';
     if(it.custom==='points')fillXYZ(o);
     disarm()}
@@ -548,9 +556,11 @@ function renderIdx(){
 renderIdx();
 $('idx').addEventListener('click',e=>{const b=e.target.closest('button');if(b)select(b.dataset.id)});
 $('cname').addEventListener('input',()=>{const o=cobj(sel);if(!o)return;o.name=$('cname').value.slice(0,60)||'未命名';rebuild();syncNotes();renderIdx();
-  $('ttl').innerHTML=`<i style="background:${o.color}"></i>`+esc(o.name);queueSave();draw()});
+  $('ttl').innerHTML=`<i style="background:${cvar(ITEMS[sel].col)}"></i>`+esc(o.name);queueSave();draw()});
 $('callauto').onclick=()=>{for(const t of ['points','lines','faces'])for(const o of custom[t])o.color='auto';structChanged();select(sel)};
-$('csw').addEventListener('click',e=>{const b=e.target.closest('button'),o=cobj(sel);if(!b||!o)return;o.color=b.dataset.c;structChanged();select(sel)});
+$('csw').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||!canWrite)return;const o=cobj(sel),c=b.dataset.c;
+  if(o)o.color=c;else{custom.colors=custom.colors||{};if(c==='auto')delete custom.colors[sel];else custom.colors[sel]=c}
+  structChanged();select(sel)});
 $('cwr').addEventListener('input',e=>{const o=cobj(sel);if(!o||!o.p)return;const i=+e.target.id.slice(1),v=parseFloat(e.target.value);if(!Number.isFinite(v))return;
   o.p[i]=Math.max(-3,Math.min(3,v));rebuild();queueSave();draw()});
 let armT=null;
@@ -585,7 +595,7 @@ async function loadPyr(){
   if(db){const s=await withTimeout(db.doc('thesis/pyramid').get(),10000);
     if(s!=='__timeout'&&s.exists){const b=s.data();if(b.items&&typeof b.items==='object')data=JSON.parse(JSON.stringify(b.items));custom=sanitize(JSON.parse(JSON.stringify(b.custom||{})))}}
   loaded=true;rebuild();syncNotes();renderIdx();fillNotes();
-  if(!canWrite){for(const x of ['tags','notes','cname'])$(x).readOnly=true;$('build').hidden=true;$('cdel').hidden=true;$('callauto').hidden=true;$('csw').hidden=true;for(let i=0;i<3;i++)$('w'+i).disabled=true;$('psave').textContent='唯讀檢視'}
+  if(!canWrite){for(const x of ['tags','notes','cname'])$(x).readOnly=true;$('build').hidden=true;$('cdel').hidden=true;$('callauto').hidden=true;$('colrow').hidden=true;for(let i=0;i<3;i++)$('w'+i).disabled=true;$('psave').textContent='唯讀檢視'}
   select(sel);
 }
 
