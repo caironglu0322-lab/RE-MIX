@@ -144,7 +144,7 @@ input[type=range]{padding:0;border:0;background:transparent;accent-color:var(--i
         <button class="sm" id="npanel" type="button" aria-pressed="false">收合編輯欄</button>
       </div>
       <div class="fig"><div class="bh" id="bh" hidden><span id="bht"></span><button type="button" id="bcancel">取消</button></div><svg id="pyr" tabindex="0" role="img" aria-label="四面體：頂點性別操演，底面國家審查、作品文本、商業類型"></svg><div class="stk" id="stk"></div></div>
-      <div class="hint">拖曳旋轉 · 點便利貼標題收合／展開 · 用「建立」新增自己的點、線、面</div>
+      <div class="hint">拖曳可 360° 旋轉 · 點便利貼標題收合／展開 · 用「建立」新增自己的點、線、面</div>
       <div class="ctl"><button id="spin" type="button" aria-pressed="true">暫停旋轉</button><button id="reset" type="button">重設角度</button></div>
     </div>
     <aside>
@@ -375,9 +375,9 @@ function draw(){
   const lv=id=>{const o=lv0(id);if(REF[id]&&REF[id].custom||id===sel)return o;return pyr==='hide'?0:pyr==='dim'?o*.22:o};
   const g=(id,h)=>{const o=lv(id);return o?(o<1?`<g opacity="${o}">${h}</g>`:h):''};
   const pts=v=>v.map(n=>P[n].join(',')).join(' ');
-  const poly=(f,on)=>{const id='f-'+f,s=sel===id;return `<polygon data-id="${id}" points="${pts(F[f].v)}" fill="${s?css('--apex'):BCc('f-'+f)||ink}" fill-opacity="${s?.26:BCc('f-'+f)?(on?(low(BCc('f-'+f))?.75:.24):.1):on?(.05+.13*(1-light[f])).toFixed(3):.035}" stroke="${focus==='f'||(focus==='sel'&&s)||low(BCc('f-'+f))?ink:'none'}" stroke-opacity="${on?.55:.3}" stroke-width="1.5" ${on?'':'stroke-dasharray="5 5"'} style="cursor:pointer"/>`};
+  const poly=(f,on)=>{const id='f-'+f,s=sel===id;return `<polygon data-id="${id}" points="${pts(F[f].v)}" fill="${BCc('f-'+f)||ink}" fill-opacity="${s?(BCc('f-'+f)?.85:.34):BCc('f-'+f)?(on?(low(BCc('f-'+f))?.75:.24):.1):on?(.05+.13*(1-light[f])).toFixed(3):.035}" stroke="${s?(BCc('f-'+f)&&!low(BCc('f-'+f))?BCc('f-'+f):ink):focus==='f'||low(BCc('f-'+f))?ink:'none'}" stroke-opacity="${s?.95:on?.55:.3}" stroke-width="${s?3:1.5}" stroke-linejoin="round" ${on||s?'':'stroke-dasharray="5 5"'} ${s?'filter="url(#lift)"':''} style="cursor:pointer"/>`};
   const edge=(a,b,vis)=>{const id='e-'+a+'-'+b,s=sel===id;const[x1,y1]=P[a],[x2,y2]=P[b];
-    return `${!s&&low(BCc(id))?`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${css('--mute')}" stroke-width="${vis?5:4}" stroke-opacity="${vis?.7:.35}"/>`:''}<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${s?css('--apex'):BCc(id)||ink}" stroke-width="${s?4:BCc(id)?(vis?3:2):vis?2.2:1.4}" stroke-opacity="${vis||s?.9:.45}" ${vis||s?'':'stroke-dasharray="6 6"'}/><line data-id="${id}" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="transparent" stroke-width="18" style="cursor:pointer"/>`};
+    return `${!s&&low(BCc(id))?`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${css('--mute')}" stroke-width="${vis?5:4}" stroke-opacity="${vis?.7:.35}"/>`:''}<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${BCc(id)||ink}" ${s?'filter="url(#lift)" stroke-linecap="round"':''} stroke-width="${s?6:BCc(id)?(vis?3:2):vis?2.2:1.4}" stroke-opacity="${vis||s?.9:.45}" ${vis||s?'':'stroke-dasharray="6 6"'}/><line data-id="${id}" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="transparent" stroke-width="18" style="cursor:pointer"/>`};
   let out='';
   for(const f in F)if(!front[f])out+=g('f-'+f,poly(f,false));
   for(const[a,b]of E)if(!eVis(a,b))out+=g('e-'+a+'-'+b,edge(a,b,false));
@@ -391,25 +391,26 @@ function draw(){
   /* 自訂：面 → 線 → 點，由遠到近 */
   const zf=v=>v.reduce((s,n)=>s+R[n][2],0)/v.length;
   for(const f of FCS.filter(f=>f.custom).sort((a,b)=>zf(a.v)-zf(b.v))){const s=sel===f.id,c=col(f.c);
-    out+=g(f.id,`<polygon data-id="${f.id}" points="${pts(f.v)}" fill="${c}" fill-opacity="${low(c)?(s?.85:.7):s?.36:.2}" stroke="${low(c)?css('--mute'):c}" stroke-opacity=".8" stroke-width="${s?2.5:1.5}" stroke-linejoin="round" style="cursor:pointer"/>`)}
+    out+=g(f.id,`<polygon data-id="${f.id}" points="${pts(f.v)}" fill="${c}" fill-opacity="${low(c)?(s?.85:.7):s?.36:.2}" stroke="${low(c)?css('--mute'):c}" stroke-opacity=".8" stroke-width="${s?3:1.5}" stroke-linejoin="round" ${s?'filter="url(#lift)"':''} style="cursor:pointer"/>`)}
   for(const l of LNS.filter(l=>l.custom).sort((a,b)=>zf([a.a,a.b])-zf([b.a,b.b]))){const s=sel===l.id,c=col(l.c),[x1,y1]=P[l.a],[x2,y2]=P[l.b];
     const gid='lg'+l.id.slice(2),gd=l.grad?`<defs><linearGradient id="${gid}" gradientUnits="userSpaceOnUse" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}"><stop offset="0" stop-color="${l.grad[0]}"/><stop offset="1" stop-color="${l.grad[1]}"/></linearGradient></defs>`:'';
     const ul=!l.grad&&low(c)?`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${css('--mute')}" stroke-width="${s?7:5}" stroke-linecap="round"/>`:'';
-    out+=g(l.id,`${gd}${ul}<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${l.grad?`url(#${gid})`:c}" stroke-width="${s?5:3}" stroke-linecap="round"/><line data-id="${l.id}" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="transparent" stroke-width="18" style="cursor:pointer"/>`)}
+    out+=g(l.id,`${gd}${ul}<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${l.grad?`url(#${gid})`:c}" stroke-width="${s?6:3}" stroke-linecap="round" ${s?'filter="url(#lift)"':''}/><line data-id="${l.id}" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="transparent" stroke-width="18" style="cursor:pointer"/>`)}
   const obs=[];
-  for(const p of custom.points.slice().sort((a,b)=>R[a.id][2]-R[b.id][2])){const id='v-'+p.id,s=sel===id,c=PCOL[p.id]||col(p.color),[x,y]=P[p.id],r=s?9:7;
+  for(const p of custom.points.slice().sort((a,b)=>R[a.id][2]-R[b.id][2])){const id='v-'+p.id,s=sel===id,c=PCOL[p.id]||col(p.color),[x,y]=P[p.id],r=s?11:7;
     obs.push({x:x-12,y:y-12,w:24,h:24});
-    out+=g(id,`<circle cx="${x}" cy="${y}" r="16" fill="transparent" data-id="${id}" style="cursor:${canWrite&&!bmode?'move':'pointer'}"/><circle cx="${x}" cy="${y}" r="${r}" fill="${c}" stroke="${rim(c)}" stroke-width="2.5" pointer-events="none"/><text x="${x+12}" y="${y-10}" font-size="14" font-weight="700" fill="${tx(c)}">${esc(p.name.slice(0,14))}</text>`)}
-  for(const n of K.slice().sort((a,b)=>R[a][2]-R[b][2])){const[x,y]=P[n],id='v-'+n,s=sel===id,c=col(vc(n)),r=s?13:10;
+    out+=g(id,`<circle cx="${x}" cy="${y}" r="16" fill="transparent" data-id="${id}" style="cursor:${canWrite&&!bmode?'move':'pointer'}"/><circle cx="${x}" cy="${y}" r="${r}" fill="${c}" stroke="${rim(c)}" stroke-width="${s?3.5:2.5}" ${s?'filter="url(#lift)"':''} pointer-events="none"/><text x="${x+12}" y="${y-10}" font-size="14" font-weight="700" fill="${tx(c)}">${esc(p.name.slice(0,14))}</text>`)}
+  for(const n of K.slice().sort((a,b)=>R[a][2]-R[b][2])){const[x,y]=P[n],id='v-'+n,s=sel===id,c=col(vc(n)),r=s?15:10;
     const up=n==='apex'||y<cy;const ly=n==='apex'?y-24:y+(up?-22:34);const hw=W<520?40:48;if(pyr!=='hide')obs.push({x:x-hw,y:Math.min(y,ly)-20,w:hw*2,h:Math.abs(ly-y)+34});
     const o=lv(id);
-    out+=g(id,`<circle cx="${x}" cy="${y}" r="${r+12}" fill="transparent" data-id="${id}" style="cursor:pointer"/><circle cx="${x}" cy="${y}" r="${r}" fill="${c}" stroke="${rim(c)}" stroke-width="3" pointer-events="none"/>`);
+    out+=g(id,`<circle cx="${x}" cy="${y}" r="${r+12}" fill="transparent" data-id="${id}" style="cursor:pointer"/><circle cx="${x}" cy="${y}" r="${r}" fill="${c}" stroke="${rim(c)}" stroke-width="${s?4:3}" ${s?'filter="url(#lift)"':''} pointer-events="none"/>`);
     out+=`<text x="${x}" y="${ly}" text-anchor="middle" font-size="${W<520?17:21}" font-weight="700" fill="${tx(c)}" opacity="${pyr==="hide"&&!o?0:o===1?1:pyr==="dim"?.3:.3}">${V[n].n}</text>`}
   for(const key of picks)if(P[key])out+=`<circle cx="${P[key][0]}" cy="${P[key][1]}" r="17" fill="none" stroke="${ink}" stroke-width="2.5" stroke-dasharray="4 3" pointer-events="none"/>`;
-  svg.innerHTML=placeNotes(P,front,eVis,W,H,k,obs,dock)+out;
+  svg.innerHTML=LIFT+placeNotes(P,front,eVis,W,H,k,obs,dock)+out;
 }
+const LIFT='<defs><filter id="lift" x="-50%" y="-50%" width="200%" height="200%"><feDropShadow dx="0" dy="5" stdDeviation="4.5" flood-color="#000" flood-opacity=".45"/></filter></defs>';
 const ro=new ResizeObserver(draw);ro.observe(svg);
-let drag=null;
+let drag=null;const wrap=a=>Math.atan2(Math.sin(a),Math.cos(a));
 svg.addEventListener('pointerdown',e=>{const t=e.target.closest('[data-id]'),r=t&&REF[t.dataset.id];
   const mv=!bmode&&canWrite&&r&&r.t==='v'&&r.custom?custom.points.find(p=>p.id===r.key):null;
   drag={x:e.clientX,y:e.clientY,y0:yaw,p0:pitch,t,moved:false,mv,start:mv&&mv.p.slice(),kf:view.k,cyf:view.cy,of:view.o3.slice()};svg.setPointerCapture(e.pointerId)});
@@ -417,12 +418,12 @@ svg.addEventListener('pointermove',e=>{if(!drag)return;const dx=e.clientX-drag.x
   if(!drag.moved&&Math.hypot(dx,dy)>5){drag.moved=true;svg.classList.add('drag');setSpin(false)}
   if(!drag.moved)return;
   if(drag.mv){const d3=unrot([dx/view.k,-dy/view.k,0]);drag.mv.p=r2(drag.start.map((x,i)=>Math.max(-3,Math.min(3,x+d3[i]))));rebuild();if(sel==='v-'+drag.mv.id)fillXYZ(drag.mv);draw();return}
-  yaw=drag.y0+dx*.01;pitch=Math.max(-.2,Math.min(1.2,drag.p0+dy*.008));draw()});
+  yaw=drag.y0+dx*.01*(Math.cos(drag.p0)<0?-1:1);pitch=wrap(drag.p0+dy*.008);draw()});
 const end=e=>{if(!drag)return;const d=drag;drag=null;svg.classList.remove('drag');if(d.moved){if(d.mv){structChanged();select('v-'+d.mv.id)}return}
   if(bmode){const r=svg.getBoundingClientRect();buildClick(d.t?d.t.dataset.id:null,[d.x-r.left,d.y-r.top]);return}
   if(d.t)select(d.t.dataset.id)};
 svg.addEventListener('pointerup',end);svg.addEventListener('pointercancel',()=>{drag=null;svg.classList.remove('drag')});
-svg.addEventListener('keydown',e=>{const m={ArrowLeft:[-.15,0],ArrowRight:[.15,0],ArrowUp:[0,-.1],ArrowDown:[0,.1]}[e.key];if(!m)return;e.preventDefault();setSpin(false);yaw+=m[0];pitch=Math.max(-.2,Math.min(1.2,pitch+m[1]));draw()});
+svg.addEventListener('keydown',e=>{const m={ArrowLeft:[-.15,0],ArrowRight:[.15,0],ArrowUp:[0,-.1],ArrowDown:[0,.1]}[e.key];if(!m)return;e.preventDefault();setSpin(false);yaw+=m[0];pitch=wrap(pitch+m[1]);draw()});
 function setSpin(on){spin=on;$('spin').setAttribute('aria-pressed',on);$('spin').textContent=on?'暫停旋轉':'自動旋轉';if(on)tick()}
 $('spin').onclick=()=>setSpin(!spin);
 $('reset').onclick=()=>{yaw=.6;pitch=.32;draw()};
