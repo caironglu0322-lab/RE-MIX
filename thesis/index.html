@@ -71,8 +71,12 @@ input[readonly],textarea[readonly]{background:transparent;border-style:dashed}
 .bh{position:absolute;top:10px;left:50%;transform:translateX(-50%);z-index:3;display:flex;gap:10px;align-items:center;background:var(--ink);color:var(--bg);padding:6px 6px 6px 14px;border-radius:10px;font-size:13.5px;box-shadow:0 6px 16px -6px #0006;width:max-content;max-width:calc(100% - 24px)}
 .bh[hidden]{display:none}.bh button{min-height:30px;font-size:13px;background:transparent;color:var(--bg);border-color:color-mix(in srgb,var(--bg) 40%,transparent);flex:none}
 #cust{display:flex;flex-direction:column;gap:12px;padding:12px;border:1px dashed var(--line);border-radius:10px;background:var(--bg)}#cust[hidden]{display:none}
-.sw{display:flex;gap:8px;flex-wrap:wrap}.sw button{width:30px;height:30px;min-height:30px;padding:0;border-radius:50%;border:2px solid var(--bg);box-shadow:0 0 0 1px var(--line)}.sw button[aria-pressed=true]{box-shadow:0 0 0 2px var(--ink)}.sw .auto{width:auto;padding:0 10px;border-radius:15px;font-size:12px;color:#fff;font-weight:700;background:conic-gradient(var(--red),var(--apex),var(--blue),var(--green),var(--red));text-shadow:0 1px 2px #0008}
+.sw{display:flex;gap:7px;flex-wrap:wrap}.sw button{width:28px;height:28px;min-height:28px;padding:0;border-radius:50%;border:2px solid var(--bg);box-shadow:0 0 0 1px var(--line)}.sw button[aria-pressed=true]{box-shadow:0 0 0 2px var(--ink)}.sw .auto{width:auto;padding:0 10px;border-radius:15px;font-size:12px;color:#fff;font-weight:700;background:conic-gradient(var(--red),var(--apex),var(--blue),var(--green),var(--red));text-shadow:0 1px 2px #0008}
 .crow{display:flex;flex-wrap:wrap;gap:8px}
+.pick{position:relative;display:inline-flex;align-items:center;gap:6px;height:28px;padding:0 10px 0 4px;border-radius:14px;border:1px solid var(--line);font-size:12px;color:var(--ink);cursor:pointer;background:var(--bg)}
+.pick input{width:20px;height:20px;min-height:0;padding:0;border:0;border-radius:50%;background:conic-gradient(red,yellow,lime,cyan,blue,magenta,red);cursor:pointer}
+.pick input::-webkit-color-swatch-wrapper{padding:0}.pick input::-webkit-color-swatch{border:0;border-radius:50%;background:var(--pc,transparent)!important}
+.pick.on{box-shadow:0 0 0 2px var(--ink)}.pick:focus-within{outline:2px solid var(--blue);outline-offset:2px}
 #colrow{display:flex;flex-direction:column;gap:6px}#colrow[hidden]{display:none}#colrow>label{margin:0}
 .xyz{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:6px}.xyz label{margin:0 0 2px}.xyz input{padding:6px 8px}
 .wr{display:grid;grid-template-columns:5em minmax(0,1fr) 2.2em;gap:8px;align-items:center;font-size:13px}.wr label{margin:0;font-weight:700}.wr output{text-align:end;color:var(--mute)}
@@ -280,7 +284,13 @@ const K=['apex','censor','text','comm'];
 const E=[['censor','text'],['censor','comm'],['text','comm'],['apex','censor'],['apex','text'],['apex','comm']];
 const F={base:{n:'底面',v:['censor','text','comm']},f1:{n:'①',v:['apex','censor','text']},f2:{n:'②',v:['apex','censor','comm']},f3:{n:'③',v:['apex','text','comm']}};
 const SH={apex:'性別',censor:'審查',text:'文本',comm:'商業'};
-const PAL=['#c62828','#1f4e9c','#2e7d32','#a0337a','#a87b00','#00838f','#6d4c41','#455a64'];
+const PAL=['#ffffff','#e0e0e0','#9e9e9e','#455a64','#000000',
+  '#c62828','#e53935','#ec407a','#f8bbd0','#6d4c41',
+  '#a0337a','#7b1fa2','#5e35b1','#b39ddb',
+  '#1f4e9c','#1e88e5','#4fc3f7','#00838f',
+  '#2e7d32','#7cb342','#26a69a','#c5e1a5',
+  '#a87b00','#fbc02d','#fb8c00','#ffe082'];
+const PALN={'#ffffff':'白','#e0e0e0':'淺灰','#9e9e9e':'灰','#455a64':'藍灰','#000000':'黑','#c62828':'深紅','#e53935':'紅','#ec407a':'粉紅','#f8bbd0':'淺粉','#6d4c41':'咖啡','#a0337a':'洋紅','#7b1fa2':'紫','#5e35b1':'靛紫','#b39ddb':'淺紫','#1f4e9c':'深藍','#1e88e5':'藍','#4fc3f7':'天藍','#00838f':'藍綠','#2e7d32':'深綠','#7cb342':'草綠','#26a69a':'青綠','#c5e1a5':'淺綠','#a87b00':'芥末黃','#fbc02d':'黃','#fb8c00':'橘','#ffe082':'淺黃'};
 let custom={points:[],lines:[],faces:[],colors:{}};
 let ITEMS={},PTS={},LNS=[],FCS=[],REF={};
 let data={},sel='v-apex',yaw=.6,pitch=.32,spin=!matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -304,6 +314,7 @@ function blend(cols,ws){const t=ws.reduce((a,b)=>a+b,0)||1;const rs=cols.map(rgb
 const vc=k=>(custom.colors||{})['v-'+k]||V[k].c;
 function posColor(p){const ws=K.map(k=>{const v=V[k].p;return 1/((p[0]-v[0])**2+(p[1]-v[1])**2+(p[2]-v[2])**2+.04)**1.5});return blend(K.map(vc),ws)}
 let PCOL={};
+let LUM={};function lum(c){if(c in LUM)return LUM[c];const[r,g,b]=rgbOf(c);return LUM[c]=(.2126*r+.7152*g+.0722*b)/255}
 function ptCol(key){return PCOL[key]||(V[key]?toHex(rgbOf(vc(key))):'#888888')}
 function rebuild(){
   PCOL={};for(const p of custom.points)PCOL[p.id]=p.color==='auto'?posColor(p.p):p.color;
@@ -358,14 +369,15 @@ function draw(){
     if(nx*(m[0]-cr[0])+ny*(m[1]-cr[1])+nz*(m[2]-cr[2])<0){nx=-nx;ny=-ny;nz=-nz}
     front[f]=nz>0;const L=Math.hypot(nx,ny,nz)||1;light[f]=Math.max(0,(-.4*nx+.7*ny+.6*nz)/L)}
   const eVis=(a,b)=>Object.keys(F).some(f=>front[f]&&F[f].v.includes(a)&&F[f].v.includes(b));
+  const bgL=lum('--bg'),low=c=>c&&!String(c).startsWith('url')&&Math.abs(lum(c)-bgL)<.28,rim=c=>low(c)?css('--mute'):bg,tx=c=>low(c)?ink:c;
   const ink=css('--ink'),bg=css('--bg'),BCc=id=>{const c=(custom.colors||{})[id];return c||null};
   const lv0=id=>{if(focus==='all'||id===sel)return 1;if(focus!=='sel'&&id.startsWith(focus+'-'))return 1;return fade==='hide'?0:.13};
   const lv=id=>{const o=lv0(id);if(REF[id]&&REF[id].custom||id===sel)return o;return pyr==='hide'?0:pyr==='dim'?o*.22:o};
   const g=(id,h)=>{const o=lv(id);return o?(o<1?`<g opacity="${o}">${h}</g>`:h):''};
   const pts=v=>v.map(n=>P[n].join(',')).join(' ');
-  const poly=(f,on)=>{const id='f-'+f,s=sel===id;return `<polygon data-id="${id}" points="${pts(F[f].v)}" fill="${s?css('--apex'):BCc('f-'+f)||ink}" fill-opacity="${s?.26:BCc('f-'+f)?(on?.24:.1):on?(.05+.13*(1-light[f])).toFixed(3):.035}" stroke="${focus==='f'||(focus==='sel'&&s)?ink:'none'}" stroke-opacity="${on?.55:.3}" stroke-width="1.5" ${on?'':'stroke-dasharray="5 5"'} style="cursor:pointer"/>`};
+  const poly=(f,on)=>{const id='f-'+f,s=sel===id;return `<polygon data-id="${id}" points="${pts(F[f].v)}" fill="${s?css('--apex'):BCc('f-'+f)||ink}" fill-opacity="${s?.26:BCc('f-'+f)?(on?(low(BCc('f-'+f))?.75:.24):.1):on?(.05+.13*(1-light[f])).toFixed(3):.035}" stroke="${focus==='f'||(focus==='sel'&&s)||low(BCc('f-'+f))?ink:'none'}" stroke-opacity="${on?.55:.3}" stroke-width="1.5" ${on?'':'stroke-dasharray="5 5"'} style="cursor:pointer"/>`};
   const edge=(a,b,vis)=>{const id='e-'+a+'-'+b,s=sel===id;const[x1,y1]=P[a],[x2,y2]=P[b];
-    return `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${s?css('--apex'):BCc(id)||ink}" stroke-width="${s?4:BCc(id)?(vis?3:2):vis?2.2:1.4}" stroke-opacity="${vis||s?.9:.45}" ${vis||s?'':'stroke-dasharray="6 6"'}/><line data-id="${id}" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="transparent" stroke-width="18" style="cursor:pointer"/>`};
+    return `${!s&&low(BCc(id))?`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${css('--mute')}" stroke-width="${vis?5:4}" stroke-opacity="${vis?.7:.35}"/>`:''}<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${s?css('--apex'):BCc(id)||ink}" stroke-width="${s?4:BCc(id)?(vis?3:2):vis?2.2:1.4}" stroke-opacity="${vis||s?.9:.45}" ${vis||s?'':'stroke-dasharray="6 6"'}/><line data-id="${id}" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="transparent" stroke-width="18" style="cursor:pointer"/>`};
   let out='';
   for(const f in F)if(!front[f])out+=g('f-'+f,poly(f,false));
   for(const[a,b]of E)if(!eVis(a,b))out+=g('e-'+a+'-'+b,edge(a,b,false));
@@ -379,19 +391,20 @@ function draw(){
   /* 自訂：面 → 線 → 點，由遠到近 */
   const zf=v=>v.reduce((s,n)=>s+R[n][2],0)/v.length;
   for(const f of FCS.filter(f=>f.custom).sort((a,b)=>zf(a.v)-zf(b.v))){const s=sel===f.id,c=col(f.c);
-    out+=g(f.id,`<polygon data-id="${f.id}" points="${pts(f.v)}" fill="${c}" fill-opacity="${s?.36:.2}" stroke="${c}" stroke-opacity=".8" stroke-width="${s?2.5:1.5}" stroke-linejoin="round" style="cursor:pointer"/>`)}
+    out+=g(f.id,`<polygon data-id="${f.id}" points="${pts(f.v)}" fill="${c}" fill-opacity="${low(c)?(s?.85:.7):s?.36:.2}" stroke="${low(c)?css('--mute'):c}" stroke-opacity=".8" stroke-width="${s?2.5:1.5}" stroke-linejoin="round" style="cursor:pointer"/>`)}
   for(const l of LNS.filter(l=>l.custom).sort((a,b)=>zf([a.a,a.b])-zf([b.a,b.b]))){const s=sel===l.id,c=col(l.c),[x1,y1]=P[l.a],[x2,y2]=P[l.b];
     const gid='lg'+l.id.slice(2),gd=l.grad?`<defs><linearGradient id="${gid}" gradientUnits="userSpaceOnUse" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}"><stop offset="0" stop-color="${l.grad[0]}"/><stop offset="1" stop-color="${l.grad[1]}"/></linearGradient></defs>`:'';
-    out+=g(l.id,`${gd}<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${l.grad?`url(#${gid})`:c}" stroke-width="${s?5:3}" stroke-linecap="round"/><line data-id="${l.id}" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="transparent" stroke-width="18" style="cursor:pointer"/>`)}
+    const ul=!l.grad&&low(c)?`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${css('--mute')}" stroke-width="${s?7:5}" stroke-linecap="round"/>`:'';
+    out+=g(l.id,`${gd}${ul}<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${l.grad?`url(#${gid})`:c}" stroke-width="${s?5:3}" stroke-linecap="round"/><line data-id="${l.id}" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="transparent" stroke-width="18" style="cursor:pointer"/>`)}
   const obs=[];
   for(const p of custom.points.slice().sort((a,b)=>R[a.id][2]-R[b.id][2])){const id='v-'+p.id,s=sel===id,c=PCOL[p.id]||col(p.color),[x,y]=P[p.id],r=s?9:7;
     obs.push({x:x-12,y:y-12,w:24,h:24});
-    out+=g(id,`<circle cx="${x}" cy="${y}" r="16" fill="transparent" data-id="${id}" style="cursor:${canWrite&&!bmode?'move':'pointer'}"/><circle cx="${x}" cy="${y}" r="${r}" fill="${c}" stroke="${bg}" stroke-width="2.5" pointer-events="none"/><text x="${x+12}" y="${y-10}" font-size="14" font-weight="700" fill="${c}">${esc(p.name.slice(0,14))}</text>`)}
+    out+=g(id,`<circle cx="${x}" cy="${y}" r="16" fill="transparent" data-id="${id}" style="cursor:${canWrite&&!bmode?'move':'pointer'}"/><circle cx="${x}" cy="${y}" r="${r}" fill="${c}" stroke="${rim(c)}" stroke-width="2.5" pointer-events="none"/><text x="${x+12}" y="${y-10}" font-size="14" font-weight="700" fill="${tx(c)}">${esc(p.name.slice(0,14))}</text>`)}
   for(const n of K.slice().sort((a,b)=>R[a][2]-R[b][2])){const[x,y]=P[n],id='v-'+n,s=sel===id,c=col(vc(n)),r=s?13:10;
     const up=n==='apex'||y<cy;const ly=n==='apex'?y-24:y+(up?-22:34);const hw=W<520?40:48;if(pyr!=='hide')obs.push({x:x-hw,y:Math.min(y,ly)-20,w:hw*2,h:Math.abs(ly-y)+34});
     const o=lv(id);
-    out+=g(id,`<circle cx="${x}" cy="${y}" r="${r+12}" fill="transparent" data-id="${id}" style="cursor:pointer"/><circle cx="${x}" cy="${y}" r="${r}" fill="${c}" stroke="${bg}" stroke-width="3" pointer-events="none"/>`);
-    out+=`<text x="${x}" y="${ly}" text-anchor="middle" font-size="${W<520?17:21}" font-weight="700" fill="${c}" opacity="${pyr==="hide"&&!o?0:o===1?1:pyr==="dim"?.3:.3}">${V[n].n}</text>`}
+    out+=g(id,`<circle cx="${x}" cy="${y}" r="${r+12}" fill="transparent" data-id="${id}" style="cursor:pointer"/><circle cx="${x}" cy="${y}" r="${r}" fill="${c}" stroke="${rim(c)}" stroke-width="3" pointer-events="none"/>`);
+    out+=`<text x="${x}" y="${ly}" text-anchor="middle" font-size="${W<520?17:21}" font-weight="700" fill="${tx(c)}" opacity="${pyr==="hide"&&!o?0:o===1?1:pyr==="dim"?.3:.3}">${V[n].n}</text>`}
   for(const key of picks)if(P[key])out+=`<circle cx="${P[key][0]}" cy="${P[key][1]}" r="17" fill="none" stroke="${ink}" stroke-width="2.5" stroke-dasharray="4 3" pointer-events="none"/>`;
   svg.innerHTML=placeNotes(P,front,eVis,W,H,k,obs,dock)+out;
 }
@@ -527,7 +540,7 @@ if(ls.get('thesis-panel')==='0')setPanel(false);
 const cobj=id=>{const it=ITEMS[id];if(!it||!it.custom)return null;return custom[it.custom].find(x=>id.endsWith('-'+x.id))};
 $('cwr').innerHTML=['X 左右','Y 上下','Z 前後'].map((l,i)=>`<div><label for="w${i}">${l}</label><input type="number" id="w${i}" min="-3" max="3" step="0.1" inputmode="decimal"></div>`).join('');
 function fillXYZ(o){[0,1,2].forEach(i=>{if(document.activeElement!==$('w'+i))$('w'+i).value=o.p[i]})}
-$('csw').innerHTML=`<button type="button" data-c="auto" class="auto" aria-label="自動配色" title="自動配色">自動</button>`+PAL.map(c=>`<button type="button" data-c="${c}" style="background:${c}" aria-label="顏色 ${c}"></button>`).join('');
+$('csw').innerHTML=`<button type="button" data-c="auto" class="auto" aria-label="自動配色" title="自動配色">自動</button>`+PAL.map(c=>`<button type="button" data-c="${c}" style="background:${c}" aria-label="${PALN[c]}" title="${PALN[c]}"></button>`).join('')+`<label class="pick" title="自訂顏色"><input type="color" id="cpick" aria-label="自訂顏色"><span>自訂</span></label>`;
 function select(id){
   if(!ITEMS[id])id='v-apex';sel=id;const it=ITEMS[id];
   $('kind').textContent=it.kind;
@@ -539,6 +552,7 @@ function select(id){
   const o=cobj(id);$('cust').hidden=!o;
   {const cur=o?o.color:((custom.colors||{})[id]||'auto'),ab=$('csw').querySelector('[data-c=auto]');ab.textContent=o?'自動':'預設';ab.title=o?'自動配色':'恢復預設顏色';
     for(const b of $('csw').querySelectorAll('button'))b.setAttribute('aria-pressed',b.dataset.c===cur);
+    const pk=$('cpick').parentNode,isC=cur!=='auto'&&!PAL.includes(cur);pk.classList.toggle('on',isC);pk.style.setProperty('--pc',isC?cur:'transparent');if(document.activeElement!==$('cpick'))$('cpick').value=/^#[0-9a-f]{6}$/i.test(cur)?cur:'#888888';
     $('colhint').textContent=o?(o.color==='auto'?'自動：依位置或連接的點決定顏色':''):(id.startsWith('v-')?'改這個主題的顏色，靠近它的自建點也會跟著變':'');}
   if(o){if(document.activeElement!==$('cname'))$('cname').value=o.name;
 
@@ -558,9 +572,11 @@ $('idx').addEventListener('click',e=>{const b=e.target.closest('button');if(b)se
 $('cname').addEventListener('input',()=>{const o=cobj(sel);if(!o)return;o.name=$('cname').value.slice(0,60)||'未命名';rebuild();syncNotes();renderIdx();
   $('ttl').innerHTML=`<i style="background:${cvar(ITEMS[sel].col)}"></i>`+esc(o.name);queueSave();draw()});
 $('callauto').onclick=()=>{for(const t of ['points','lines','faces'])for(const o of custom[t])o.color='auto';structChanged();select(sel)};
-$('csw').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||!canWrite)return;const o=cobj(sel),c=b.dataset.c;
+function applyColor(c){if(!canWrite)return;const o=cobj(sel);
   if(o)o.color=c;else{custom.colors=custom.colors||{};if(c==='auto')delete custom.colors[sel];else custom.colors[sel]=c}
-  structChanged();select(sel)});
+  structChanged();select(sel)}
+$('csw').addEventListener('click',e=>{const b=e.target.closest('button');if(b)applyColor(b.dataset.c)});
+$('cpick').addEventListener('input',e=>{if(/^#[0-9a-f]{6}$/i.test(e.target.value))applyColor(e.target.value.toLowerCase())});
 $('cwr').addEventListener('input',e=>{const o=cobj(sel);if(!o||!o.p)return;const i=+e.target.id.slice(1),v=parseFloat(e.target.value);if(!Number.isFinite(v))return;
   o.p[i]=Math.max(-3,Math.min(3,v));rebuild();queueSave();draw()});
 let armT=null;
@@ -600,7 +616,7 @@ async function loadPyr(){
 }
 
 syncNotes();
-const recolor=()=>{rebuild();syncNotes();renderIdx();draw()};
+const recolor=()=>{LUM={};rebuild();syncNotes();renderIdx();draw()};
 new MutationObserver(recolor).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
 matchMedia('(prefers-color-scheme: dark)').addEventListener('change',recolor);
 fillNotes();
