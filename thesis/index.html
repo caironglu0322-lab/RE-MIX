@@ -372,7 +372,8 @@ function draw(){
   const bgL=lum('--bg'),low=c=>c&&!String(c).startsWith('url')&&Math.abs(lum(c)-bgL)<.28,rim=c=>low(c)?css('--mute'):bg,tx=c=>low(c)?ink:c;
   const ink=css('--ink'),bg=css('--bg'),BCc=id=>{const c=(custom.colors||{})[id];return c||null};
   const lv0=id=>{if(focus==='all'||id===sel)return 1;if(focus!=='sel'&&id.startsWith(focus+'-'))return 1;return fade==='hide'?0:.13};
-  const lv=id=>{const o=lv0(id);if(REF[id]&&REF[id].custom||id===sel)return o;return pyr==='hide'?0:pyr==='dim'?o*.22:o};
+  const lv1=id=>{const o=lv0(id);if(REF[id]&&REF[id].custom||id===sel)return o;return pyr==='hide'?0:pyr==='dim'?o*.22:o};
+  const lv=id=>{const o=lv1(id);return inSelFace(id)?o:Math.min(o,fade==='hide'?0:.13)};
   const g=(id,h)=>{const o=lv(id);return o?(o<1?`<g opacity="${o}">${h}</g>`:h):''};
   const pts=v=>v.map(n=>P[n].join(',')).join(' ');
   const poly=(f,on)=>{const id='f-'+f,s=sel===id;return `<polygon data-id="${id}" points="${pts(F[f].v)}" fill="${BCc('f-'+f)||ink}" fill-opacity="${s?(BCc('f-'+f)?.85:.34):BCc('f-'+f)?(on?(low(BCc('f-'+f))?.75:.24):.1):on?(.05+.13*(1-light[f])).toFixed(3):.035}" stroke="${s?(BCc('f-'+f)&&!low(BCc('f-'+f))?BCc('f-'+f):ink):focus==='f'||low(BCc('f-'+f))?ink:'none'}" stroke-opacity="${s?.95:on?.55:.3}" stroke-width="${s?3:1.5}" stroke-linejoin="round" ${on||s?'':'stroke-dasharray="5 5"'} ${s?'filter="url(#lift)"':''} style="cursor:pointer"/>`};
@@ -401,10 +402,10 @@ function draw(){
     obs.push({x:x-12,y:y-12,w:24,h:24});
     out+=g(id,`<circle cx="${x}" cy="${y}" r="16" fill="transparent" data-id="${id}" style="cursor:${canWrite&&!bmode?'move':'pointer'}"/><circle cx="${x}" cy="${y}" r="${r}" fill="${c}" stroke="${rim(c)}" stroke-width="${s?3.5:2.5}" ${s?'filter="url(#lift)"':''} pointer-events="none"/><text x="${x+12}" y="${y-10}" font-size="14" font-weight="700" fill="${tx(c)}">${esc(p.name.slice(0,14))}</text>`)}
   for(const n of K.slice().sort((a,b)=>R[a][2]-R[b][2])){const[x,y]=P[n],id='v-'+n,s=sel===id,c=col(vc(n)),r=s?15:10;
-    const up=n==='apex'||y<cy;const ly=n==='apex'?y-24:y+(up?-22:34);const hw=W<520?40:48;if(pyr!=='hide')obs.push({x:x-hw,y:Math.min(y,ly)-20,w:hw*2,h:Math.abs(ly-y)+34});
+    const up=n==='apex'||y<cy;const ly=n==='apex'?y-24:y+(up?-22:34);const hw=W<520?40:48;if(lv(id))obs.push({x:x-hw,y:Math.min(y,ly)-20,w:hw*2,h:Math.abs(ly-y)+34});
     const o=lv(id);
     out+=g(id,`<circle cx="${x}" cy="${y}" r="${r+12}" fill="transparent" data-id="${id}" style="cursor:pointer"/><circle cx="${x}" cy="${y}" r="${r}" fill="${c}" stroke="${rim(c)}" stroke-width="${s?4:3}" ${s?'filter="url(#lift)"':''} pointer-events="none"/>`);
-    out+=`<text x="${x}" y="${ly}" text-anchor="middle" font-size="${W<520?17:21}" font-weight="700" fill="${tx(c)}" opacity="${pyr==="hide"&&!o?0:o===1?1:pyr==="dim"?.3:.3}">${V[n].n}</text>`}
+    out+=`<text x="${x}" y="${ly}" text-anchor="middle" font-size="${W<520?17:21}" font-weight="700" fill="${tx(c)}" opacity="${(pyr==="hide"||!inSelFace(id))&&!o?0:o===1?1:.3}">${V[n].n}</text>`}
   for(const key of picks)if(P[key])out+=`<circle cx="${P[key][0]}" cy="${P[key][1]}" r="17" fill="none" stroke="${ink}" stroke-width="2.5" stroke-dasharray="4 3" pointer-events="none"/>`;
   svg.innerHTML=LIFT+placeNotes(P,front,eVis,W,H,k,obs,dock)+out;
 }
@@ -468,7 +469,7 @@ function applyPyr(){$('pyrv').textContent=PYR[pyr];$('pyrv').setAttribute('aria-
 $('pyrv').onclick=()=>{pyr={show:'dim',dim:'hide',hide:'show'}[pyr];ls.set('thesis-pyr',pyr);applyPyr();applyNotes();draw()};
 let focus=ls.get('thesis-focus')||'all',fade=ls.get('thesis-fade')||'dim';
 function applyFocus(){for(const b of $('fmode').querySelectorAll('button'))b.setAttribute('aria-pressed',b.dataset.m===focus);
-  $('fade').textContent=fade==='hide'?'其他部分：隱藏':'其他部分：變淡';$('fade').setAttribute('aria-pressed',fade==='hide');$('fade').disabled=focus==='all'}
+  $('fade').textContent=fade==='hide'?'其他部分：隱藏':'其他部分：變淡';$('fade').setAttribute('aria-pressed',fade==='hide');$('fade').disabled=focus==='all'&&!(REF[sel]&&REF[sel].t==='f')}
 $('fmode').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;focus=b.dataset.m;ls.set('thesis-focus',focus);
   if(focus!=='all'&&nmode!=='none'){nmode=focus;saveUi();applyNotes()}applyFocus();draw()});
 $('fade').onclick=()=>{fade=fade==='hide'?'dim':'hide';ls.set('thesis-fade',fade);applyFocus();draw()};
@@ -488,7 +489,10 @@ function syncNotes(){
 function fillNotes(){for(const id in NOTE){const d=data[id]||{},el=NOTE[id].el,tags=(d.tags||'').trim(),tx=(d.notes||'').trim();
   el.querySelector('.tg').textContent=tagOf(id);el.querySelector('.tgs').textContent=tags;el.querySelector('.tgs').hidden=!tags;
   const t=el.querySelector('.tx');t.textContent=tx||'還沒有筆記';t.classList.toggle('em',!tx)}}
-function shown(id){if(nmode==='none')return false;if(pyr==='hide'&&!(REF[id]&&REF[id].custom)&&id!==sel)return false;if(nmode==='all')return true;if(nmode==='sel')return id===sel;return id.startsWith(nmode+'-')}
+/* 選取一個面時，不屬於這個面的點、線、面都淡化或隱藏 */
+function inSelFace(id){const f=sel&&REF[sel];if(!f||f.t!=='f'||id===sel)return true;const r=REF[id];if(!r)return true;
+  if(r.t==='v')return f.v.includes(r.key);if(r.t==='e')return f.v.includes(r.a)&&f.v.includes(r.b);return false}
+function shown(id){if(nmode==='none')return false;if(!inSelFace(id))return false;if(pyr==='hide'&&!(REF[id]&&REF[id].custom)&&id!==sel)return false;if(nmode==='all')return true;if(nmode==='sel')return id===sel;return id.startsWith(nmode+'-')}
 function applyNotes(){for(const id in NOTE){const el=NOTE[id].el,o=opened.has(id);el.hidden=!shown(id);el.classList.toggle('open',o);el.classList.toggle('sel',id===sel);el.querySelector('.sh').setAttribute('aria-expanded',o)}
   for(const b of $('nmode').querySelectorAll('button'))b.setAttribute('aria-pressed',b.dataset.m===nmode)}
 function placeNotes(P,front,eVis,W,H,k,obs,dock){
@@ -562,7 +566,7 @@ function select(id){
     disarm()}
   for(const b of $('idx').querySelectorAll('button'))b.setAttribute('aria-pressed',b.dataset.id===id);
   if(loaded&&!opened.has(id)){opened.add(id);saveUi()}
-  applyNotes();draw();
+  applyFocus();applyNotes();draw();
 }
 function renderIdx(){
   $('idx').innerHTML=[['頂點','v-'],['邊（關係）','e-'],['面','f-']].map(([h,p])=>`<h3>${h}</h3><div>${Object.keys(ITEMS).filter(k=>k.startsWith(p)).map(k=>{const it=ITEMS[k];
