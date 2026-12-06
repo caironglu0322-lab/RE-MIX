@@ -45,7 +45,7 @@ button[hidden]{display:none}button:disabled{opacity:.45;cursor:default}
 .stage{position:relative;min-height:440px;display:flex;flex-direction:column}
 .stage .fig{flex:1;position:relative;min-height:400px}
 .fig svg{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:grab;user-select:none}
-.fig svg.drag{cursor:grabbing}
+.fig svg.drag{cursor:grabbing}.fig svg:focus:not(:focus-visible){outline:none}
 .fig svg text{font-family:"LXGW WenKai TC","Noto Sans TC",sans-serif;paint-order:stroke;stroke:var(--bg);stroke-width:5px;stroke-linejoin:round;pointer-events:none}
 .hint{position:absolute;left:max(2vw,12px);bottom:10px;font-size:13px;color:var(--mute);pointer-events:none}
 .ctl{position:absolute;right:12px;bottom:8px;display:flex;gap:6px}
@@ -66,7 +66,16 @@ input[readonly],textarea[readonly]{background:transparent;border-style:dashed}
 .seg button,.ntool .sm{min-height:32px;font-size:13px;padding:0 10px}
 .seg button{border:0;background:transparent;color:var(--mute)}
 .seg button[aria-pressed=true]{background:var(--bg);color:var(--ink);box-shadow:0 1px 2px #0002}
-.ntool .sp{flex:1}.ntool+.ntool{border-top:0;padding-top:0}
+.ntool .sp{flex:1}
+.bgrp{display:inline-flex;align-items:center;gap:6px}
+.bh{position:absolute;top:10px;left:50%;transform:translateX(-50%);z-index:3;display:flex;gap:10px;align-items:center;background:var(--ink);color:var(--bg);padding:6px 6px 6px 14px;border-radius:10px;font-size:13.5px;box-shadow:0 6px 16px -6px #0006;width:max-content;max-width:calc(100% - 24px)}
+.bh[hidden]{display:none}.bh button{min-height:30px;font-size:13px;background:transparent;color:var(--bg);border-color:color-mix(in srgb,var(--bg) 40%,transparent);flex:none}
+#cust{display:flex;flex-direction:column;gap:12px;padding:12px;border:1px dashed var(--line);border-radius:10px;background:var(--bg)}#cust[hidden]{display:none}
+.sw{display:flex;gap:8px;flex-wrap:wrap}.sw button{width:30px;height:30px;min-height:30px;padding:0;border-radius:50%;border:2px solid var(--bg);box-shadow:0 0 0 1px var(--line)}.sw button[aria-pressed=true]{box-shadow:0 0 0 2px var(--ink)}
+.wr{display:grid;grid-template-columns:5em minmax(0,1fr) 2.2em;gap:8px;align-items:center;font-size:13px}.wr label{margin:0;font-weight:700}.wr output{text-align:end;color:var(--mute)}
+input[type=range]{padding:0;border:0;background:transparent;accent-color:var(--ink);min-height:28px}
+#cdel{align-self:flex-start}#cdel.arm{background:var(--red);color:#fff;border-color:var(--red)}
+.idx button.cu{border-style:dashed}.idx button i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-inline-end:6px}.ntool+.ntool{border-top:0;padding-top:0}
 #pyramid.nopanel.on{grid-template-columns:minmax(0,1fr)}#pyramid.nopanel aside{display:none}
 .stk{position:absolute;inset:0;pointer-events:none;overflow:hidden}
 .sn{--c:var(--ink);position:absolute;left:0;top:0;width:max-content;max-width:190px;pointer-events:auto;background:color-mix(in srgb,var(--c) 12%,var(--paper));border-top:4px solid var(--c);border-radius:2px 2px 7px 7px;box-shadow:0 8px 18px -8px #0006,0 1px 2px #0002;font-size:13.5px;line-height:1.5;color:var(--ink);transition:opacity .2s}
@@ -115,6 +124,8 @@ input[readonly],textarea[readonly]{background:transparent;border-style:dashed}
           <button type="button" data-m="all">全部</button><button type="button" data-m="v">只看點</button><button type="button" data-m="e">只看邊</button><button type="button" data-m="f">只看面</button><button type="button" data-m="sel">只看選取</button>
         </div>
         <button class="sm" id="fade" type="button" aria-pressed="false">其他部分：變淡</button>
+        <span class="sp"></span>
+        <span id="build" class="bgrp"><span>建立</span><span class="seg" id="bmode" role="group" aria-label="建立"><button type="button" data-b="v">＋點</button><button type="button" data-b="e">＋線</button><button type="button" data-b="f">＋面</button></span></span>
       </div>
       <div class="ntool">
         <span>便利貼</span>
@@ -125,14 +136,21 @@ input[readonly],textarea[readonly]{background:transparent;border-style:dashed}
         <span class="sp"></span>
         <button class="sm" id="npanel" type="button" aria-pressed="false">收合編輯欄</button>
       </div>
-      <div class="fig"><svg id="pyr" tabindex="0" role="img" aria-label="四面體：頂點性別操演，底面國家審查、作品文本、商業類型"></svg><div class="stk" id="stk"></div></div>
-      <div class="hint">拖曳旋轉 · 點便利貼標題收合／展開，點內文到編輯欄修改</div>
+      <div class="fig"><div class="bh" id="bh" hidden><span id="bht"></span><button type="button" id="bcancel">取消</button></div><svg id="pyr" tabindex="0" role="img" aria-label="四面體：頂點性別操演，底面國家審查、作品文本、商業類型"></svg><div class="stk" id="stk"></div></div>
+      <div class="hint">拖曳旋轉 · 點便利貼標題收合／展開 · 用「建立」新增自己的點、線、面</div>
       <div class="ctl"><button id="spin" type="button" aria-pressed="true">暫停旋轉</button><button id="reset" type="button">重設角度</button></div>
     </div>
     <aside>
       <div>
         <div class="kind" id="kind">頂點</div>
         <h2 id="ttl"></h2>
+      </div>
+      <div id="cust" hidden>
+        <div><label for="cname">名稱</label><input id="cname" maxlength="60"></div>
+        <div class="kind" id="cends"></div>
+        <div><label>顏色</label><div class="sw" id="csw"></div></div>
+        <div><div class="kind" id="cwl">位置：和四個主題各有多近（拖曳調整）</div><div id="cwr"></div></div>
+        <button type="button" id="cdel">刪除</button>
       </div>
       <div><label for="tags">關鍵詞</label><input id="tags" placeholder="例：收編、抵抗"></div>
       <div><label for="notes">筆記</label><textarea id="notes" placeholder="寫下這個部分的論述、文獻、案例…"></textarea></div>
@@ -250,48 +268,77 @@ async function claude_dl(){try{return window.claude&&claude.use?await claude.use
 
 /* ---------- 金字塔 ---------- */
 const V={
-  apex:{n:'性別操演',c:'--apex',p:[0,1.05,0],sub:'頂點 · 研究方法'},
-  censor:{n:'國家審查',c:'--red',p:[0,-.5,-1.05],sub:'底面頂點'},
-  text:{n:'作品文本',c:'--blue',p:[-.91,-.5,.525],sub:'底面頂點'},
-  comm:{n:'商業類型',c:'--green',p:[.91,-.5,.525],sub:'底面頂點'}
+  apex:{n:'性別操演',c:'--apex',p:[0,1.05,0]},
+  censor:{n:'國家審查',c:'--red',p:[0,-.5,-1.05]},
+  text:{n:'作品文本',c:'--blue',p:[-.91,-.5,.525]},
+  comm:{n:'商業類型',c:'--green',p:[.91,-.5,.525]}
 };
+const K=['apex','censor','text','comm'];
 const E=[['censor','text'],['censor','comm'],['text','comm'],['apex','censor'],['apex','text'],['apex','comm']];
 const F={base:{n:'底面',v:['censor','text','comm']},f1:{n:'①',v:['apex','censor','text']},f2:{n:'②',v:['apex','censor','comm']},f3:{n:'③',v:['apex','text','comm']}};
-const ITEMS={};
-for(const k in V)ITEMS['v-'+k]={kind:'頂點',title:V[k].n,col:V[k].c,short:V[k].n,nc:V[k].c};
 const SH={apex:'性別',censor:'審查',text:'文本',comm:'商業'};
-for(const [a,b] of E)ITEMS['e-'+a+'-'+b]={kind:'邊 · 兩個主題的關係',title:V[a].n+' — '+V[b].n,short:SH[a]+'—'+SH[b],nc:'--edge'};
-for(const k in F)ITEMS['f-'+k]={kind:k==='base'?'底面 · 三大主題':'面 · 兩個主題＋性別操演',title:k==='base'?'底面：審查・文本・商業':F[k].n+' '+F[k].v.filter(x=>x!=='apex').map(x=>V[x].n).join(' ＋ ')+' ＋ 性別操演',short:k==='base'?'底面':F[k].n+' '+F[k].v.filter(x=>x!=='apex').map(x=>SH[x]).join('・'),nc:'--apex'};
+const PAL=['#c62828','#1f4e9c','#2e7d32','#a0337a','#a87b00','#00838f','#6d4c41','#455a64'];
+let custom={points:[],lines:[],faces:[]};
+let ITEMS={},PTS={},LNS=[],FCS=[],REF={};
 let data={},sel='v-apex',yaw=.6,pitch=.32,spin=!matchMedia('(prefers-reduced-motion: reduce)').matches;
 const svg=$('pyr');
 const css=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const col=c=>c.startsWith('--')?css(c):c;
+const cvar=c=>c.startsWith('--')?`var(${c})`:c;
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uid=()=>'u'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+function W4(key){if(V[key])return K.map(k=>k===key?1:0);const p=custom.points.find(q=>q.id===key);if(!p)return[.25,.25,.25,.25];
+  const s=p.w.reduce((a,b)=>a+b,0);return s>0?p.w.map(x=>x/s):[.25,.25,.25,.25]}
+function p3of(w){return[0,1,2].map(i=>w.reduce((s,x,j)=>s+x*V[K[j]].p[i],0))}
+function rebuild(){
+  ITEMS={};PTS={};LNS=[];FCS=[];REF={};
+  for(const k of K){PTS[k]={n:V[k].n,c:V[k].c,p3:V[k].p};ITEMS['v-'+k]={kind:'頂點',title:V[k].n,col:V[k].c,short:V[k].n,nc:V[k].c};REF['v-'+k]={t:'v',key:k}}
+  for(const p of custom.points){PTS[p.id]={n:p.name,c:p.color,p3:p3of(W4(p.id)),custom:true};
+    ITEMS['v-'+p.id]={kind:'自訂點',title:p.name,col:p.color,short:p.name,nc:p.color,custom:'points'};REF['v-'+p.id]={t:'v',key:p.id,custom:true}}
+  const pn=k=>PTS[k]?PTS[k].n:'?';
+  for(const[a,b]of E){const id='e-'+a+'-'+b;LNS.push({id,a,b});ITEMS[id]={kind:'邊 · 兩個主題的關係',title:V[a].n+' — '+V[b].n,short:SH[a]+'—'+SH[b],nc:'--edge'};REF[id]={t:'e',a,b}}
+  for(const l of custom.lines){const id='e-'+l.id;LNS.push({id,a:l.a,b:l.b,custom:true,c:l.color});
+    ITEMS[id]={kind:'自訂線',title:l.name,short:l.name,nc:l.color,col:l.color,custom:'lines',ends:pn(l.a)+' — '+pn(l.b)};REF[id]={t:'e',a:l.a,b:l.b,custom:true}}
+  for(const k in F){const id='f-'+k;FCS.push({id,v:F[k].v,key:k});
+    ITEMS[id]={kind:k==='base'?'底面 · 三大主題':'面 · 兩個主題＋性別操演',title:k==='base'?'底面：審查・文本・商業':F[k].n+' '+F[k].v.filter(x=>x!=='apex').map(x=>V[x].n).join(' ＋ ')+' ＋ 性別操演',short:k==='base'?'底面':F[k].n+' '+F[k].v.filter(x=>x!=='apex').map(x=>SH[x]).join('・'),nc:'--apex'};REF[id]={t:'f',v:F[k].v,key:k}}
+  for(const f of custom.faces){const id='f-'+f.id;FCS.push({id,v:f.v,custom:true,c:f.color});
+    ITEMS[id]={kind:'自訂面',title:f.name,short:f.name,nc:f.color,col:f.color,custom:'faces',ends:f.v.map(pn).join(' ・ ')};REF[id]={t:'f',v:f.v,custom:true}}
+}
+function sanitize(c){const ok=c&&typeof c==='object'?c:{};const hex=x=>/^#[0-9a-f]{6}$/i.test(x)?x:PAL[3];const nm=(x,d)=>String(x==null?d:x).slice(0,60);
+  const pts=(Array.isArray(ok.points)?ok.points:[]).filter(p=>p&&typeof p.id==='string'&&/^u[a-z0-9]+$/.test(p.id)).map(p=>({id:p.id,name:nm(p.name,'點'),color:hex(p.color),w:K.map((_,i)=>Math.max(0,Math.min(100,Number((p.w||[])[i])||0)))}));
+  const has=k=>V[k]||pts.some(p=>p.id===k);
+  const lines=(Array.isArray(ok.lines)?ok.lines:[]).filter(l=>l&&/^u[a-z0-9]+$/.test(l.id||'')&&has(l.a)&&has(l.b)).map(l=>({id:l.id,name:nm(l.name,'線'),color:hex(l.color),a:l.a,b:l.b}));
+  const faces=(Array.isArray(ok.faces)?ok.faces:[]).filter(f=>f&&/^u[a-z0-9]+$/.test(f.id||'')&&Array.isArray(f.v)&&f.v.length===3&&f.v.every(has)).map(f=>({id:f.id,name:nm(f.name,'面'),color:hex(f.color),v:f.v.slice()}));
+  return{points:pts,lines,faces}}
+rebuild();
+
 function rot(p){const[x,y,z]=p,ca=Math.cos(yaw),sa=Math.sin(yaw),cb=Math.cos(pitch),sb=Math.sin(pitch);
   const x1=x*ca+z*sa,z1=-x*sa+z*ca;return[x1,y*cb-z1*sb,y*sb+z1*cb]}
 function tagOf(id){const t=(data[id]&&data[id].tags)||'';return t.split(/[、,，;；]/)[0].trim()}
+let lastP={},lastC=[0,0];
 function draw(){
   const W=svg.clientWidth,H=svg.clientHeight;if(!W||!H)return;
   const dock=W<600&&nmode==='sel';let k=Math.min(W,H)*(nmode==='none'?.34:nmode==='sel'&&W>=600?.32:.27),cy=H/2+k*.06;
   if(dock){const ne=NOTE[sel]&&NOTE[sel].el;let nh=0;if(ne&&!ne.hidden){ne.style.width=(W-24)+'px';nh=ne.offsetHeight}
     const av=H-nh-60;k=Math.max(60,Math.min(W*.3,(av-95)/2.1));cy=48+1.15*k}
-  const cx=W/2,d=4.2;
-  const P={},R={};
-  for(const n in V){const r=rot(V[n].p);R[n]=r;const s=d/(d-r[2]);P[n]=[cx+r[0]*k*s,cy-r[1]*k*s]}
-  const ctr=[0,(1.05-1.5)/4,0],cr=rot(ctr);
-  const front={},light={};
+  const cx=W/2,d=4.2,P={},R={};
+  for(const n in PTS){const r=rot(PTS[n].p3);R[n]=r;const s=d/(d-r[2]);P[n]=[cx+r[0]*k*s,cy-r[1]*k*s]}
+  lastP=P;lastC=[0,1].map(i=>K.reduce((s,n)=>s+P[n][i]/4,0));
+  const cr=rot([0,(1.05-1.5)/4,0]),front={},light={};
   for(const f in F){const[a,b,c]=F[f].v.map(n=>R[n]);
     const u=[b[0]-a[0],b[1]-a[1],b[2]-a[2]],w=[c[0]-a[0],c[1]-a[1],c[2]-a[2]];
     let nx=u[1]*w[2]-u[2]*w[1],ny=u[2]*w[0]-u[0]*w[2],nz=u[0]*w[1]-u[1]*w[0];
     const m=[(a[0]+b[0]+c[0])/3,(a[1]+b[1]+c[1])/3,(a[2]+b[2]+c[2])/3];
-    if(nx*(m[0]-cr[0])+ny*(m[1]-cr[1])+nz*(m[2]-cr[2])<0){nz=-nz}
+    if(nx*(m[0]-cr[0])+ny*(m[1]-cr[1])+nz*(m[2]-cr[2])<0){nx=-nx;ny=-ny;nz=-nz}
     front[f]=nz>0;const L=Math.hypot(nx,ny,nz)||1;light[f]=Math.max(0,(-.4*nx+.7*ny+.6*nz)/L)}
-  const ink=css('--ink'),accent=V[(sel.split('-')[1])]?css(V[sel.split('-')[1]].c):css('--blue');
-  const poly=(f,on)=>{const id='f-'+f,s=sel===id;return `<polygon data-id="${id}" points="${F[f].v.map(n=>P[n].join(',')).join(' ')}" fill="${s?css('--apex'):ink}" fill-opacity="${s?.26:on?(.05+.13*(1-light[f])).toFixed(3):.035}" stroke="${focus==='f'||(focus==='sel'&&s)?ink:'none'}" stroke-opacity="${on?.55:.3}" stroke-width="1.5" ${on?'':'stroke-dasharray="5 5"'} style="cursor:pointer"/>`};
-  const edge=(a,b,vis)=>{const id='e-'+a+'-'+b,s=sel===id;const[x1,y1]=P[a],[x2,y2]=P[b];
-    return `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${s?css('--apex'):ink}" stroke-width="${s?4:vis?2.2:1.4}" stroke-opacity="${vis||s?.9:.45}" ${vis||s?'':'stroke-dasharray="6 6"'}/><line data-id="${id}" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="transparent" stroke-width="18" style="cursor:pointer"/>`};
   const eVis=(a,b)=>Object.keys(F).some(f=>front[f]&&F[f].v.includes(a)&&F[f].v.includes(b));
+  const ink=css('--ink'),bg=css('--bg');
   const lv=id=>{if(focus==='all'||id===sel)return 1;if(focus!=='sel'&&id.startsWith(focus+'-'))return 1;return fade==='hide'?0:.13};
   const g=(id,h)=>{const o=lv(id);return o?(o<1?`<g opacity="${o}">${h}</g>`:h):''};
+  const pts=v=>v.map(n=>P[n].join(',')).join(' ');
+  const poly=(f,on)=>{const id='f-'+f,s=sel===id;return `<polygon data-id="${id}" points="${pts(F[f].v)}" fill="${s?css('--apex'):ink}" fill-opacity="${s?.26:on?(.05+.13*(1-light[f])).toFixed(3):.035}" stroke="${focus==='f'||(focus==='sel'&&s)?ink:'none'}" stroke-opacity="${on?.55:.3}" stroke-width="1.5" ${on?'':'stroke-dasharray="5 5"'} style="cursor:pointer"/>`};
+  const edge=(a,b,vis)=>{const id='e-'+a+'-'+b,s=sel===id;const[x1,y1]=P[a],[x2,y2]=P[b];
+    return `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${s?css('--apex'):ink}" stroke-width="${s?4:vis?2.2:1.4}" stroke-opacity="${vis||s?.9:.45}" ${vis||s?'':'stroke-dasharray="6 6"'}/><line data-id="${id}" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="transparent" stroke-width="18" style="cursor:pointer"/>`};
   let out='';
   for(const f in F)if(!front[f])out+=g('f-'+f,poly(f,false));
   for(const[a,b]of E)if(!eVis(a,b))out+=g('e-'+a+'-'+b,edge(a,b,false));
@@ -302,12 +349,22 @@ function draw(){
     out+=g('f-'+f,`<text x="${x}" y="${y}" text-anchor="middle" dominant-baseline="middle" font-size="${f==='base'?15:24}" fill="${ink}" fill-opacity=".55">${F[f].n}</text>`)}
   if(W>520&&nmode!=='e'&&nmode!=='all')for(const[a,b]of E){const t=tagOf('e-'+a+'-'+b);if(!t||!eVis(a,b))continue;
     out+=g('e-'+a+'-'+b,`<text x="${(P[a][0]+P[b][0])/2}" y="${(P[a][1]+P[b][1])/2+4}" text-anchor="middle" font-size="${fs}" fill="${css('--mute')}">${esc(t.slice(0,10))}</text>`)}
-  const order=Object.keys(V).sort((a,b)=>R[a][2]-R[b][2]),obs=[];
-  for(const n of order){const[x,y]=P[n],id='v-'+n,s=sel===id,col=css(V[n].c),r=s?13:10;
+  /* 自訂：面 → 線 → 點，由遠到近 */
+  const zf=v=>v.reduce((s,n)=>s+R[n][2],0)/v.length;
+  for(const f of FCS.filter(f=>f.custom).sort((a,b)=>zf(a.v)-zf(b.v))){const s=sel===f.id,c=col(f.c);
+    out+=g(f.id,`<polygon data-id="${f.id}" points="${pts(f.v)}" fill="${c}" fill-opacity="${s?.36:.2}" stroke="${c}" stroke-opacity=".8" stroke-width="${s?2.5:1.5}" stroke-linejoin="round" style="cursor:pointer"/>`)}
+  for(const l of LNS.filter(l=>l.custom).sort((a,b)=>zf([a.a,a.b])-zf([b.a,b.b]))){const s=sel===l.id,c=col(l.c),[x1,y1]=P[l.a],[x2,y2]=P[l.b];
+    out+=g(l.id,`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${c}" stroke-width="${s?5:3}" stroke-linecap="round"/><line data-id="${l.id}" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="transparent" stroke-width="18" style="cursor:pointer"/>`)}
+  const obs=[];
+  for(const p of custom.points.slice().sort((a,b)=>R[a.id][2]-R[b.id][2])){const id='v-'+p.id,s=sel===id,c=col(p.color),[x,y]=P[p.id],r=s?9:7;
+    obs.push({x:x-12,y:y-12,w:24,h:24});
+    out+=g(id,`<circle cx="${x}" cy="${y}" r="16" fill="transparent" data-id="${id}" style="cursor:pointer"/><circle cx="${x}" cy="${y}" r="${r}" fill="${c}" stroke="${bg}" stroke-width="2.5" pointer-events="none"/><text x="${x+12}" y="${y-10}" font-size="14" font-weight="700" fill="${c}">${esc(p.name.slice(0,14))}</text>`)}
+  for(const n of K.slice().sort((a,b)=>R[a][2]-R[b][2])){const[x,y]=P[n],id='v-'+n,s=sel===id,c=css(V[n].c),r=s?13:10;
     const up=n==='apex'||y<cy;const ly=n==='apex'?y-24:y+(up?-22:34);const hw=W<520?40:48;obs.push({x:x-hw,y:Math.min(y,ly)-20,w:hw*2,h:Math.abs(ly-y)+34});
     const o=lv(id);
-    out+=g(id,`<circle cx="${x}" cy="${y}" r="${r+12}" fill="transparent" data-id="${id}" style="cursor:pointer"/><circle cx="${x}" cy="${y}" r="${r}" fill="${col}" stroke="${css('--bg')}" stroke-width="3" pointer-events="none"/>`);
-    out+=`<text x="${x}" y="${ly}" text-anchor="middle" font-size="${W<520?17:21}" font-weight="700" fill="${col}" opacity="${o===1?1:o?.3:.3}">${V[n].n}</text>`}
+    out+=g(id,`<circle cx="${x}" cy="${y}" r="${r+12}" fill="transparent" data-id="${id}" style="cursor:pointer"/><circle cx="${x}" cy="${y}" r="${r}" fill="${c}" stroke="${bg}" stroke-width="3" pointer-events="none"/>`);
+    out+=`<text x="${x}" y="${ly}" text-anchor="middle" font-size="${W<520?17:21}" font-weight="700" fill="${c}" opacity="${o===1?1:.3}">${V[n].n}</text>`}
+  for(const key of picks)if(P[key])out+=`<circle cx="${P[key][0]}" cy="${P[key][1]}" r="17" fill="none" stroke="${ink}" stroke-width="2.5" stroke-dasharray="4 3" pointer-events="none"/>`;
   svg.innerHTML=placeNotes(P,front,eVis,W,H,k,obs,dock)+out;
 }
 const ro=new ResizeObserver(draw);ro.observe(svg);
@@ -316,13 +373,47 @@ svg.addEventListener('pointerdown',e=>{drag={x:e.clientX,y:e.clientY,y0:yaw,p0:p
 svg.addEventListener('pointermove',e=>{if(!drag)return;const dx=e.clientX-drag.x,dy=e.clientY-drag.y;
   if(!drag.moved&&Math.hypot(dx,dy)>5){drag.moved=true;svg.classList.add('drag');setSpin(false)}
   if(drag.moved){yaw=drag.y0+dx*.01;pitch=Math.max(-.2,Math.min(1.2,drag.p0+dy*.008));draw()}});
-const end=()=>{if(!drag)return;if(!drag.moved&&drag.t)select(drag.t.dataset.id);drag=null;svg.classList.remove('drag')};
+const end=e=>{if(!drag)return;const d=drag;drag=null;svg.classList.remove('drag');if(d.moved)return;
+  if(bmode){const r=svg.getBoundingClientRect();buildClick(d.t?d.t.dataset.id:null,[d.x-r.left,d.y-r.top]);return}
+  if(d.t)select(d.t.dataset.id)};
 svg.addEventListener('pointerup',end);svg.addEventListener('pointercancel',()=>{drag=null;svg.classList.remove('drag')});
 svg.addEventListener('keydown',e=>{const m={ArrowLeft:[-.15,0],ArrowRight:[.15,0],ArrowUp:[0,-.1],ArrowDown:[0,.1]}[e.key];if(!m)return;e.preventDefault();setSpin(false);yaw+=m[0];pitch=Math.max(-.2,Math.min(1.2,pitch+m[1]));draw()});
 function setSpin(on){spin=on;$('spin').setAttribute('aria-pressed',on);$('spin').textContent=on?'暫停旋轉':'自動旋轉';if(on)tick()}
 $('spin').onclick=()=>setSpin(!spin);
 $('reset').onclick=()=>{yaw=.6;pitch=.32;draw()};
 let last=0;function tick(t){if(!spin)return;if(last&&t)yaw+=(t-last)*.00018;last=t||0;if($('pyramid').classList.contains('on'))draw();requestAnimationFrame(tick)}
+
+/* ---------- 建立點、線、面 ---------- */
+let bmode=null,picks=[];
+const BH={v:'點模型上的面、邊或點來放置新的點；點空白處會放在中心。',e:'依序點兩個點（頂點或自訂點）連成一條線。',f:'依序點三個點（頂點或自訂點）圍成一個面。'};
+function setBuild(m){bmode=m;picks=[];for(const b of $('bmode').querySelectorAll('button'))b.setAttribute('aria-pressed',b.dataset.b===m);
+  $('bh').hidden=!m;if(m){$('bht').textContent=BH[m];setSpin(false)}svg.style.cursor=m?'crosshair':'';draw()}
+$('bmode').addEventListener('click',e=>{const b=e.target.closest('button');if(b)setBuild(bmode===b.dataset.b?null:b.dataset.b)});
+$('bcancel').onclick=()=>setBuild(null);
+addEventListener('keydown',e=>{if(e.key==='Escape'&&bmode)setBuild(null)});
+const mix=(ws,bs)=>K.map((_,i)=>ws.reduce((s,w,j)=>s+w[i]*bs[j],0));
+function bary(q,a,b,c){const v0=[b[0]-a[0],b[1]-a[1]],v1=[c[0]-a[0],c[1]-a[1]],v2=[q[0]-a[0],q[1]-a[1]];
+  const d00=v0[0]*v0[0]+v0[1]*v0[1],d01=v0[0]*v1[0]+v0[1]*v1[1],d11=v1[0]*v1[0]+v1[1]*v1[1],d20=v2[0]*v0[0]+v2[1]*v0[1],d21=v2[0]*v1[0]+v2[1]*v1[1];
+  const den=d00*d11-d01*d01||1;let v=(d11*d20-d01*d21)/den,w=(d00*d21-d01*d20)/den;v=Math.max(0,v);w=Math.max(0,w);if(v+w>1){const s=v+w;v/=s;w/=s}return[1-v-w,v,w]}
+function nextColor(){const n=custom.points.length+custom.lines.length+custom.faces.length;return PAL[n%PAL.length]}
+function buildClick(id,q){
+  const r=id&&REF[id];
+  if(bmode==='v'){let w=[.25,.25,.25,.25];
+    if(r&&r.t==='f'){const b=bary(q,...r.v.map(n=>lastP[n]));w=mix(r.v.map(W4),b)}
+    else if(r&&r.t==='e'){const A=lastP[r.a],B=lastP[r.b],dx=B[0]-A[0],dy=B[1]-A[1];const t=Math.max(0,Math.min(1,((q[0]-A[0])*dx+(q[1]-A[1])*dy)/(dx*dx+dy*dy||1)));w=mix([W4(r.a),W4(r.b)],[1-t,t])}
+    else if(r&&r.t==='v'){w=mix([W4(r.key),[.25,.25,.25,.25]],[.85,.15])}
+    const p={id:uid(),name:'新的點 '+(custom.points.length+1),color:nextColor(),w:w.map(x=>Math.round(x*100))};
+    custom.points.push(p);created('v-'+p.id);return}
+  if(!r||r.t!=='v'){$('bht').textContent='請點「點」：內建頂點或你建立的點。';return}
+  if(picks.includes(r.key)){picks=picks.filter(x=>x!==r.key);draw();return}
+  picks.push(r.key);const need=bmode==='e'?2:3;
+  if(picks.length<need){$('bht').textContent=`已選 ${picks.length}／${need} 個點：${picks.map(k=>PTS[k].n).join('、')}`;draw();return}
+  if(bmode==='e'){const l={id:uid(),name:PTS[picks[0]].n+'—'+PTS[picks[1]].n,color:nextColor(),a:picks[0],b:picks[1]};custom.lines.push(l);created('e-'+l.id)}
+  else{const f={id:uid(),name:'新的面 '+(custom.faces.length+1),color:nextColor(),v:picks.slice()};custom.faces.push(f);created('f-'+f.id)}
+}
+function created(id){structChanged();setBuild(null);opened.add(id);saveUi();select(id);
+  if($('pyramid').classList.contains('nopanel'))setPanel(true);setTimeout(()=>{$('cname').focus();$('cname').select()},50)}
+function structChanged(){rebuild();syncNotes();renderIdx();fillNotes();applyNotes();queueSave();draw()}
 
 /* ---------- 單獨顯示 ---------- */
 let focus=ls.get('thesis-focus')||'all',fade=ls.get('thesis-fade')||'dim';
@@ -337,9 +428,13 @@ const NOTE={};let nmode=ls.get('thesis-nmode')||(innerWidth<700?'sel':'v');
 let opened;try{opened=new Set(JSON.parse(ls.get('thesis-nopen')||'null')||['v-apex','v-censor','v-text','v-comm'])}catch(e){opened=new Set()}
 const saveUi=()=>{ls.set('thesis-nmode',nmode);ls.set('thesis-nopen',JSON.stringify([...opened]))};
 const stk=$('stk');
-for(const id in ITEMS){const it=ITEMS[id],el=document.createElement('div');el.className='sn';el.dataset.id=id;el.style.setProperty('--c',`var(${it.nc})`);
-  el.innerHTML=`<button type="button" class="sh" aria-expanded="false"><b></b><span class="tg"></span></button><div class="sb" title="點一下在編輯欄修改"><p class="tgs"></p><p class="tx"></p></div>`;
-  el.querySelector('b').textContent=it.short;stk.appendChild(el);NOTE[id]={el,rot:((id.length*7)%5-2)*.6}}
+function syncNotes(){
+  for(const id in NOTE)if(!ITEMS[id]){NOTE[id].el.remove();delete NOTE[id]}
+  for(const id in ITEMS){const it=ITEMS[id];let n=NOTE[id];
+    if(!n){const el=document.createElement('div');el.className='sn';el.dataset.id=id;
+      el.innerHTML=`<button type="button" class="sh" aria-expanded="false"><b></b><span class="tg"></span></button><div class="sb" title="點一下在編輯欄修改"><p class="tgs"></p><p class="tx"></p></div>`;
+      stk.appendChild(el);let h=0;for(const ch of id)h=(h*31+ch.charCodeAt(0))%997;n=NOTE[id]={el,rot:(h%5-2)*.6}}
+    n.el.style.setProperty('--c',cvar(it.nc));n.el.querySelector('b').textContent=it.short}}
 function fillNotes(){for(const id in NOTE){const d=data[id]||{},el=NOTE[id].el,tags=(d.tags||'').trim(),tx=(d.notes||'').trim();
   el.querySelector('.tg').textContent=tagOf(id);el.querySelector('.tgs').textContent=tags;el.querySelector('.tgs').hidden=!tags;
   const t=el.querySelector('.tx');t.textContent=tx||'還沒有筆記';t.classList.toggle('em',!tx)}}
@@ -347,23 +442,20 @@ function shown(id){if(nmode==='none')return false;if(nmode==='all')return true;i
 function applyNotes(){for(const id in NOTE){const el=NOTE[id].el,o=opened.has(id);el.hidden=!shown(id);el.classList.toggle('open',o);el.classList.toggle('sel',id===sel);el.querySelector('.sh').setAttribute('aria-expanded',o)}
   for(const b of $('nmode').querySelectorAll('button'))b.setAttribute('aria-pressed',b.dataset.m===nmode)}
 function placeNotes(P,front,eVis,W,H,k,obs,dock){
-  const C=[0,0];for(const n in V){C[0]+=P[n][0]/4;C[1]+=P[n][1]/4}
+  const C=lastC;
   const L=[],dyUp=q=>q[1]<C[1];
-  for(const id in NOTE){const el=NOTE[id].el;if(el.hidden)continue;
-    const[t,a,b]=id.split('-');let A,vis=true,gap;
-    if(t==='v'){A=P[a];gap=a==='apex'||dyUp(P[a])?44:40;vis=!Object.keys(F).every(f=>!front[f]||!F[f].v.includes(a))}
-    else if(t==='e'){A=[(P[a][0]+P[b][0])/2,(P[a][1]+P[b][1])/2];gap=34;vis=eVis(a,b)}
-    else{const vs=F[a].v;A=[0,1].map(i=>vs.reduce((s,n)=>s+P[n][i],0)/3);gap=k*.75;vis=front[a]}
-    let dx=A[0]-C[0],dy=A[1]-C[1],m=Math.hypot(dx,dy);if(m<8){dx=0;dy=1;m=1}dx/=m;dy/=m;
+  for(const id in NOTE){const el=NOTE[id].el;if(el.hidden)continue;const r=REF[id];if(!r)continue;
+    let A,vis=true,gap;
+    if(r.t==='v'){A=P[r.key];if(r.custom)gap=26;else{gap=r.key==='apex'||dyUp(A)?44:40;vis=!Object.keys(F).every(f=>!front[f]||!F[f].v.includes(r.key))}}
+    else if(r.t==='e'){A=[(P[r.a][0]+P[r.b][0])/2,(P[r.a][1]+P[r.b][1])/2];gap=r.custom?28:34;if(!r.custom)vis=eVis(r.a,r.b)}
+    else{A=[0,1].map(i=>r.v.reduce((s,n)=>s+P[n][i],0)/3);gap=r.custom?40:k*.75;if(!r.custom)vis=front[r.key]}
+    let dx=A[0]-C[0],dy=A[1]-C[1],m=Math.hypot(dx,dy);if(m<8){dx=.7;dy=.7;m=1}dx/=m;dy/=m;
     el.style.width=dock?(W-24)+'px':'';const w=el.offsetWidth,h=el.offsetHeight;
     if(dock){L.push({id,el,A,vis,w,h,x:12,y:H-h-52});continue}
     L.push({id,el,A,vis,w,h,x:A[0]+dx*gap+dx*w/2-w/2,y:A[1]+dy*gap+dy*h/2-h/2})}
   const cl=n=>{n.x=Math.max(6,Math.min(W-n.w-6,n.x));n.y=Math.max(6,Math.min(H-n.h-52,n.y))};
   L.forEach(cl);
   if(!dock){
-  for(let it=0;it<10;it++)for(let i=0;i<L.length;i++)for(let j=i+1;j<L.length;j++){const p=L[i],q=L[j];
-    const ox=Math.min(p.x+p.w,q.x+q.w)-Math.max(p.x,q.x)+8,oy=Math.min(p.y+p.h,q.y+q.h)-Math.max(p.y,q.y)+8;
-    if(ox>0&&oy>0){if(ox<oy){const s=(p.x+p.w/2<q.x+q.w/2?-1:1)*ox/2;p.x+=s;q.x-=s}else{const s=(p.y+p.h/2<q.y+q.h/2?-1:1)*oy/2;p.y+=s;q.y-=s}cl(p);cl(q)}}
   const avoid=()=>{let hit=false;for(const p of L)for(const o of obs){
     const ox=Math.min(p.x+p.w,o.x+o.w)-Math.max(p.x,o.x)+6,oy=Math.min(p.y+p.h,o.y+o.h)-Math.max(p.y,o.y)+6;
     if(ox>0&&oy>0){hit=true;const x0=p.x,y0=p.y;
@@ -378,9 +470,9 @@ function placeNotes(P,front,eVis,W,H,k,obs,dock){
   avoid();
   }
   let lines='';
-  for(const n of L){const it=ITEMS[n.id],col=css(it.nc);
+  for(const n of L){const c=col(ITEMS[n.id].nc);
     const ex=Math.max(n.x,Math.min(n.x+n.w,n.A[0])),ey=Math.max(n.y,Math.min(n.y+n.h,n.A[1]));
-    lines+=`<line x1="${n.A[0]}" y1="${n.A[1]}" x2="${ex}" y2="${ey}" stroke="${col}" stroke-width="1.4" stroke-dasharray="3 4" stroke-opacity="${n.vis?.8:.4}" pointer-events="none"/><circle cx="${n.A[0]}" cy="${n.A[1]}" r="3" fill="${col}" pointer-events="none"/>`;
+    lines+=`<line x1="${n.A[0]}" y1="${n.A[1]}" x2="${ex}" y2="${ey}" stroke="${c}" stroke-width="1.4" stroke-dasharray="3 4" stroke-opacity="${n.vis?.8:.4}" pointer-events="none"/><circle cx="${n.A[0]}" cy="${n.A[1]}" r="3" fill="${c}" pointer-events="none"/>`;
     n.el.classList.toggle('back',!n.vis);
     n.el.style.transform=`translate(${Math.round(n.x)}px,${Math.round(n.y)}px) rotate(${NOTE[n.id].rot}deg)`}
   return lines;
@@ -395,41 +487,76 @@ function setPanel(on){$('pyramid').classList.toggle('nopanel',!on);$('npanel').t
 $('npanel').onclick=()=>setPanel($('pyramid').classList.contains('nopanel'));
 if(ls.get('thesis-panel')==='0')setPanel(false);
 
+/* ---------- 編輯欄 ---------- */
+const cobj=id=>{const it=ITEMS[id];if(!it||!it.custom)return null;return custom[it.custom].find(x=>id.endsWith('-'+x.id))};
+$('cwr').innerHTML=K.map((k,i)=>`<div class="wr"><label for="w${i}" style="color:var(${V[k].c})">${V[k].n}</label><input type="range" id="w${i}" min="0" max="100" step="1"><output id="wo${i}"></output></div>`).join('');
+$('csw').innerHTML=PAL.map(c=>`<button type="button" data-c="${c}" style="background:${c}" aria-label="顏色 ${c}"></button>`).join('');
 function select(id){
-  if(!ITEMS[id])return;sel=id;const it=ITEMS[id];
+  if(!ITEMS[id])id='v-apex';sel=id;const it=ITEMS[id];
   $('kind').textContent=it.kind;
-  $('ttl').innerHTML=(it.col?`<i style="background:var(${it.col})"></i>`:'')+esc(it.title);
+  $('ttl').innerHTML=(it.col?`<i style="background:${cvar(it.col)}"></i>`:'')+esc(it.title);
   const d=data[id]||{};
   if(document.activeElement!==$('tags'))$('tags').value=d.tags||'';
   if(document.activeElement!==$('notes'))$('notes').value=d.notes||'';
   $('notes').placeholder=d.notes===undefined&&loaded?'這裡還沒有筆記，直接開始寫。':'寫下這個部分的論述、文獻、案例…';
+  const o=cobj(id);$('cust').hidden=!o;
+  if(o){if(document.activeElement!==$('cname'))$('cname').value=o.name;
+    for(const b of $('csw').querySelectorAll('button'))b.setAttribute('aria-pressed',b.dataset.c===o.color);
+    $('cwr').parentNode.hidden=it.custom!=='points';$('cends').textContent=it.ends?'連接：'+it.ends:'';
+    if(it.custom==='points')K.forEach((_,i)=>{$('w'+i).value=o.w[i];$('wo'+i).textContent=o.w[i]});
+    disarm()}
   for(const b of $('idx').querySelectorAll('button'))b.setAttribute('aria-pressed',b.dataset.id===id);
   if(loaded&&!opened.has(id)){opened.add(id);saveUi()}
   applyNotes();draw();
 }
-$('idx').innerHTML=[['頂點','v-'],['邊（關係）','e-'],['面','f-']].map(([h,p])=>`<h3>${h}</h3><div>${Object.keys(ITEMS).filter(k=>k.startsWith(p)).map(k=>`<button type="button" data-id="${k}">${esc(ITEMS[k].title)}</button>`).join('')}</div>`).join('');
+function renderIdx(){
+  $('idx').innerHTML=[['頂點','v-'],['邊（關係）','e-'],['面','f-']].map(([h,p])=>`<h3>${h}</h3><div>${Object.keys(ITEMS).filter(k=>k.startsWith(p)).map(k=>{const it=ITEMS[k];
+    return `<button type="button" data-id="${k}"${it.custom?' class="cu"':''}>${it.custom?`<i style="background:${cvar(it.nc)}"></i>`:''}${esc(it.title)}</button>`}).join('')}</div>`).join('');
+  for(const b of $('idx').querySelectorAll('button'))b.setAttribute('aria-pressed',b.dataset.id===sel)}
+renderIdx();
 $('idx').addEventListener('click',e=>{const b=e.target.closest('button');if(b)select(b.dataset.id)});
+$('cname').addEventListener('input',()=>{const o=cobj(sel);if(!o)return;o.name=$('cname').value.slice(0,60)||'未命名';rebuild();syncNotes();renderIdx();
+  $('ttl').innerHTML=`<i style="background:${o.color}"></i>`+esc(o.name);queueSave();draw()});
+$('csw').addEventListener('click',e=>{const b=e.target.closest('button'),o=cobj(sel);if(!b||!o)return;o.color=b.dataset.c;structChanged();select(sel)});
+$('cwr').addEventListener('input',e=>{const o=cobj(sel);if(!o||!o.w)return;const i=+e.target.id.slice(1);o.w[i]=+e.target.value;$('wo'+i).textContent=o.w[i];
+  if(o.w.every(x=>x===0))o.w[i]=1;rebuild();queueSave();draw()});
+let armT=null;
+function disarm(){clearTimeout(armT);$('cdel').classList.remove('arm');$('cdel').textContent='刪除'}
+$('cdel').onclick=()=>{const o=cobj(sel);if(!o)return;const it=ITEMS[sel];
+  if(!$('cdel').classList.contains('arm')){let extra='';
+    if(it.custom==='points'){const n=custom.lines.filter(l=>l.a===o.id||l.b===o.id).length+custom.faces.filter(f=>f.v.includes(o.id)).length;if(n)extra=`（連帶刪除 ${n} 條線／面）`}
+    $('cdel').classList.add('arm');$('cdel').textContent='再按一次確定刪除'+extra;armT=setTimeout(disarm,4000);return}
+  const gone=[sel];
+  if(it.custom==='points'){for(const l of custom.lines)if(l.a===o.id||l.b===o.id)gone.push('e-'+l.id);for(const f of custom.faces)if(f.v.includes(o.id))gone.push('f-'+f.id);
+    custom.lines=custom.lines.filter(l=>l.a!==o.id&&l.b!==o.id);custom.faces=custom.faces.filter(f=>!f.v.includes(o.id))}
+  custom[it.custom]=custom[it.custom].filter(x=>x!==o);
+  for(const g of gone){delete data[g];opened.delete(g)}
+  saveUi();sel='v-apex';structChanged();select(sel)};
 
+/* ---------- 存檔 ---------- */
 let loaded=false,pT=null,pSaving=false,pAgain=false;
-function edit(){const id=sel;data[id]={tags:$('tags').value,notes:$('notes').value};$('psave').textContent='編輯中…';ls.set('thesis-pyramid',JSON.stringify(data));fillNotes();draw();clearTimeout(pT);pT=setTimeout(savePyr,900)}
+function queueSave(){$('psave').textContent='編輯中…';ls.set('thesis-pyramid',JSON.stringify(data));ls.set('thesis-custom',JSON.stringify(custom));clearTimeout(pT);pT=setTimeout(savePyr,900)}
+function edit(){data[sel]={tags:$('tags').value,notes:$('notes').value};fillNotes();draw();queueSave()}
 $('tags').addEventListener('input',edit);$('notes').addEventListener('input',edit);
 async function savePyr(){
   if(!db||!canWrite){$('psave').textContent='已存在本機 · '+hm();return}
   if(pSaving){pAgain=true;return}pSaving=true;
-  try{await db.doc('thesis/pyramid').set({items:data,savedAt:new Date().toLocaleString('zh-TW')});$('psave').textContent='已存到雲端 · '+hm()}
-  catch(e){$('psave').textContent='雲端儲存失敗，已存在本機'}
+  try{await db.doc('thesis/pyramid').set({items:data,custom,savedAt:new Date().toLocaleString('zh-TW')});$('psave').textContent='已存到雲端 · '+hm()}
+  catch(e){$('psave').textContent=e&&e.code==='invalid_argument'?'內容太多，雲端存不下，已存在本機':'雲端儲存失敗，已存在本機'}
   pSaving=false;if(pAgain){pAgain=false;savePyr()}
 }
 async function loadPyr(){
   await ready;
   try{data=JSON.parse(ls.get('thesis-pyramid')||'{}')}catch(e){data={}}
+  try{custom=sanitize(JSON.parse(ls.get('thesis-custom')||'{}'))}catch(e){}
   if(db){const s=await withTimeout(db.doc('thesis/pyramid').get(),10000);
-    if(s!=='__timeout'&&s.exists){const it=s.data().items;if(it&&typeof it==='object')data=JSON.parse(JSON.stringify(it))}}
-  loaded=true;fillNotes();
-  if(!canWrite){$('tags').readOnly=true;$('notes').readOnly=true;$('psave').textContent='唯讀檢視'}
+    if(s!=='__timeout'&&s.exists){const b=s.data();if(b.items&&typeof b.items==='object')data=JSON.parse(JSON.stringify(b.items));custom=sanitize(JSON.parse(JSON.stringify(b.custom||{})))}}
+  loaded=true;rebuild();syncNotes();renderIdx();fillNotes();
+  if(!canWrite){for(const x of ['tags','notes','cname'])$(x).readOnly=true;$('build').hidden=true;$('cdel').hidden=true;$('csw').hidden=true;for(let i=0;i<4;i++)$('w'+i).disabled=true;$('psave').textContent='唯讀檢視'}
   select(sel);
 }
 
+syncNotes();
 fillNotes();
 applyFocus();
 route();
