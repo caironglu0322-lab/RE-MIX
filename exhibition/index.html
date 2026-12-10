@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RE-MIX：編織數位時代的創造與想像｜線上展場</title>
+<meta name="description" content="國立中央大學通識教育中心「平權之路：數位時代的社會風險與治理」課程成果展。線上展場，9 件作品可直接在頁面中預覽。">
+<meta property="og:title" content="RE-MIX：編織數位時代的創造與想像">
+<meta property="og:image" content="assets/img/key-visual.jpg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@600;900&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="#" aria-label="RE-MIX 首頁"><b>RE-MIX</b><span>編織數位時代的創造與想像</span></a>
+  <nav class="topnav" aria-label="主選單">
+    <a href="#wall">展牆</a>
+    <a href="#index">作品索引</a>
+    <a href="#about">關於展覽</a>
+  </nav>
+</header>
+
+<main>
+  <section id="wall" class="wall-section" aria-label="展場牆面">
+    <div class="wall-intro">
+      <p class="eyebrow">屏東王船館 2F 走廊・線上展場</p>
+      <h1>沿著走廊，<em>由右往左</em>看展</h1>
+      <p class="hint">點展板、平板或繪本，作品會在同一個畫面打開。拖曳或捲動可以沿著牆面走。</p>
+    </div>
+
+    <div class="stage-wrap">
+      <button class="pan pan-left" type="button" aria-label="往左走（往下一個單元）">‹</button>
+      <div class="stage" id="stage" tabindex="0" aria-label="展牆，可左右捲動">
+        <div class="scene" id="scene"></div>
+      </div>
+      <button class="pan pan-right" type="button" aria-label="往右走（回到入口）">›</button>
+    </div>
+
+    <nav class="minimap" id="minimap" aria-label="展區導覽"></nav>
+  </section>
+
+  <section id="index" class="index-section">
+    <header class="sec-head">
+      <p class="eyebrow">作品索引</p>
+      <h2>三個單元，九件作品</h2>
+    </header>
+    <div id="index-list" class="index-list"></div>
+  </section>
+
+  <section id="about" class="about-section">
+    <div class="about-grid">
+      <article class="statement" id="statement-text"></article>
+      <aside class="about-kv">
+        <img src="assets/img/key-visual.jpg" alt="RE-MIX 展覽主視覺：棒針織著寫有 RE-MIX 的織片，連到一顆毛線球" loading="lazy">
+      </aside>
+    </div>
+  </section>
+</main>
+
+<footer class="footer">
+  <p>RE-MIX：編織數位時代的創造與想像　｜　國立中央大學通識教育中心「平權之路：數位時代的社會風險與治理」課程成果展</p>
+  <p class="muted">展出地點：屏東王船館 2F 走廊　・　2027 年 1 月</p>
+</footer>
+
+<!-- 作品檢視面板 -->
+<div class="viewer" id="viewer" hidden>
+  <div class="viewer-backdrop" data-close></div>
+  <section class="viewer-panel" role="dialog" aria-modal="true" aria-labelledby="viewer-title">
+    <header class="viewer-head">
+      <div class="viewer-switch" id="viewer-switch"></div>
+      <button class="viewer-close" type="button" data-close aria-label="關閉">×</button>
+    </header>
+    <div class="viewer-titlebar">
+      <p class="viewer-unit" id="viewer-unit"></p>
+      <h2 id="viewer-title"></h2>
+    </div>
+    <div class="viewer-tabs" id="viewer-tabs" role="tablist"></div>
+    <div class="viewer-body" id="viewer-body"></div>
+  </section>
+</div>
+
+<script src="js/data.js"></script>
+<script src="js/weave.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
