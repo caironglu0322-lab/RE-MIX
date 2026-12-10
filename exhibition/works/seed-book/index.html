@@ -1,0 +1,745 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>一顆種子的十年</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@600;700;900&display=swap" rel="stylesheet">
+<style>
+:root{
+  color-scheme: light;
+  --paper:#EEE8DF; --page:#FBF8F3; --page2:#F5F0E8;
+  --ink:#3E3A36; --ink2:#6B655E; --muted:#8F877E; --line:#E3DBD0; --grid:#ECE5DB;
+  --blue:#4A7699; --terra:#C2694A; --plum:#8B6FA8; --gray:#C9C0B4;
+  --sage:#B7C4A8; --sage2:#8FA67F; --pink:#DDBDB2; --sky:#D5DFE4; --sand:#E8DCC8;
+  --mustard:#D9C38F; --soil:#A68A6D; --soil2:#C9B59B; --cream:#F7F1E6;
+  --serif:"Noto Serif TC","Songti TC",serif; --sans:"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{background:#EEE8DF}
+body{background:var(--paper);color:var(--ink);font-family:var(--sans);font-size:16px;line-height:1.75;-webkit-font-smoothing:antialiased}
+button{font:inherit;color:inherit;cursor:pointer}
+.app{min-height:100%;display:flex;flex-direction:column;align-items:center;padding-block:16px 0;padding-left:max(16px, env(safe-area-inset-left, 0px));padding-right:max(16px, env(safe-area-inset-right, 0px))}
+.topbar{width:100%;max-width:1160px;display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}
+.brand{font-family:var(--serif);font-weight:700;font-size:15px;color:var(--ink2);letter-spacing:.06em}
+.chap{font-size:13px;color:var(--muted);text-align:right}
+.chap b{color:var(--ink);font-weight:500}
+.tocbtn{border:1px solid var(--line);background:var(--page);border-radius:999px;padding:4px 14px;font-size:13px;color:var(--ink2)}
+.tocbtn:hover{background:#fff}
+
+.book{width:100%;max-width:1160px;flex:1;display:flex;min-height:0}
+.page{width:100%;background:var(--page);border-radius:18px;box-shadow:0 1px 0 rgba(0,0,0,.04),0 18px 40px -24px rgba(62,58,54,.35);
+  display:grid;grid-template-columns:1.08fr 1fr;overflow:hidden;position:relative;height:min(720px,calc(100vh - 150px));min-height:520px}
+.page::after{content:"";position:absolute;top:0;bottom:0;left:51.9%;width:28px;margin-left:-14px;pointer-events:none;
+  background:linear-gradient(90deg,rgba(62,58,54,0),rgba(62,58,54,.06) 50%,rgba(62,58,54,0))}
+.page.full{grid-template-columns:1fr;height:auto;min-height:min(720px,calc(100vh - 150px))}
+.page.full::after{display:none}
+.art{background:var(--page2);position:relative;display:flex;align-items:center;justify-content:center;padding:28px;min-height:0}
+.art svg.scene{width:100%;height:100%;max-height:100%}
+.art.chart{background:var(--page);padding:36px 28px 28px 36px;flex-direction:column;align-items:stretch;justify-content:center}
+.text{padding:56px 56px 40px;overflow:auto;display:flex;flex-direction:column}
+.kicker{font-size:13px;letter-spacing:.12em;color:var(--terra);font-weight:500;margin-bottom:10px}
+h1,h2{font-family:var(--serif);font-weight:700;margin:0 0 18px;line-height:1.35;color:var(--ink)}
+h1{font-size:44px;font-weight:900;letter-spacing:.02em}
+h2{font-size:30px}
+.text p{margin:0 0 14px;color:var(--ink2)}
+.text p strong,.big{color:var(--ink);font-weight:700}
+.num{font-family:var(--serif);font-weight:700;color:var(--ink)}
+.hl-b{color:var(--blue);font-weight:700}
+.hl-t{color:var(--terra);font-weight:700}
+.bubble{display:flex;gap:12px;align-items:flex-start;margin:18px 0 18px}
+.bubble svg{flex:0 0 52px;width:52px;height:60px}
+.bubble .say{background:var(--cream);border:1px solid var(--line);border-radius:4px 16px 16px 16px;padding:10px 16px;font-size:15px;color:var(--ink);position:relative}
+.bubble .say::before{content:"小籽";display:block;font-size:11px;letter-spacing:.1em;color:var(--muted);margin-bottom:2px}
+.note{margin-top:auto;padding-top:14px;font-size:13px;color:var(--muted);border-top:1px dashed var(--line)}
+.term{border-left:3px solid var(--mustard);background:#FAF4E7;padding:10px 14px;border-radius:0 10px 10px 0;font-size:14px;color:var(--ink2);margin:6px 0 14px}
+.term b{color:var(--ink)}
+.stat{display:flex;gap:14px;flex-wrap:wrap;margin:8px 0 16px}
+.stat div{flex:1 1 120px;background:var(--page2);border-radius:12px;padding:10px 14px}
+.stat .v{font-family:var(--serif);font-size:26px;font-weight:700;line-height:1.2}
+.stat .l{font-size:12px;color:var(--muted)}
+
+.ctitle{font-family:var(--serif);font-weight:700;font-size:17px;margin:0 0 2px}
+.csub{font-size:12px;color:var(--muted);margin:0 0 10px}
+.cbox{position:relative;width:100%}
+.cbox svg{display:block;width:100%;overflow:visible}
+.tip{position:absolute;pointer-events:none;background:#fff;border:1px solid var(--line);border-radius:10px;padding:8px 12px;font-size:13px;line-height:1.65;
+  box-shadow:0 8px 22px -8px rgba(62,58,54,.3);opacity:0;transition:opacity .12s;white-space:nowrap;z-index:5}
+.tip b{font-weight:700}
+.tip .sw{display:inline-block;width:10px;height:3px;border-radius:2px;vertical-align:middle;margin-right:6px}
+details.data{margin-top:10px;font-size:13px;color:var(--ink2)}
+details.data summary{cursor:pointer;color:var(--muted);width:max-content}
+details.data table{border-collapse:collapse;margin-top:8px;font-size:12px;width:100%}
+details.data th,details.data td{padding:3px 8px;text-align:right;border-bottom:1px solid var(--grid);white-space:nowrap}
+details.data th:first-child,details.data td:first-child{text-align:left}
+.tablewrap{overflow-x:auto}
+
+.nav{width:100%;max-width:1160px;display:flex;align-items:center;gap:14px;padding:14px 0 18px}
+.navbtn{flex:0 0 auto;border:none;background:var(--ink);color:var(--page);border-radius:999px;padding:10px 22px;font-size:15px;display:flex;align-items:center;gap:8px}
+.navbtn.prev{background:transparent;color:var(--ink2);border:1px solid var(--gray)}
+.navbtn:disabled{opacity:.3;cursor:default}
+.prog{flex:1;display:flex;gap:4px;align-items:center}
+.prog button{flex:1;height:6px;border:none;border-radius:3px;background:var(--line);padding:0}
+.prog button.done{background:var(--soil2)}
+.prog button.on{background:var(--terra)}
+.pno{font-size:13px;color:var(--muted);min-width:52px;text-align:center}
+
+.toc{position:fixed;inset:0;background:rgba(62,58,54,.28);display:none;align-items:center;justify-content:center;z-index:20;padding:16px}
+.toc.open{display:flex}
+.toc .card{background:var(--page);border-radius:18px;max-width:440px;width:100%;padding:28px 28px 22px;box-shadow:0 24px 60px -20px rgba(0,0,0,.4)}
+.toc h3{font-family:var(--serif);margin:0 0 14px;font-size:22px}
+.toc ol{list-style:none;margin:0;padding:0}
+.toc li button{width:100%;text-align:left;border:none;background:none;padding:9px 10px;border-radius:10px;display:flex;justify-content:space-between;gap:10px}
+.toc li button:hover{background:var(--page2)}
+.toc li span{color:var(--muted);font-size:13px}
+
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 18px}
+.chip{border:1px solid var(--line);background:var(--page);border-radius:999px;padding:5px 14px;font-size:13px;color:var(--ink2)}
+.chip:hover{background:#fff}
+.chip.on{background:var(--ink);color:var(--page);border-color:var(--ink)}
+
+/* crops grid */
+.crops{display:grid;grid-template-columns:repeat(auto-fill,minmax(128px,1fr));gap:8px;width:100%;overflow:auto;align-content:start}
+.crop{background:var(--page2);border-radius:12px;padding:8px 10px 4px;position:relative}
+.crop .n{font-size:13px;color:var(--ink);font-weight:500}
+.crop .c{font-family:var(--serif);font-size:18px;font-weight:700;line-height:1.2}
+.crop .c.up{color:var(--terra)} .crop .c.dn{color:var(--blue)}
+.crop .tag{position:absolute;top:8px;right:8px;font-size:10px;background:var(--mustard);color:var(--ink);border-radius:999px;padding:1px 7px}
+.crop svg{display:block;width:100%;height:24px;margin-top:2px}
+.grp{grid-column:1/-1;font-size:12px;letter-spacing:.1em;color:var(--muted);margin-top:2px;line-height:1.2}
+.lessons{list-style:none;padding:0;margin:0 0 14px}.lessons li{display:flex;gap:10px;align-items:baseline;color:var(--ink2);margin-bottom:6px}.lessons i{flex:0 0 22px;height:22px;border-radius:50%;background:var(--sand);color:var(--ink);font-style:normal;font-size:12px;font-weight:700;display:inline-flex;align-items:center;justify-content:center}
+
+/* timeline */
+.tl{list-style:none;margin:0;padding:0 0 0 8px;width:100%;max-width:460px;position:relative}
+.tl::before{content:"";position:absolute;left:31px;top:10px;bottom:10px;width:2px;background:var(--line)}
+.tl li{display:flex;gap:14px;align-items:center;padding:5px 0;position:relative}
+.tl .ic{flex:0 0 46px;height:46px;border-radius:50%;background:var(--page);border:2px solid var(--line);display:flex;align-items:center;justify-content:center;z-index:1}
+.tl .ic svg{width:26px;height:26px}
+.tl .y{font-family:var(--serif);font-weight:700;font-size:15px;min-width:42px}
+.tl .t{font-size:14px;color:var(--ink2);line-height:1.45}
+.tl li.empty .t{color:var(--muted);font-style:italic}
+.tl li.empty .ic{border-style:dashed}
+
+/* explorer */
+.ex{padding:40px 48px 32px;overflow:auto;display:grid;grid-template-columns:330px 1fr;gap:32px;align-content:start}
+.ex h2{grid-column:1/-1;margin-bottom:0}
+.ex .intro{grid-column:1/-1;color:var(--ink2);margin:-8px 0 0;max-width:760px}
+.evlist{max-height:520px;overflow:auto;padding-right:6px;border-top:1px solid var(--line)}
+.evy{font-family:var(--serif);font-weight:700;font-size:14px;color:var(--muted);margin:12px 0 4px}
+.evb{display:flex;gap:8px;align-items:flex-start;width:100%;text-align:left;border:none;background:none;border-radius:10px;padding:7px 10px;font-size:14px;line-height:1.5;color:var(--ink2)}
+.evb:hover{background:var(--page2)}
+.evb.on{background:var(--cream);color:var(--ink);box-shadow:inset 3px 0 0 var(--terra)}
+.evb .cat{flex:0 0 auto;font-size:11px;border-radius:6px;padding:1px 6px;margin-top:2px;background:var(--page2);color:var(--ink2);border:1px solid var(--line)}
+.evcard{background:var(--cream);border-radius:14px;padding:16px 20px;margin-bottom:14px}
+.evcard .y{font-size:13px;color:var(--muted)}
+.evcard .t{font-family:var(--serif);font-size:20px;font-weight:700;line-height:1.45}
+.evcard .fix{font-size:13px;color:var(--ink2);margin-top:6px}
+.evcard .fix s{color:var(--muted)}
+.top3{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:14px 0 4px}
+.top3 div{background:var(--page2);border-radius:12px;padding:10px 12px}
+.top3 .r{font-size:11px;color:var(--muted)}
+.top3 .n{font-size:14px;font-weight:500}
+.top3 .v{font-family:var(--serif);font-weight:700;font-size:22px;line-height:1.3}
+.top3 .s{font-size:12px;color:var(--muted)}
+.tabs{display:flex;gap:6px;margin:6px 0 10px}
+
+.appx{padding:44px 56px;overflow:auto;columns:2;column-gap:48px}
+.appx h2{column-span:all}
+.appx h3{font-family:var(--serif);font-size:17px;margin:18px 0 6px;break-after:avoid}
+.appx p,.appx li{font-size:14px;color:var(--ink2);margin:0 0 8px}
+.appx ul{padding-left:18px;margin:0 0 8px}
+.appx s{color:var(--muted)}
+
+/* transitions */
+.page.in-r{animation:inr .45s cubic-bezier(.2,.7,.2,1)}
+.page.in-l{animation:inl .45s cubic-bezier(.2,.7,.2,1)}
+@keyframes inr{from{opacity:0;transform:translateX(36px) rotateY(-4deg)}to{opacity:1;transform:none}}
+@keyframes inl{from{opacity:0;transform:translateX(-36px) rotateY(4deg)}to{opacity:1;transform:none}}
+.book{perspective:1600px}
+@media (prefers-reduced-motion:reduce){.page.in-r,.page.in-l{animation:none}}
+
+@media (max-width:860px){
+  .app{padding-block:12px 0}
+  .page{grid-template-columns:1fr;height:auto;min-height:0}
+  .page::after{display:none}
+  .art{padding:18px;min-height:260px;max-height:none}
+  .art svg.scene{max-height:300px}
+  .art.chart{padding:22px 14px 16px 16px;min-height:0}
+  .text{padding:26px 22px 28px;overflow:visible}
+  h1{font-size:32px} h2{font-size:24px}
+  .ex{grid-template-columns:1fr;padding:24px 20px;gap:20px}
+  .evlist{max-height:280px}
+  .appx{columns:1;padding:26px 22px}
+  .nav{position:sticky;bottom:0;background:var(--paper);padding:10px 0 calc(14px + env(safe-area-inset-bottom, 0px))}
+  .navbtn{padding:9px 16px}
+  .navbtn .lbl{display:none}
+  .top3{gap:6px}.top3 div{padding:8px}.top3 .v{font-size:18px}.top3 .n{font-size:12px}
+  .art.chart{order:2}
+  .stat .v{font-size:21px}
+  .brand{display:none}
+}
+</style>
+<div class="app">
+  <div class="topbar">
+    <div class="brand">一顆種子的十年 · 台灣農業 2015–2024</div>
+    <div class="chap" id="chap"></div>
+    <button class="tocbtn" id="tocbtn" aria-haspopup="dialog">目錄</button>
+  </div>
+  <div class="book"><div class="page" id="page" aria-live="polite"></div></div>
+  <div class="nav">
+    <button class="navbtn prev" id="prev" aria-label="上一頁">‹ <span class="lbl">上一頁</span></button>
+    <div class="prog" id="prog"></div>
+    <span class="pno" id="pno"></span>
+    <button class="navbtn" id="next" aria-label="下一頁"><span class="lbl">下一頁</span> ›</button>
+  </div>
+</div>
+<div class="toc" id="toc" role="dialog" aria-label="目錄"><div class="card"><h3>目錄</h3><ol id="toclist"></ol></div></div>
+
+<script>
+(function(){
+'use strict';
+/* ================= DATA（與原始研究網頁相同） ================= */
+const Y=[2015,2016,2017,2018,2019,2020,2021,2022,2023,2024];
+const D={
+  totalGDP:[170550.8,175552.68,180123.87,184200.39,189740.97,200237.52,217732.91,228204.3,235967.34,255928.54],
+  agNom:[298855,327502,329722,314315,320356,317009,315742,321363,351387,373949],
+  agReal:[326712,295177,320422,335677,333453,329380,315742,302351,299756,296770],
+  defl:[91.47,110.95,102.9,93.64,96.07,96.24,100,106.29,117.22,126.01],
+  agShare:[1.7523,1.8655,1.8305,1.7064,1.6884,1.5832,1.4501,1.4082,1.4889,1.4615],
+  shA:[1.76,1.87,1.83,1.7,1.7,1.6,1.45,1.41,1.51,1.46],
+  shI:[36.29,36.87,37.23,37.12,36.63,39.01,40.78,39.55,38.56,40.4],
+  shS:[61.95,61.27,60.94,61.18,61.67,59.39,57.77,59.04,59.93,58.14],
+  r2:[12.51,13.2,13.86,14.56,15.28,16.07,16.85,17.56,18.35,19.18],
+  empAll:[1119.8,1126.7,1135.2,1143.4,1150.0,1150.4,1144.7,1141.8,1152.8,1159.5],
+  empAg:[55.5,55.7,55.65,56.1,55.9,54.8,54.2,53.0,50.9,49.4],
+  m:[[71,77,182,73],[78,77,176,73],[75,78,178,75],[72,79,185,79],[77,79,189,75],[72,72,182,80],[69,70,174,80],[63,68,162,81],[59,63,159,78],[56,58,152,78]],
+  f:[[25,28,74,23],[28,31,74,21],[27,32,70,22],[26,32,66,23],[24,28,65,23],[24,28,66,24],[22,32,66,29],[21,31,69,32],[22,32,63,31],[20,36,61,32]],
+};
+const CROPS=[
+  {n:'芒果（愛文）',c:'水果',v:[57.59,100.17,55.19,49.62,50.27,45.34,50.8,81.56,58.52,72.55]},
+  {n:'荔枝（玉荷包）',c:'水果',v:[66.45,149.79,178.53,88.45,194.75,96.35,97.85,188.77,90.67,169.19]},
+  {n:'巨峰葡萄',c:'水果',v:[65.86,79.17,71.72,64.48,78.5,93.74,83.11,86.57,81.17,87.78]},
+  {n:'鳳梨（17號）',c:'水果',v:[23.24,23.93,23.55,21.32,20.53,20.47,22.13,23.02,22.92,26.09]},
+  {n:'青香蕉（內銷）',c:'水果',v:[30.63,37.92,34.61,20.62,21.37,17.07,22.02,23.85,24.73,37.39]},
+  {n:'檸檬',c:'水果',v:[34.35,27.36,41.18,30.87,22.18,22.12,30.75,36.9,33.54,42.39]},
+  {n:'小白菜',c:'蔬菜',v:[25.91,26.0,19.7,20.62,22.04,21.1,20.0,22.86,22.6,28.13]},
+  {n:'洋蔥（內銷）',c:'蔬菜',v:[15.69,18.2,16.73,11.52,16.06,13.51,14.89,19.77,19.41,11.54]},
+  {n:'小番茄（聖女）',c:'蔬菜',v:[57.29,73.86,56.26,43.05,46.77,44.42,58.72,54.24,68.32,66.34]},
+  {n:'甘藍',c:'蔬菜',v:[18.0,21.82,13.96,13.02,17.18,17.17,16.89,19.71,17.34,20.85]},
+  {n:'青蔥',c:'蔬菜',v:[48.94,54.48,50.41,31.71,56.92,43.3,62.0,54.64,57.55,81.88]},
+  {n:'甘藷',c:'雜糧',v:[16.36,18.08,16.72,13.23,15.11,15.33,16.01,13.38,21.15,21.95]},
+  {n:'紅豆（中等）',c:'雜糧',v:[63.82,83.77,78.51,64.37,63.89,63.85,65.23,76.36,64.01,93.01]},
+  {n:'落花生（帶殼）',c:'雜糧',v:[56.07,67.61,72.48,53.57,56.13,60.69,58.09,75.0,64.12,77.68]},
+];
+CROPS.forEach(x=>{
+  const m=x.v.reduce((a,b)=>a+b,0)/x.v.length;
+  x.cv=Math.sqrt(x.v.reduce((a,b)=>a+(b-m)*(b-m),0)/x.v.length)/m*100;
+  x.chg=(x.v[9]/x.v[0]-1)*100;
+  x.high=x.v[9]>=Math.max(...x.v);
+});
+// [更正後年份, 類別, 事件, 原表列年份, 更正說明]
+const EV=[
+ [2015,'氣候','超級聖嬰開始，台灣進入高溫與乾旱新常態'],
+ [2015,'政策','食安法全面大修，農產品檢驗標準大幅提升'],
+ [2015,'人口','農民平均年齡突破58歲，勞動力老化加劇'],
+ [2015,'科技','IoT智慧灌溉示範啟動'],
+ [2016,'氣候','梅姬颱風重創南部，強颱破壞力進入新周期'],
+ [2016,'政策','新南向政策啟動，農產出口市場重組'],
+ [2016,'人口','青農返鄉政策提升，農村創業潮起'],
+ [2016,'科技','無人機農業噴灑首次規模化使用'],
+ [2016,'氣候','霸王寒流重創作物，冬季極端低溫周期開始',2017,'霸王級寒流發生於 2016 年 1 月下旬。'],
+ [2017,'政策','公糧制度改革，稻米市場管理強化'],
+ [2017,'人口','農村人口外移加速，耕地利用下降'],
+ [2017,'科技','AI病蟲害辨識技術突破'],
+ [2018,'氣候','0823豪雨造成重大農損，極端降雨頻率上升'],
+ [2018,'政策','農業保險擴大，風險管理制度化'],
+ [2018,'人口','農業缺工正式浮上檯面，外籍工需求升高'],
+ [2018,'科技','智慧農業1.0完成示範'],
+ [2019,'氣候','春季乾旱提早出現，水資源競爭升溫'],
+ [2019,'政策','中美貿易戰改變農產全球供應鏈'],
+ [2019,'人口','15–64歲農業勞動力下降趨勢明確'],
+ [2019,'科技','AI作物影像辨識快速普及'],
+ [2020,'氣候','全台嚴重乾旱，嘉南停灌、稻作休耕'],
+ [2021,'政策','2050淨零排放政策啟動，農業碳盤查開始',2020,'政府於 2021 年 4 月宣示 2050 淨零排放目標。'],
+ [2020,'人口','COVID導致外籍農工短缺，採收缺工加劇'],
+ [2020,'科技','智慧溫室與自動化環控快速成長'],
+ [2021,'氣候','56年最大乾旱，農業受水資源壓縮'],
+ [2021,'政策','萊豬進口議題促使檢驗與標示升級'],
+ [2024,'人口','農業人口跌破50萬，供給端萎縮確立',2021,'依本研究的農業就業人口資料，2021 年仍有 54.2 萬人，2024 年才降至 49.4 萬人。'],
+ [2021,'科技','ESG與碳盤查正式進入農業'],
+ [2022,'氣候','台灣暖化速度達全球2倍，適種區位開始變動'],
+ [2022,'政策','智慧農業2.0正式啟動'],
+ [2022,'人口','65歲以上人口突破400萬，老化更嚴重'],
+ [2022,'科技','農業自動化設備大幅普及'],
+ [2023,'氣候','海葵颱風重創香蕉木瓜，強颱再次回歸'],
+ [2023,'政策','缺蛋危機促使政府啟動進口蛋與補助'],
+ [2023,'人口','青年外移加速，農地閒置上升'],
+ [2023,'科技','智慧蛋雞場溫控與分級全面普及'],
+ [2024,'氣候','全球最高溫年，畜牧熱害成重大議題'],
+ [2023,'政策','農委會升格為農業部',2024,'農業部於 2023 年 8 月 1 日正式成立。'],
+ [2024,'人口','農業接班斷層危機正式浮現'],
+ [2024,'科技','基因編輯作物政策鬆綁討論、植物工廠商業化'],
+].map((e,id)=>({id,y:e[0],c:e[1],t:e[2],orig:e[3]||null,fix:e[4]||null}));
+const EVC=['氣候','政策','人口','科技'];
+EV.sort((a,b)=>a.y-b.y||EVC.indexOf(a.c)-EVC.indexOf(b.c)||a.id-b.id);
+
+/* ================= HELPERS ================= */
+const $=s=>document.querySelector(s);
+const nf=(v,d=0)=>Number(v).toLocaleString('zh-TW',{minimumFractionDigits:d,maximumFractionDigits:d});
+const pct=(v,d=0)=>(v>0?'+':v<0?'−':'±')+nf(Math.abs(v),d)+'%';
+const C={blue:'#4A7699',terra:'#C2694A',plum:'#8B6FA8',gray:'#C9C0B4',ink:'#3E3A36',ink2:'#6B655E',muted:'#8F877E',grid:'#ECE5DB',axis:'#D6CDC1',page:'#FBF8F3',
+  sage:'#B7C4A8',sage2:'#8FA67F',pink:'#DDBDB2',sky:'#D5DFE4',sand:'#E8DCC8',mustard:'#D9C38F',soil:'#A68A6D',soil2:'#C9B59B',cream:'#F7F1E6'};
+const agYoung=D.m.map((m,i)=>m[0]+D.f[i][0]);
+const ag65=D.m.map((m,i)=>m[3]+D.f[i][3]);
+const agTot=D.m.map((m,i)=>m.reduce((a,b)=>a+b)+D.f[i].reduce((a,b)=>a+b));
+const pwAg=D.agNom.map((v,i)=>v/D.empAg[i]/100), pwAll=D.totalGDP.map((v,i)=>v/D.empAll[i]);
+const idx=(a,b)=>a.map(v=>v/a[b]*100);
+function deviation(crop,y){
+  const i=Y.indexOf(y); const nb=[];
+  for(let j=i-2;j<=i+2;j++) if(j!==i&&j>=0&&j<10) nb.push(crop.v[j]);
+  const avg=nb.reduce((a,b)=>a+b,0)/nb.length;
+  return {avg,val:crop.v[i],dev:(crop.v[i]-avg)/avg*100};
+}
+
+/* ================= 小籽 ================= */
+// stage 0 種子 → 4 開花；mood: happy / worried / wow / brave / think
+function seed(x,y,s=1,stage=0,mood='happy'){
+  const leaf=(cx,cy,rx,ry,rot,col)=>`<ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}" transform="rotate(${rot} ${cx} ${cy})" fill="${col}"/>`;
+  let top='';
+  const H=[0,14,26,38,46][stage];
+  if(stage>0){
+    top+=`<path d="M0 -30 C 2 ${-30-H*.4}, -2 ${-30-H*.7}, 0 ${-30-H}" stroke="${C.sage2}" stroke-width="3.2" fill="none" stroke-linecap="round"/>`;
+    const k=[0,.8,1.1,1.25,1.3][stage];
+    top+=leaf(-11*k,-30-H+2,11*k,5.5*k,-28,C.sage2)+leaf(11*k,-30-H+2,11*k,5.5*k,28,'#A3B793');
+    if(stage>=3) top+=leaf(-9,-30-H*.45,9,4.5,-22,'#A3B793')+leaf(9,-30-H*.5,9,4.5,22,C.sage2);
+    if(stage>=4){
+      const fy=-30-H-6;
+      top+=[0,72,144,216,288].map(a=>`<ellipse cx="${Math.cos(a*Math.PI/180)*6}" cy="${fy+Math.sin(a*Math.PI/180)*6}" rx="5" ry="5" fill="${C.pink}"/>`).join('')+`<circle cx="0" cy="${fy}" r="3.6" fill="${C.mustard}"/>`;
+    }
+  }
+  const eyes={happy:`<path d="M-12 -4 q3 -4 6 0 M6 -4 q3 -4 6 0" stroke="${C.ink}" stroke-width="2.2" fill="none" stroke-linecap="round"/>`,
+    worried:`<circle cx="-9" cy="-3" r="2.6" fill="${C.ink}"/><circle cx="9" cy="-3" r="2.6" fill="${C.ink}"/><path d="M-14 -11 l7 2 M14 -11 l-7 2" stroke="${C.ink}" stroke-width="1.8" stroke-linecap="round"/>`,
+    wow:`<circle cx="-9" cy="-4" r="3.4" fill="${C.ink}"/><circle cx="9" cy="-4" r="3.4" fill="${C.ink}"/><circle cx="-8" cy="-5" r="1" fill="#fff"/><circle cx="10" cy="-5" r="1" fill="#fff"/>`,
+    brave:`<circle cx="-9" cy="-3" r="2.8" fill="${C.ink}"/><circle cx="9" cy="-3" r="2.8" fill="${C.ink}"/><path d="M-14 -10 l7 -2 M14 -10 l-7 -2" stroke="${C.ink}" stroke-width="1.8" stroke-linecap="round"/>`,
+    think:`<circle cx="-9" cy="-3" r="2.6" fill="${C.ink}"/><circle cx="9" cy="-4" r="2.6" fill="${C.ink}"/><path d="M4 -11 l9 -1" stroke="${C.ink}" stroke-width="1.8" stroke-linecap="round"/>`}[mood];
+  const mouth={happy:`<path d="M-6 7 Q0 13 6 7" stroke="${C.ink}" stroke-width="2.2" fill="none" stroke-linecap="round"/>`,
+    worried:`<path d="M-6 11 Q0 6 6 11" stroke="${C.ink}" stroke-width="2.2" fill="none" stroke-linecap="round"/>`,
+    wow:`<ellipse cx="0" cy="9" rx="3.4" ry="4.2" fill="${C.ink}"/>`,
+    brave:`<path d="M-6 8 L6 8" stroke="${C.ink}" stroke-width="2.2" stroke-linecap="round"/>`,
+    think:`<path d="M-4 9 Q2 7 6 10" stroke="${C.ink}" stroke-width="2.2" fill="none" stroke-linecap="round"/>`}[mood];
+  return `<g transform="translate(${x} ${y}) scale(${s})">${top}
+    <ellipse cx="0" cy="2" rx="25" ry="31" fill="#B08A68"/>
+    <ellipse cx="-8" cy="-10" rx="8" ry="12" fill="#C4A285" opacity=".7"/>
+    <ellipse cx="-15" cy="6" rx="4.5" ry="3" fill="${C.pink}" opacity=".9"/><ellipse cx="15" cy="6" rx="4.5" ry="3" fill="${C.pink}" opacity=".9"/>
+    ${eyes}${mouth}</g>`;
+}
+const bubble=(text,stage,mood)=>`<div class="bubble"><svg viewBox="-30 -80 60 115" aria-hidden="true">${seed(0,0,1,stage,mood)}</svg><div class="say">${text}</div></div>`;
+const scene=(inner,vb='0 0 520 520')=>`<svg class="scene" viewBox="${vb}" role="img" preserveAspectRatio="xMidYMid meet">${inner}</svg>`;
+const ground=(y=400,col=C.soil2)=>`<path d="M0 ${y} Q130 ${y-14} 260 ${y} T520 ${y} V520 H0Z" fill="${col}"/>`;
+const hills=()=>`<path d="M0 340 Q90 270 190 320 T380 300 T520 310 V420 H0Z" fill="${C.sage}" opacity=".75"/><path d="M0 370 Q140 320 280 360 T520 350 V430 H0Z" fill="#A9B999" opacity=".7"/>`;
+const sun=(x,y,r=46)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="#EBD8B0"/><circle cx="${x}" cy="${y}" r="${r*.68}" fill="#E8CC96"/>`;
+const cloud=(x,y,s=1,col='#fff')=>`<g transform="translate(${x} ${y}) scale(${s})" fill="${col}"><ellipse cx="0" cy="0" rx="34" ry="16"/><ellipse cx="-20" cy="4" rx="22" ry="12"/><ellipse cx="22" cy="5" rx="24" ry="12"/><ellipse cx="4" cy="-10" rx="20" ry="14"/></g>`;
+const lbl=(x,y,t,size=15,col=C.ink,w=700,anchor='middle')=>`<text x="${x}" y="${y}" font-size="${size}" fill="${col}" font-weight="${w}" text-anchor="${anchor}" font-family="Noto Sans TC, sans-serif">${t}</text>`;
+const person=(x,y,col,ghost)=>ghost?`<g transform="translate(${x} ${y})" fill="none" stroke="${C.gray}" stroke-width="1.5" stroke-dasharray="3 2"><circle cx="0" cy="-9" r="5.5"/><path d="M-8 9 v-6 a8 8 0 0 1 16 0 v6z"/></g>`
+  :`<g transform="translate(${x} ${y})" fill="${col}"><circle cx="0" cy="-9" r="5.5"/><path d="M-8 9 v-6 a8 8 0 0 1 16 0 v6z"/></g>`;
+
+/* ================= LINE CHART ================= */
+function lineChart(box,o){
+  const W=box.clientWidth||520, narrow=W<460;
+  const H=o.h||Math.max(240,Math.min(400,W*.66));
+  const m={l:46,r:o.noEnd?16:(narrow?60:92),t:14,b:28};
+  const iw=W-m.l-m.r, ih=H-m.t-m.b;
+  const xs=i=>m.l+iw*i/(Y.length-1);
+  const ys=v=>m.t+ih*(1-(v-o.min)/(o.max-o.min));
+  let g='';
+  if(o.band){const a=Math.max(0,o.band[0]),b=Math.min(9,o.band[1]);
+    g+=`<rect x="${xs(a)-(a>0?iw/18:0)}" y="${m.t}" width="${xs(b)-xs(a)+(a>0?iw/18:0)+(b<9?iw/18:0)}" height="${ih}" fill="${C.cream}"/>`;
+    g+=`<line x1="${xs(o.band[2])}" x2="${xs(o.band[2])}" y1="${m.t}" y2="${m.t+ih}" stroke="${C.terra}" stroke-width="1" stroke-dasharray="3 3"/>`;}
+  for(let v=o.min;v<=o.max+1e-9;v+=o.step){
+    g+=`<line x1="${m.l}" x2="${m.l+iw}" y1="${ys(v)}" y2="${ys(v)}" stroke="${v===o.base?C.axis:C.grid}" stroke-width="1"/>`;
+    g+=lbl(m.l-8,ys(v)+4,o.yfmt?o.yfmt(v):nf(v),11,C.muted,400,'end');
+  }
+  Y.forEach((y,i)=>{if(!narrow||i%3===0||i===9)g+=lbl(xs(i),H-8,y,11,C.muted,400)});
+  const ends=[];
+  o.series.forEach(s=>{
+    const d=s.data.map((v,i)=>`${i?'L':'M'}${xs(i).toFixed(1)} ${ys(v).toFixed(1)}`).join('');
+    g+=`<path d="${d}" fill="none" stroke="${s.color}" stroke-width="${s.w||2}" stroke-linejoin="round" stroke-linecap="round" ${s.dash?`stroke-dasharray="${s.dash}"`:''}/>`;
+    if(!s.faint) s.data.forEach((v,i)=>g+=`<circle cx="${xs(i)}" cy="${ys(v)}" r="4" fill="${s.color}" stroke="${C.page}" stroke-width="2"/>`);
+    if(!s.faint&&!o.noEnd) ends.push({y:ys(s.data[9]),t:s.short||s.name,x:xs(9)});
+  });
+  ends.sort((a,b)=>a.y-b.y);
+  for(let k=1;k<ends.length;k++) if(ends[k].y-ends[k-1].y<15) ends[k].y=ends[k-1].y+15;
+  ends.forEach(e=>g+=lbl(e.x+9,e.y+4,e.t,12,C.ink2,500,'start'));
+  (o.notes||[]).forEach(n=>g+=n(xs,ys));
+  g+=`<line id="xh" x1="0" x2="0" y1="${m.t}" y2="${m.t+ih}" stroke="${C.axis}" stroke-width="1" opacity="0"/>`;
+  g+=`<rect x="${m.l-10}" y="0" width="${iw+20}" height="${H}" fill="transparent" class="hit"/>`;
+  box.innerHTML=`<svg viewBox="0 0 ${W} ${H}" height="${H}" role="img" aria-label="${o.aria||''}">${g}</svg><div class="tip"></div>`;
+  const svg=box.querySelector('svg'),tip=box.querySelector('.tip'),xh=svg.querySelector('#xh');
+  const move=ev=>{
+    const r=svg.getBoundingClientRect(); const px=(ev.touches?ev.touches[0].clientX:ev.clientX)-r.left;
+    const i=Math.max(0,Math.min(9,Math.round((px*W/r.width-m.l)/iw*9)));
+    xh.setAttribute('x1',xs(i));xh.setAttribute('x2',xs(i));xh.setAttribute('opacity',1);
+    const list=o.series.filter(s=>!s.faint||o.tipAll).slice().sort((a,b)=>b.data[i]-a.data[i]);
+    tip.innerHTML=`<b>${Y[i]} 年</b><br>`+list.map(s=>`<span class="sw" style="background:${s.color}"></span>${s.name}　<b>${o.tfmt?o.tfmt(s,i):nf(s.data[i],1)}</b>`).join('<br>');
+    tip.style.opacity=1;
+    const tx=xs(i)*r.width/W; const tw=tip.offsetWidth;
+    tip.style.left=Math.max(0,Math.min(r.width-tw,tx+14>r.width-tw?tx-tw-14:tx+14))+'px';
+    tip.style.top='10px';
+  };
+  const hide=()=>{tip.style.opacity=0;xh.setAttribute('opacity',0)};
+  svg.addEventListener('mousemove',move);svg.addEventListener('touchstart',move,{passive:true});svg.addEventListener('touchmove',move,{passive:true});
+  svg.addEventListener('mouseleave',hide);
+}
+function dataTable(head,rows){
+  return `<details class="data"><summary>查看數據</summary><div class="tablewrap"><table><thead><tr>${head.map(h=>`<th>${h}</th>`).join('')}</tr></thead><tbody>${rows.map(r=>`<tr>${r.map(c=>`<td>${c}</td>`).join('')}</tr>`).join('')}</tbody></table></div></details>`;
+}
+
+/* ================= PAGES ================= */
+const CH=['序章','第一章　十年奮鬥','第二章　轉型下的田地','第三章　最後的農夫','第四章　看天吃飯','第五章　風暴與韌性','終章','事件探索室','書末附錄'];
+const P=[];
+
+// 0 封面
+P.push({ch:0,toc:'封面',art:()=>scene(`
+  <rect width="520" height="520" fill="${C.sky}" opacity=".55"/>${sun(390,130,62)}${cloud(120,120,1.1)}${cloud(300,70,.7)}
+  ${hills()}${ground(410)}
+  ${[0,1,2,3,4].map(k=>`<path d="M${40+k*30} 520 Q${150+k*26} 450 ${260} 430" stroke="${C.soil}" stroke-width="2" fill="none" opacity=".35"/><path d="M${480-k*30} 520 Q${370-k*26} 450 260 430" stroke="${C.soil}" stroke-width="2" fill="none" opacity=".35"/>`).join('')}
+  <ellipse cx="260" cy="452" rx="58" ry="10" fill="${C.soil}" opacity=".35"/>
+  ${seed(260,410,1.6,1,'happy')}`),
+ html:()=>`<div class="kicker">台灣農業 2015–2024</div>
+  <h1>一顆種子的十年</h1>
+  <p style="font-size:18px;color:var(--ink)">2015 年，一顆小種子被埋進台灣南部的田裡。</p>
+  <p>接下來的十年，它會一點一點長大。它會看見農產值在帳面上變多、田裡的人越來越少、市場價格像雲霄飛車，也會遇上一場又一場颱風和乾旱。</p>
+  <p>這是它的故事，也是台灣農業這十年的故事。</p>
+  <p style="margin-top:20px"><button class="navbtn" data-go="1">翻開第一頁 ›</button></p>
+  <div class="note">按 ← → 鍵、點下方按鈕，或在手機上左右滑動，都可以翻頁。</div>`});
+
+// 1 序章
+P.push({ch:0,toc:'我是小籽',art:()=>scene(`
+  <rect width="520" height="520" fill="${C.sky}" opacity=".4"/>${sun(90,100,40)}${cloud(380,110,.9)}
+  ${hills()}
+  <g transform="translate(330 250)"><rect x="0" y="40" width="110" height="80" fill="${C.cream}"/><path d="M-12 46 L55 -6 L122 46Z" fill="${C.terra}" opacity=".8"/><rect x="42" y="74" width="26" height="46" fill="${C.soil}"/><rect x="12" y="60" width="20" height="18" fill="${C.sky}"/><rect x="80" y="60" width="20" height="18" fill="${C.sky}"/></g>
+  ${ground(400)}
+  ${seed(170,420,1.5,0,'happy')}
+  <g transform="translate(240 330)"><rect x="0" y="0" width="170" height="44" rx="14" fill="#fff"/><path d="M14 44 l-12 14 l26 -14z" fill="#fff"/>${lbl(85,28,'你好，我是小籽！',16,C.ink,500)}</g>`),
+ html:()=>`<div class="kicker">序章</div><h2>我是小籽</h2>
+  <p>我是一顆種子，名字叫<strong>小籽</strong>。我住的這塊田，屬於台灣的「第一級產業」，也就是農、林、漁、牧業。</p>
+  <p>這本書記錄了我在田裡的十年。我會帶你看五件事：</p>
+  <div class="chips">${[['一','錢：田裡賺的錢',2],['二','地位：農業在台灣經濟裡的位置',5],['三','人：誰在種田',7],['四','價格：市場的雲霄飛車',10],['五','天氣：颱風與乾旱',12]].map(c=>`<button class="chip" data-go="${c[2]}">${c[0]}・${c[1]}</button>`).join('')}</div>
+  ${bubble('每一章我都會長大一點。看到最後，你就知道我長成什麼樣子了。',0,'happy')}
+  <div class="note">本書數字來自行政院主計總處與研究提供的資料，完整出處請見書末附錄。</div>`});
+
+// 2 Ch1-1 名目
+P.push({ch:1,toc:'帳面上，我們賺得更多了',art:()=>{
+  const bag=(x,y,s,c,top,val)=>`<g transform="translate(${x} ${y}) scale(${s})"><path d="M-46 -40 Q-70 30 -40 52 H40 Q70 30 46 -40Z" fill="${c}"/><path d="M-30 -42 L-18 -62 H18 L30 -42Z" fill="${c}"/><rect x="-32" y="-48" width="64" height="9" rx="4" fill="${C.soil}"/>${lbl(0,20,'$',40,'#fff',700)}</g>${lbl(x,y+52*s+28,top,15,C.muted,500)}${lbl(x,y+52*s+54,val,22,C.ink,700)}`;
+  return scene(`<rect width="520" height="520" fill="${C.cream}"/>${ground(440,C.sand)}
+   ${bag(150,300,1.2,C.mustard,'2015 年','2,989 億元')}${bag(360,280,1.2*Math.sqrt(D.agNom[9]/D.agNom[0]),'#CFAF6E','2024 年','3,739 億元')}
+   <path d="M228 200 Q255 170 282 200" stroke="${C.terra}" stroke-width="2.5" fill="none" marker-end="url(#ar)"/>
+   <defs><marker id="ar" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10z" fill="${C.terra}"/></marker></defs>
+   ${lbl(255,160,'+25%',22,C.terra,700)}
+   ${seed(80,120,1,1,'happy')}`);},
+ html:()=>`<div class="kicker">第一章　十年奮鬥・1／3</div><h2>帳面上，我們賺得更多了</h2>
+  <p>把台灣所有田裡、山上、海裡、牧場一年生產的東西，<strong>照當年的市場價格</strong>加起來，就是農業的<strong>名目 GDP</strong>。</p>
+  <div class="stat"><div><div class="l">2015 年</div><div class="v">2,989 億</div></div><div><div class="l">2024 年</div><div class="v">3,739 億</div></div><div><div class="l">十年變化</div><div class="v" style="color:var(--terra)">+25%</div></div></div>
+  <p>錢袋變大了四分之一。看起來，台灣農業這十年好像越做越好。</p>
+  ${bubble('哇，我們的錢袋變大了！⋯⋯不過，袋子裡裝的真的是更多的菜和水果嗎？',1,'happy')}`});
+
+// 3 Ch1-2 實質
+P.push({ch:1,toc:'可是，籃子裡的東西變少了',art:()=>{
+  const basket=(x,y,n,label,val,tag)=>{
+    let f='';const cols=[C.terra,C.mustard,C.sage2,C.pink,'#E0A47F'];
+    for(let k=0;k<n;k++){const row=Math.floor(k/4),col=k%4;f+=`<circle cx="${x-42+col*28+(row%2)*12}" cy="${y-14-row*22}" r="14" fill="${cols[k%5]}"/>`;}
+    return `${f}<path d="M${x-72} ${y-10} H${x+72} L${x+56} ${y+48} H${x-56}Z" fill="${C.soil}"/><path d="M${x-66} ${y+8} H${x+66} M${x-61} ${y+26} H${x+61}" stroke="#8E7359" stroke-width="2"/>
+      ${lbl(x,y+84,label,15,C.muted,500)}${lbl(x,y+110,val,22,C.ink,700)}${tag||''}`;};
+  return scene(`<rect width="520" height="520" fill="${C.cream}"/>${ground(440,C.sand)}
+   ${basket(140,300,11,'2015 年','3,267 億元')}
+   ${basket(380,300,10,'2024 年','2,968 億元',`<g transform="translate(440 170) rotate(12)"><rect x="-44" y="-20" width="88" height="40" rx="8" fill="#fff" stroke="${C.terra}" stroke-width="2"/>${lbl(0,7,'物價 +38%',15,C.terra,700)}</g>`)}
+   ${lbl(260,150,'−9.2%',22,C.blue,700)}
+   ${seed(260,240,1,1,'worried')}`);},
+ html:()=>`<div class="kicker">第一章　十年奮鬥・2／3</div><h2>可是，籃子裡的東西其實變少了</h2>
+  <p>如果把物價上漲的部分拿掉，一律用<strong>同一年的價格</strong>來算，得到的是<strong>實質 GDP</strong>，它反映的是真正生產了「多少東西」。</p>
+  <div class="stat"><div><div class="l">實質 GDP 2015 → 2024</div><div class="v" style="color:var(--blue)">−9.2%</div></div><div><div class="l">農產物價（平減指數）</div><div class="v" style="color:var(--terra)">+38%</div></div></div>
+  <div class="term"><b>小辭典</b>　名目 GDP ＝ 實質 GDP × 平減指數 ÷ 100<br>平減指數就是「物價有多貴」的尺。它漲了 38%，所以就算產量變少，帳面上的錢還是變多了。</div>
+  <p>也就是說，這十年農業的「成長」幾乎全部來自<strong>價格上漲</strong>，而不是產量增加。</p>
+  ${bubble('原來錢袋變大，是因為每一顆果子變貴了，籃子裡的果子其實變少了。',1,'worried')}`});
+
+// 4 Ch1-3 chart
+P.push({ch:1,toc:'兩條線分道揚鑣',chart:true,
+ art:()=>`<div class="ctitle">農業產值：名目 vs 實質</div><div class="csub">億元・實質值以 2021 年價格計算・游標移到圖上看每年數字</div><div class="cbox" id="cA"></div>
+  ${dataTable(['年','名目（億元）','實質（億元）','平減指數'],Y.map((y,i)=>[y,nf(D.agNom[i]/100),nf(D.agReal[i]/100),nf(D.defl[i],1)]))}`,
+ draw:()=>lineChart($('#cA'),{min:2800,max:3800,step:200,aria:'農業名目與實質產值折線圖',
+   series:[{name:'名目產值（含物價）',short:'名目',data:D.agNom.map(v=>v/100),color:C.terra},{name:'實質產值（真正產量）',short:'實質',data:D.agReal.map(v=>v/100),color:C.blue}],
+   tfmt:(s,i)=>nf(s.data[i])+' 億元',
+   notes:[(xs,ys)=>`<circle cx="${xs(3)}" cy="${ys(D.agReal[3]/100)}" r="9" fill="none" stroke="${C.blue}" stroke-width="1.5"/>`+lbl(xs(3),ys(D.agReal[3]/100)-16,'2018 年最高點',11,C.ink2,500)]}),
+ html:()=>`<div class="kicker">第一章　十年奮鬥・3／3</div><h2>兩條線，分道揚鑣</h2>
+  <p>橘線是<span class="hl-t">名目產值</span>，藍線是<span class="hl-b">實質產值</span>。</p>
+  <p>2018 年以後，藍線<strong>連續六年往下走</strong>，代表農業真正的產量一年比一年少；橘線卻在 2023、2024 年往上衝，因為農產品變貴了。</p>
+  <p>兩條線中間的距離，就是「物價」。</p>
+  ${bubble('第一章的結論：帳面上是成長，田裡其實是在變小。',1,'think')}
+  <div class="note">兩條線在 2021 年交會，因為實質產值是用 2021 年的價格計算的。</div>`});
+
+// 5 Ch2-1 大餅
+P.push({ch:2,toc:'大餅變大了，我這一塊卻變薄',art:()=>{
+  const bar=(y,i,label)=>{
+    const x0=40,w=440;let x=x0;const segs=[[D.shS[i],C.gray,'服務業'],[D.shI[i],'#DCD3C6','工業'],[D.shA[i],C.terra,'農業']];
+    let s='';segs.forEach((g,k)=>{const sw=w*g[0]/100;s+=`<rect x="${x}" y="${y}" width="${Math.max(sw-(k<2?2:0),2)}" height="46" rx="${k===0?6:0}" fill="${g[1]}"/>`;if(sw>60)s+=lbl(x+sw/2,y+29,`${g[2]} ${nf(g[0],1)}%`,13,C.ink,500);x+=sw;});
+    return lbl(x0,y-10,label,14,C.muted,500,'start')+s+`<line x1="${x0+w-w*D.shA[i]/100}" y1="${y+46}" x2="${x0+w-w*D.shA[i]/100}" y2="${y+62}" stroke="${C.terra}" stroke-width="1.5"/>`+lbl(x0+w,y+76,`農業 ${nf(D.shA[i],2)}%`,13,C.terra,700,'end');};
+  return scene(`<rect width="520" height="520" fill="${C.cream}"/>
+   ${lbl(260,60,'台灣一年生產的總價值（GDP）分給誰？',16,C.ink,700)}
+   ${bar(120,0,'2015 年・全國 GDP 17.1 兆元')}${bar(250,9,'2024 年・全國 GDP 25.6 兆元')}
+   <circle cx="420" cy="440" r="48" fill="#fff" stroke="${C.ink2}" stroke-width="3"/><line x1="454" y1="474" x2="486" y2="506" stroke="${C.ink2}" stroke-width="7" stroke-linecap="round"/>
+   ${seed(420,450,.9,2,'worried')}
+   ${lbl(40,420,'放大鏡下，',14,C.ink2,500,'start')}${lbl(40,444,'才找得到農業那一小條',14,C.ink2,500,'start')}`);},
+ html:()=>`<div class="kicker">第二章　轉型下的田地・1／2</div><h2>大餅變大了，我這一塊卻變薄</h2>
+  <p>這十年，台灣整體經濟這塊大餅從 17.1 兆元長到 25.6 兆元，<strong>變大了 50%</strong>。農業只長了 25%，跟不上。</p>
+  <div class="stat"><div><div class="l">農業占全國 GDP</div><div class="v">1.75% → 1.46%</div></div><div><div class="l">工業占全國 GDP</div><div class="v">36.3% → 40.4%</div></div></div>
+  <p>如果把台灣經濟想成一條 100 公尺的跑道，農業只占<strong>不到 1.5 公尺</strong>。變大的部分，大多被工業（尤其是半導體等製造業）拿走了。</p>
+  ${bubble('我長高了一點，可是整個世界長得更快。',2,'worried')}
+  <div class="note">占比為名目值。兩份資料來源的占比在部分年份差 0.01 個百分點，詳見附錄。</div>`});
+
+// 6 Ch2-2 index chart
+P.push({ch:2,toc:'別人跑得比我快',chart:true,
+ art:()=>`<div class="ctitle">經濟放大了，農業卻原地踏步</div><div class="csub">指數，2015 年 = 100・實線為產值，虛線為就業人數</div><div class="cbox" id="cB"></div>
+  ${dataTable(['年','全國 GDP（億元）','農業 GDP（億元）','全國就業（萬人）','農業就業（萬人）'],Y.map((y,i)=>[y,nf(D.totalGDP[i]),nf(D.agNom[i]/100),nf(D.empAll[i],1),nf(D.empAg[i],1)]))}`,
+ draw:()=>{const raw={'全國 GDP':D.totalGDP.map(v=>nf(v)+' 億元'),'農業 GDP':D.agNom.map(v=>nf(v/100)+' 億元'),'全國就業':D.empAll.map(v=>nf(v,1)+' 萬人'),'農業就業':D.empAg.map(v=>nf(v,1)+' 萬人')};
+  lineChart($('#cB'),{min:80,max:160,step:20,base:100,aria:'全國與農業 GDP、就業人口指數',
+   series:[{name:'全國 GDP',data:idx(D.totalGDP,0),color:C.blue},{name:'農業 GDP',data:idx(D.agNom,0),color:C.terra},
+           {name:'全國就業',data:idx(D.empAll,0),color:C.blue,dash:'5 4'},{name:'農業就業',data:idx(D.empAg,0),color:C.terra,dash:'5 4'}],
+   tfmt:(s,i)=>`${nf(s.data[i],0)}（${raw[s.name][i]}）`});},
+ html:()=>`<div class="kicker">第二章　轉型下的田地・2／2</div><h2>別人跑得比我快</h2>
+  <p>把 2015 年都當成起跑線 100，看看十年後誰跑得最遠：</p>
+  <p><span class="hl-b">全國 GDP</span> 跑到 150；<span class="hl-t">農業 GDP</span> 只到 125，而且大部分還是靠物價撐起來的。</p>
+  <p>看虛線：全國的工作人數小幅增加，<span class="hl-t">農業就業人數</span>卻掉到 89，十年少了 11%。</p>
+  ${bubble('田變得安靜了。下一章，我想知道那些照顧田的人去哪裡了。',2,'think')}`});
+
+// 7 Ch3-1 people
+P.push({ch:3,toc:'照顧我的人越來越少',art:()=>{
+  let s='';const cols=8;
+  for(let k=0;k<56;k++){const r=Math.floor(k/cols),c=k%cols;s+=person(110+c*44,150+r*44,C.blue,k>=49);}
+  return scene(`<rect width="520" height="520" fill="${C.cream}"/>
+   ${lbl(260,70,'每個小人 ≈ 1 萬位農業工作者',15,C.ink2,500)}
+   ${lbl(260,100,'2015 年約 56 人 → 2024 年剩 49 人',17,C.ink,700)}
+   ${s}${lbl(110+5*44,150+6*44+38,'虛線：十年間離開的人',13,C.muted,400)}
+   ${seed(60,470,.9,3,'worried')}`);},
+ html:()=>`<div class="kicker">第三章　最後的農夫・1／3</div><h2>照顧我的人越來越少</h2>
+  <p>2015 年，台灣有 <span class="num">55.5 萬</span>人以農業為工作。到了 2024 年，只剩 <span class="num">49.4 萬</span>人，<strong>少了 6 萬多人</strong>，大約是一座小城鎮的人口。</p>
+  <p>同一段時間，全國的工作人數其實還多了 4 萬人。人沒有消失，只是越來越少人選擇留在田裡。</p>
+  ${bubble('以前每天都有人來看我，現在要等好久才有人經過。',3,'worried')}`});
+
+// 8 Ch3-2 pyramid
+P.push({ch:3,toc:'田裡的白頭髮變多了',chart:true,
+ art:()=>`<div class="ctitle">農業就業人口金字塔</div><div class="csub">千人・實心為 2024 年，虛線框為 2015 年・游標移到每一層看細節</div><div class="cbox" id="cP"></div>
+  ${dataTable(['年齡','男 2015','男 2024','女 2015','女 2024'],['39歲以下','40–49歲','50–64歲','65歲以上'].map((a,k)=>[a,D.m[0][k],D.m[9][k],D.f[0][k],D.f[9][k]]))}`,
+ draw:()=>{
+  const box=$('#cP'),W=box.clientWidth||520,H=Math.max(260,Math.min(360,W*.62)),mid=W/2,gap=54,max=200,bw=(W/2-gap/2-40);
+  const ages=['65歲以上','50–64歲','40–49歲','39歲以下'],ord=[3,2,1,0],rh=(H-40)/4;
+  let g=lbl(mid-gap/2-4,14,'男性',12,C.ink2,500,'end')+lbl(mid+gap/2+4,14,'女性',12,C.ink2,500,'start');
+  ord.forEach((k,r)=>{const y=26+r*rh,h=rh*.62;
+    const m24=D.m[9][k]/max*bw,m15=D.m[0][k]/max*bw,f24=D.f[9][k]/max*bw,f15=D.f[0][k]/max*bw;
+    g+=`<g class="row" data-k="${k}"><rect x="0" y="${y-4}" width="${W}" height="${rh}" fill="transparent"/>`;
+    g+=`<rect x="${mid-gap/2-m24}" y="${y}" width="${m24}" height="${h}" rx="4" fill="${C.blue}"/><rect x="${mid+gap/2}" y="${y}" width="${f24}" height="${h}" rx="4" fill="${C.terra}"/>`;
+    g+=`<rect x="${mid-gap/2-m15}" y="${y-3}" width="${m15}" height="${h+6}" rx="4" fill="none" stroke="${C.ink2}" stroke-dasharray="4 3"/><rect x="${mid+gap/2}" y="${y-3}" width="${f15}" height="${h+6}" rx="4" fill="none" stroke="${C.ink2}" stroke-dasharray="4 3"/>`;
+    g+=lbl(mid,y+h/2+4,ages[r].replace('歲',''),11,C.ink2,500);
+    g+=lbl(mid-gap/2-Math.max(m24,m15)-6,y+h/2+4,D.m[9][k],11,C.ink2,400,'end')+lbl(mid+gap/2+Math.max(f24,f15)+6,y+h/2+4,D.f[9][k],11,C.ink2,400,'start');
+    g+='</g>';});
+  box.innerHTML=`<svg viewBox="0 0 ${W} ${H}" height="${H}" role="img" aria-label="農業就業人口金字塔">${g}</svg><div class="tip"></div>`;
+  const tip=box.querySelector('.tip'),svg=box.querySelector('svg');
+  box.querySelectorAll('.row').forEach(rw=>{rw.addEventListener('mousemove',e=>{const k=+rw.dataset.k,r=svg.getBoundingClientRect();
+    const a=['39 歲以下','40–49 歲','50–64 歲','65 歲以上'][k];
+    tip.innerHTML=`<b>${a}</b><br><span class="sw" style="background:${C.blue}"></span>男性　${D.m[0][k]} → <b>${D.m[9][k]}</b> 千人<br><span class="sw" style="background:${C.terra}"></span>女性　${D.f[0][k]} → <b>${D.f[9][k]}</b> 千人<br>合計變化　<b>${pct(((D.m[9][k]+D.f[9][k])/(D.m[0][k]+D.f[0][k])-1)*100)}</b>`;
+    tip.style.opacity=1;tip.style.left=Math.min(r.width-tip.offsetWidth,e.clientX-r.left+14)+'px';tip.style.top=(e.clientY-r.top+14)+'px';});
+    rw.addEventListener('mouseleave',()=>tip.style.opacity=0);});
+ },
+ html:()=>`<div class="kicker">第三章　最後的農夫・2／3</div><h2>田裡的白頭髮變多了</h2>
+  <p>把農業工作者依年齡排成一座金字塔，最上面是長輩，最下面是年輕人。</p>
+  <div class="stat"><div><div class="l">39 歲以下</div><div class="v" style="color:var(--blue)">${pct((agYoung[9]/agYoung[0]-1)*100)}</div></div><div><div class="l">65 歲以上占比</div><div class="v" style="color:var(--terra)">${nf(ag65[0]/agTot[0]*100)}% → ${nf(ag65[9]/agTot[9]*100)}%</div></div></div>
+  <p>十年間，年輕農夫少了約五分之一；65 歲以上的人反而增加到 <span class="num">11 萬</span>人。現在每 <strong>5 位農業工作者，就有超過 1 位</strong>已經過了退休年齡。</p>
+  ${bubble('照顧我的爺爺奶奶還在努力，可是接下來誰會來接手呢？',3,'worried')}`});
+
+// 9 Ch3-3 productivity & aging
+P.push({ch:3,toc:'我很努力，但⋯⋯',art:()=>{
+  const stack=(x,n,col,label,val)=>{let s='';for(let k=0;k<n;k++)s+=`<ellipse cx="${x}" cy="${400-k*11}" rx="44" ry="11" fill="${col}" stroke="${C.page}" stroke-width="2"/>`;
+    return s+lbl(x,440,label,14,C.muted,500)+lbl(x,468,val,20,C.ink,700);};
+  const nA=Math.round(pwAg[9]/10),nT=Math.round(pwAll[9]/10);
+  return scene(`<rect width="520" height="520" fill="${C.cream}"/>${lbl(260,60,'2024 年，每位工作者一年創造的產值',15,C.ink2,500)}
+   ${stack(150,nA,C.mustard,'農業工作者',nf(pwAg[9])+' 萬元')}${stack(360,nT,'#CFAF6E','全國平均',nf(pwAll[9])+' 萬元')}
+   ${lbl(260,110,'大約只有三分之一',17,C.terra,700)}
+   ${seed(150,400-nA*11-48,.9,3,'brave')}`);},
+ html:()=>`<div class="kicker">第三章　最後的農夫・3／3</div><h2>我很努力，但⋯⋯</h2>
+  <p>把產值平分給每一位工作者：2024 年，一位農業工作者一年創造約 <span class="num">${nf(pwAg[9])} 萬元</span>，全國平均卻是 <span class="num">${nf(pwAll[9])} 萬元</span>。</p>
+  <p>這個「三分之一」的差距，十年來<strong>幾乎沒有改變</strong>。對年輕人來說，留在田裡並不是一個輕鬆的選擇。</p>
+  <div class="term"><b>背景：整個台灣都在變老</b><br>2018 年，65 歲以上人口超過 14%，台灣進入「高齡社會」。到了 2024 年已達 <b>${nf(D.r2[9],1)}%</b>，離「超高齡社會」（20%）只差一步。可以接班的人，只會越來越少。</div>
+  ${bubble('就算這樣，我還是要好好長大！',3,'brave')}`});
+
+// 10 Ch4-1 crops grid
+P.push({ch:4,toc:'市場是一座雲霄飛車',chart:true,
+ art:()=>{let h='<div class="ctitle">14 種作物，2024 年比 2015 年貴了多少？</div><div class="csub">每公斤年平均價格・小折線是十年走勢・黃色標籤：2024 年創十年新高</div><div class="crops">';
+  ['水果','蔬菜','雜糧'].forEach(c=>{h+=`<div class="grp">${c}</div>`;CROPS.filter(x=>x.c===c).forEach(x=>{
+    const mn=Math.min(...x.v),mx=Math.max(...x.v),pts=x.v.map((v,i)=>`${(i/9*100).toFixed(1)},${(32-(v-mn)/(mx-mn)*28).toFixed(1)}`).join(' ');
+    const col=x.chg>=0?C.terra:C.blue;
+    h+=`<div class="crop" title="${x.n}：${nf(x.v[0],1)} → ${nf(x.v[9],1)} 元/公斤">${x.high?'<span class="tag">新高</span>':''}<div class="n">${x.n}</div><div class="c ${x.chg>=0?'up':'dn'}">${pct(x.chg)}</div>
+      <svg viewBox="-3 0 106 36" preserveAspectRatio="none"><polyline points="${pts}" fill="none" stroke="${col}" stroke-width="1.8" vector-effect="non-scaling-stroke"/></svg></div>`;});});
+  return h+'</div>'+dataTable(['作物',...Y],CROPS.map(x=>[x.n,...x.v.map(v=>nf(v,1))]));},
+ html:()=>{const up=CROPS.filter(x=>x.chg>0).length,hi=CROPS.filter(x=>x.high).length;
+  return `<div class="kicker">第四章　看天吃飯・1／2</div><h2>市場是一座雲霄飛車</h2>
+  <p>我和我的鄰居長大以後，會被送到批發市場。這十年，我們的價格怎麼變？</p>
+  <p>在 14 種作物裡，有 <span class="num">${up} 種</span>在 2024 年比 2015 年<strong>更貴</strong>，其中 <span class="num">${hi} 種</span>在 2024 年創下十年新高。</p>
+  <p>唯一變便宜的是<span class="hl-b">洋蔥</span>，跌了 26%。</p>
+  <p>但仔細看那些小折線：價格很少乖乖往上爬，大多是<strong>上上下下</strong>地走。</p>
+  ${bubble('下一頁，我介紹兩位個性完全相反的鄰居給你認識。',4,'wow')}`;}});
+
+// 11 Ch4-2 lychee vs pineapple
+P.push({ch:4,toc:'暴躁的荔枝，沉穩的鳳梨',chart:true,
+ art:()=>`<div class="ctitle">荔枝 vs 鳳梨：十年價格走勢</div><div class="csub">元／公斤・年平均批發價</div><div class="cbox" id="cL"></div>
+  ${dataTable(['年','荔枝（玉荷包）','鳳梨（17號）'],Y.map((y,i)=>[y,nf(CROPS[1].v[i],1),nf(CROPS[3].v[i],1)]))}`,
+ draw:()=>lineChart($('#cL'),{min:0,max:200,step:50,aria:'荔枝與鳳梨價格折線圖',
+   series:[{name:'荔枝（玉荷包）',short:'荔枝',data:CROPS[1].v,color:C.terra},{name:'鳳梨（17號）',short:'鳳梨',data:CROPS[3].v,color:C.blue}],
+   tfmt:(s,i)=>nf(s.data[i],1)+' 元'}),
+ html:()=>`<div class="kicker">第四章　看天吃飯・2／2</div><h2>暴躁的荔枝，沉穩的鳳梨</h2>
+  <p><span class="hl-t">玉荷包荔枝</span>是脾氣最大的一位：每公斤從 66 元跳到 195 元，又跌回 90 元，年年像在坐雲霄飛車。</p>
+  <p><span class="hl-b">17 號鳳梨</span>則非常沉穩，十年都在 20 到 26 元之間。</p>
+  <div class="stat"><div><div class="l">荔枝的波動度</div><div class="v" style="color:var(--terra)">${nf(CROPS[1].cv)}%</div></div><div><div class="l">鳳梨的波動度</div><div class="v" style="color:var(--blue)">${nf(CROPS[3].cv)}%</div></div></div>
+  <div class="term"><b>小辭典</b>　波動度（變異係數）＝ 價格的標準差 ÷ 平均價格。數字越大，價格越難預測。</div>
+  <p>價格大起大落，農夫很難規劃。而讓價格暴衝的，常常是天氣。</p>`});
+
+// 12 Ch5-1 timeline
+const climIcon=t=>{const s=`stroke="${C.ink2}" stroke-width="1.8" fill="none" stroke-linecap="round"`;
+  if(/颱風/.test(t))return `<svg viewBox="0 0 26 26"><path d="M13 13 m-3 0 a3 3 0 1 0 6 0 a3 3 0 1 0 -6 0 M13 4 a9 9 0 0 1 9 9 M13 22 a9 9 0 0 1 -9 -9" ${s}/></svg>`;
+  if(/寒流/.test(t))return `<svg viewBox="0 0 26 26"><path d="M13 3v20M4 8l18 10M22 8L4 18" ${s}/></svg>`;
+  if(/豪雨/.test(t))return `<svg viewBox="0 0 26 26"><path d="M7 4l-2 6M13 4l-2 6M19 4l-2 6M9 14l-2 6M15 14l-2 6M21 14l-2 6" ${s}/></svg>`;
+  if(/乾旱/.test(t))return `<svg viewBox="0 0 26 26"><path d="M3 18h20M6 18l3 -3 2 3 3 -4 2 4 4 -3" ${s}/><circle cx="13" cy="8" r="3.5" ${s}/></svg>`;
+  return `<svg viewBox="0 0 26 26"><path d="M13 4v12" ${s}/><circle cx="13" cy="19" r="3.5" ${s}/><path d="M17 7h3M17 11h3" ${s}/></svg>`;};
+P.push({ch:5,toc:'每一年，天空都會出題',chart:true,
+ art:()=>{const cl=EV.filter(e=>e.c==='氣候');let h='<div class="ctitle">十年的氣候大事</div><div class="csub">資料中列出的氣候事件（年份已更正）</div><ul class="tl">';
+  Y.forEach(y=>{const es=cl.filter(e=>e.y===y);if(!es.length)h+=`<li class="empty"><span class="ic"></span><span class="y">${y}</span><span class="t">資料中沒有列出氣候大事</span></li>`;
+   es.forEach(e=>h+=`<li><span class="ic">${climIcon(e.t)}</span><span class="y">${y}</span><span class="t">${e.t}</span></li>`);});
+  return h+'</ul>';},
+ html:()=>`<div class="kicker">第五章　風暴與韌性・1／2</div><h2>每一年，天空都會出題</h2>
+  <p>農夫常說，種田是「看天吃飯」。這十年裡，<strong>有九年</strong>都遇上了氣候大事：颱風、寒流、豪雨、乾旱和熱浪輪番而來。</p>
+  <p>2020、2021 年連續大旱，嘉南平原停灌休耕；2024 年是全球有紀錄以來最熱的一年。台灣暖化的速度，大約是全球平均的兩倍。</p>
+  ${bubble('我在田裡淋過暴雨，也渴過好幾個月。每一次，我都緊緊抓住土。',4,'brave')}`});
+
+// 13 Ch5-2 typhoon story
+P.push({ch:5,toc:'颱風來的那一年',art:()=>{
+  const rain=Array.from({length:26},(_,k)=>`<line x1="${30+k*19}" y1="${150+(k%4)*22}" x2="${20+k*19}" y2="${178+(k%4)*22}" stroke="${C.blue}" stroke-width="2" opacity=".45" stroke-linecap="round"/>`).join('');
+  const banana=`<g transform="translate(400 400) rotate(-16)"><rect x="-6" y="-150" width="12" height="150" rx="5" fill="#9DA77F"/>
+    <path d="M0 -150 Q-70 -170 -110 -120 Q-60 -140 0 -140Z" fill="${C.sage2}"/><path d="M0 -150 Q60 -200 120 -150 Q60 -160 0 -140Z" fill="#A3B793"/><path d="M0 -148 Q-20 -210 -60 -230 Q-20 -180 0 -140Z" fill="${C.sage2}"/></g>`;
+  return scene(`<rect width="520" height="520" fill="#DCE1E2"/>
+   ${cloud(130,90,1.6,'#B9C2C6')}${cloud(330,70,1.9,'#AEB8BD')}${cloud(470,110,1.2,'#B9C2C6')}
+   ${rain}<path d="M30 240 q40 -20 80 0 M60 270 q40 -20 80 0" stroke="#fff" stroke-width="3" fill="none" opacity=".8"/>
+   ${ground(410,C.soil2)}${banana}${seed(170,420,1.5,4,'wow')}`);},
+ html:()=>{const b=deviation(CROPS[4],2016),l=deviation(CROPS[1],2016);
+  return `<div class="kicker">第五章　風暴與韌性・2／2</div><h2>颱風來的那一年</h2>
+  <p>2016 年 1 月，霸王級寒流凍傷了全台作物；9 月，梅姬颱風又重創南部果園。</p>
+  <p>那一年，<span class="hl-t">香蕉</span>每公斤賣到 <span class="num">${nf(b.val,1)} 元</span>，比前後兩年的平均（${nf(b.avg,1)} 元）高了 <strong>${pct(b.dev)}</strong>；<span class="hl-t">荔枝</span>也高了 <strong>${pct(l.dev)}</strong>。</p>
+  <p>東西變少，價格就上漲。但對被吹倒整片果園的農夫來說，漲價補不回失去的收成。</p>
+  ${bubble('風雨過後，我還站著，而且開花了。',4,'wow')}
+  <div class="note">要提醒：價格在同一年變動，不代表事件就是唯一原因。供需、進口和通路也都會影響價格。</div>`;}});
+
+// 14 終章
+P.push({ch:6,toc:'下一個十年',art:()=>scene(`
+  <rect width="520" height="520" fill="${C.sky}" opacity=".5"/>${sun(260,330,90)}${cloud(100,110,1)}${cloud(420,150,.8)}
+  ${hills()}${ground(410)}
+  ${[90,140,380,430].map((x,k)=>seed(x,440,.55,k%2?1:2,'happy')).join('')}
+  ${seed(260,420,1.7,4,'happy')}`),
+ html:()=>`<div class="kicker">終章</div><h2>下一個十年</h2>
+  <p>十年過去，小籽從一顆種子長成了一株開花的植物。回頭看，它學到了五件事：</p>
+  <ul class="lessons"><li><i>錢</i><span>帳面上多賺了 <strong>25%</strong>，真正的產量卻少了 <strong>9%</strong>。</span></li>
+  <li><i>地</i><span>台灣經濟大了一半，農業的份量只剩 <strong>1.46%</strong>。</span></li>
+  <li><i>人</i><span>種田的人少了 <strong>11%</strong>，每 5 位就有 1 位超過 65 歲。</span></li>
+  <li><i>價</i><span>14 種作物有 13 種變貴，價格卻上上下下難以預測。</span></li>
+  <li><i>天</i><span>十年裡有九年遇上氣候大事。</span></li></ul>
+  <p>這是一個關於變小、變老、變貴的故事，也是一個在風雨裡<strong>仍然站著</strong>的故事。</p>
+  ${bubble('我身邊又冒出了新的小芽。下一個十年，會是誰來照顧我們呢？',4,'happy')}
+  <p style="margin-top:6px"><button class="navbtn" data-go="15">走進事件探索室 ›</button></p>`});
+
+// 15 事件探索室
+const ex={cat:'全部',ev:EV.find(e=>e.y===2016&&e.c==='氣候').id,tab:'水果'};
+P.push({ch:7,toc:'事件探索室',full:true,
+ html:()=>`<div class="ex"><div><div class="kicker">事件探索室</div><h2>自己找找看：大事發生的那一年，價格怎麼了？</h2></div>
+  <p class="intro">這裡收錄研究整理的 40 則農業大事。點選任何一則，就能看到事件當年的作物價格，和前後兩年平均相比偏離了多少。</p>
+  <div><div class="chips" id="exCats"></div><div class="evlist" id="exList"></div></div>
+  <div><div id="exCard"></div><div class="tabs" id="exTabs"></div><div class="cbox" id="cE"></div>
+   <p class="csub" style="margin-top:8px">淺色區間為事件年份前後各兩年，虛線為事件年份；有顏色的粗線是這一類作物中偏離最大的。</p>
+   <p class="csub">偏離幅度 ＝（事件年價格 − 前後兩年平均）÷ 前後兩年平均。2015、2024 年只有單側資料，以現有年份計算。價格在同一年變動，不代表事件就是原因。</p></div></div>`,
+ draw:drawEx});
+function drawEx(){
+  $('#exCats').innerHTML=['全部',...EVC].map(c=>`<button class="chip ${ex.cat===c?'on':''}" data-cat="${c}">${c}</button>`).join('');
+  const list=EV.filter(e=>ex.cat==='全部'||e.c===ex.cat);
+  if(!list.find(e=>e.id===ex.ev)) ex.ev=list[0].id;
+  let h='',ly=0;list.forEach(e=>{if(e.y!==ly){h+=`<div class="evy">${e.y}（民國 ${e.y-1911}）</div>`;ly=e.y;}
+    h+=`<button class="evb ${e.id===ex.ev?'on':''}" data-ev="${e.id}"><span class="cat">${e.c}</span><span>${e.t}${e.orig?' ＊':''}</span></button>`;});
+  const lst=$('#exList'),sc=lst.scrollTop;lst.innerHTML=h;lst.scrollTop=sc;
+  const e=EV.find(x=>x.id===ex.ev);
+  const devs=CROPS.map(c=>Object.assign({c},deviation(c,e.y))).sort((a,b)=>Math.abs(b.dev)-Math.abs(a.dev));
+  $('#exCard').innerHTML=`<div class="evcard"><div class="y">${e.y} 年（民國 ${e.y-1911}）・${e.c}</div><div class="t">${e.t}</div>
+    ${e.orig?`<div class="fix">原資料列為 <s>${e.orig}</s> 年，已更正為 ${e.y} 年：${e.fix}</div>`:''}
+    <div class="top3">${devs.slice(0,3).map((d,k)=>`<div><div class="r">偏離第 ${k+1} 名</div><div class="n">${d.c.n}</div><div class="v" style="color:${d.dev>=0?C.terra:C.blue}">${pct(d.dev)}</div><div class="s">${nf(d.val,1)} 元，前後平均 ${nf(d.avg,1)} 元</div></div>`).join('')}</div></div>`;
+  $('#exTabs').innerHTML=['水果','蔬菜','雜糧'].map(c=>`<button class="chip ${ex.tab===c?'on':''}" data-tab="${c}">${c}</button>`).join('');
+  const cs=CROPS.filter(c=>c.c===ex.tab),top=cs.slice().sort((a,b)=>Math.abs(deviation(b,e.y).dev)-Math.abs(deviation(a,e.y).dev))[0];
+  const mx=Math.max(...cs.flatMap(c=>c.v)),step=mx>120?50:mx>60?20:10,i=Y.indexOf(e.y);
+  lineChart($('#cE'),{min:0,max:Math.ceil(mx/step)*step,step,band:[i-2,i+2,i],tipAll:true,aria:'事件年前後作物價格',
+    series:[...cs.filter(c=>c!==top).map(c=>({name:c.n,data:c.v,color:C.gray,w:1.5,faint:true})),{name:top.n,short:top.n.replace(/（.*）/,''),data:top.v,color:C.terra,w:3}],
+    tfmt:(s,j)=>nf(s.data[j],1)+' 元'});
+}
+document.addEventListener('click',ev=>{
+  const t=ev.target.closest('[data-cat],[data-ev],[data-tab]');if(!t)return;
+  if(t.dataset.cat)ex.cat=t.dataset.cat; if(t.dataset.ev)ex.ev=+t.dataset.ev; if(t.dataset.tab)ex.tab=t.dataset.tab; drawEx();
+});
+
+// 16 附錄
+P.push({ch:8,toc:'資料說明',full:true,
+ html:()=>`<div class="appx"><div class="kicker">書末附錄</div><h2>給想知道更多的你：資料說明</h2>
+  <h3>資料來源</h3>
+  <ul><li>國內各業生產及平減指數（農林漁牧業名目 GDP、連鎖實質值、平減指數）：行政院主計總處。2023–2024 年為修正數；連鎖實質值不具可加性。</li>
+  <li>農林漁牧業名目生產毛額及占全國 GDP 比重：行政院主計總處。</li>
+  <li>三級產業 GDP 占比、農業就業人口（依性別與年齡）、全國人口年齡結構、水果／蔬菜／雜糧價格、農業重大事件：依研究提供之原始資料檔，原檔未標註來源。</li></ul>
+  <h3>兩份占比資料的差異</h3>
+  <p>「農業占全國 GDP 比重」1.75% → 1.46% 採用農林漁牧 GDP 檔的精確值；第二章插圖的三級產業長條採用三級產業占比檔（四捨五入至小數兩位），兩者在部分年份相差 0.01 個百分點。</p>
+  <h3>計算定義</h3>
+  <ul><li><b>指數</b>：各年數值 ÷ 基期數值 × 100。</li>
+  <li><b>價格波動度</b>：2015–2024 年價格的母體標準差 ÷ 平均值（變異係數）。</li>
+  <li><b>每位就業者 GDP</b>：名目 GDP ÷ 就業人口（農業與全國分別計算）。</li>
+  <li><b>事件前後兩年平均</b>：事件年份前兩年與後兩年（不含當年）價格的平均。</li>
+  <li><b>偏離幅度</b>：（事件年價格 − 前後兩年平均）÷ 前後兩年平均。</li>
+  <li><b>人數圖示</b>：第三章每個小人約代表 1 萬人，數量四捨五入；錢幣堆每枚約 10 萬元。</li></ul>
+  <h3>事件表更正</h3>
+  <p>以下事件的年份與史實或本研究其他資料不符，全書一律採用更正後的年份：</p>
+  <ul>${EV.filter(e=>e.orig).map(e=>`<li>${e.t}：<s>${e.orig}</s> → ${e.y}。${e.fix}</li>`).join('')}</ul>
+  <h3>關於這本書</h3>
+  <p>本書由原「台灣農業十年」研究網頁改寫成故事形式，所有數字與原頁面一致。小籽是虛構的角色，用來串起故事。</p>
+  <p style="margin-top:16px"><button class="navbtn prev" data-go="0">‹ 回到封面</button></p></div>`});
+
+/* ================= BOOK ENGINE ================= */
+let cur=0;
+function render(dir){
+  const p=P[cur],el=$('#page');
+  el.className='page'+(p.full?' full':'')+(dir?(dir>0?' in-r':' in-l'):'');
+  el.innerHTML=p.full?p.html():`<div class="art${p.chart?' chart':''}">${p.art()}</div><div class="text">${p.html()}</div>`;
+  if(p.draw) p.draw();
+  $('#chap').innerHTML=`<b>${CH[p.ch]}</b>`;
+  $('#pno').textContent=`${cur+1} / ${P.length}`;
+  $('#prev').disabled=cur===0;$('#next').disabled=cur===P.length-1;
+  $('#prog').querySelectorAll('button').forEach((b,i)=>{b.className=i===cur?'on':i<cur?'done':''});
+  try{history.replaceState(null,'','#p'+(cur+1))}catch(e){}
+  if(window.innerWidth<=860) window.scrollTo({top:0});
+}
+function go(n){n=Math.max(0,Math.min(P.length-1,n));if(n===cur)return;const d=n>cur?1:-1;cur=n;render(d);}
+$('#prog').innerHTML=P.map((p,i)=>`<button aria-label="第 ${i+1} 頁：${p.toc}" title="${p.toc}"></button>`).join('');
+$('#prog').addEventListener('click',e=>{const b=e.target.closest('button');if(b)go([...b.parentNode.children].indexOf(b))});
+$('#prev').onclick=()=>go(cur-1);$('#next').onclick=()=>go(cur+1);
+document.addEventListener('click',e=>{const t=e.target.closest('[data-go]');if(t){go(+t.dataset.go);$('#toc').classList.remove('open');}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')$('#toc').classList.remove('open');
+  if(e.target.closest('input,textarea'))return;if(e.key==='ArrowRight')go(cur+1);if(e.key==='ArrowLeft')go(cur-1);});
+let sx=null,sy=null;
+$('#page').addEventListener('touchstart',e=>{if(e.target.closest('.cbox,.evlist,.tablewrap'))return sx=null;sx=e.touches[0].clientX;sy=e.touches[0].clientY},{passive:true});
+$('#page').addEventListener('touchend',e=>{if(sx==null)return;const dx=e.changedTouches[0].clientX-sx,dy=e.changedTouches[0].clientY-sy;if(Math.abs(dx)>60&&Math.abs(dx)>Math.abs(dy)*1.5)go(cur+(dx<0?1:-1));sx=null},{passive:true});
+$('#toclist').innerHTML=P.map((p,i)=>`<li><button data-go="${i}">${p.toc}<span>${CH[p.ch].replace(/　.*/,'')}</span></button></li>`).join('');
+$('#tocbtn').onclick=()=>$('#toc').classList.add('open');
+$('#toc').addEventListener('click',e=>{if(e.target.id==='toc')e.currentTarget.classList.remove('open')});
+let rt;window.addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(()=>{if(P[cur].draw)P[cur].draw()},150)});
+const h=+(location.hash.match(/^#p(\d+)$/)||[])[1];if(h>=1&&h<=P.length)cur=h-1;
+render(0);
+})();
+</script>
+
+</body></html>

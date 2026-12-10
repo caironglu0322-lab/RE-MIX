@@ -1,0 +1,212 @@
+/* 白牆互動區《編織我們的數位未來》網頁版
+ * 孔位依交接說明：x 為離正面左緣（面寬 100 cm），h 為離地高度。
+ * 觀眾的線只存在自己的瀏覽器（localStorage）。
+ */
+(() => {
+'use strict';
+const NS = 'http://www.w3.org/2000/svg';
+const KEY = 'remix-weave-v1';
+const W = 100, HT = 220;
+const COLORS = [
+  {name: '天藍', hex: '#6FBCE0'}, {name: '珊瑚', hex: '#F08470'}, {name: '芥黃', hex: '#DDAA2E'},
+  {name: '薄荷', hex: '#7CCBA8'}, {name: '薰紫', hex: '#9E86C8'}, {name: '玫粉', hex: '#EC86AE'}
+];
+const SX = [18, 34, 50, 66, 82];
+const START = SX.map((x, i) => ({id: 'S' + (i + 1), x, h: 172, r: 1.5}));
+const END = SX.map((x, i) => ({id: 'E' + (i + 1), x, h: 78, r: 1.5}));
+const QH = [148, 122, 96];
+const ANS = QH.map((hh, q) => ['A', 'B', 'C'].map((l, i) => ({id: l + (q + 1), x: [23, 50, 77][i], h: hh, r: 2})));
+const QUESTIONS = [
+  {n: '問題 01', unit: '創造與再造 Re-making', q: '如果 AI 能在幾秒內完成一幅作品，你認為創作中最重要的是什麼？', a: ['創作者的想法與意圖', '作品最終呈現的成果', '人與 AI 協作的過程']},
+  {n: '問題 02', unit: '數據與再發現 Re-coding', q: '當數據分析的結果與你的生活經驗不同，你會怎麼做？', a: ['優先相信數據', '優先相信自身經驗', '重新檢視數據與經驗的差異']},
+  {n: '問題 03', unit: '應用與再想像 Re-thinking', q: '當 AI 參與人類的判斷與決策，你認為最重要的是什麼？', a: ['提升決策的效率與準確性', '保留人類的自主判斷與決定權', '透過人機協作拓展思考的可能性']}
+];
+const y = hh => HT - hh;
+const el = (tag, attrs = {}, parent) => { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); if (parent) parent.append(e); return e; };
+
+const load = () => { try { const a = JSON.parse(localStorage.getItem(KEY) || '[]'); return Array.isArray(a) ? a : []; } catch { return []; } };
+const save = a => { try { localStorage.setItem(KEY, JSON.stringify(a.slice(-300))); } catch {} };
+
+// yarn path through pegs: wraps once around every peg, gentle sag between pegs
+function yarnPath(pegs, seed = 1) {
+  let s = seed;
+  const rnd = () => (s = (s * 9301 + 49297) % 233280) / 233280 - .5;
+  const pts = [];
+  pegs.forEach((p, i) => {
+    const cx = p.x, cy = y(p.h), r = (p.r || 1.5) + 1;
+    if (i === 0) { pts.push([cx - r, cy]); pts.push([cx, cy - r]); pts.push([cx + r, cy]); pts.push([cx, cy + r * .9]); return; }
+    const last = i === pegs.length - 1;
+    pts.push([cx + (rnd() * 1.2) - r * .6, cy - r * .9]);
+    pts.push([cx + r, cy]);
+    if (last) { pts.push([cx, cy + r]); pts.push([cx - r, cy]); pts.push([cx, cy - r]); pts.push([cx + r * .8, cy + r * .4]); pts.push([cx - r * .3, cy + r]); }
+    else pts.push([cx - r * .2, cy + r]);
+  });
+  // Catmull-Rom → cubic Bézier
+  let d = `M${pts[0][0].toFixed(2)},${pts[0][1].toFixed(2)}`;
+  for (let i = 0; i < pts.length - 1; i++) {
+    const p0 = pts[i - 1] || pts[i], p1 = pts[i], p2 = pts[i + 1], p3 = pts[i + 2] || p2;
+    const c1 = [p1[0] + (p2[0] - p0[0]) / 6, p1[1] + (p2[1] - p0[1]) / 6];
+    const c2 = [p2[0] - (p3[0] - p1[0]) / 6, p2[1] - (p3[1] - p1[1]) / 6];
+    d += ` C${c1[0].toFixed(2)},${c1[1].toFixed(2)} ${c2[0].toFixed(2)},${c2[1].toFixed(2)} ${p2[0].toFixed(2)},${p2[1].toFixed(2)}`;
+  }
+  return d;
+}
+const pegById = id => [...START, ...END, ...ANS.flat()].find(p => p.id === id);
+
+function drawLine(g, line, opacity = 1, width = .9) {
+  const pegs = line.pegs.map(pegById).filter(Boolean);
+  if (pegs.length < 2) return;
+  const d = yarnPath(pegs, line.seed || 7);
+  el('path', {d, fill: 'none', stroke: 'rgba(0,0,0,.18)', 'stroke-width': width + .5, 'stroke-linecap': 'round', transform: 'translate(.35,.5)', opacity}, g);
+  el('path', {d, fill: 'none', stroke: line.color, 'stroke-width': width, 'stroke-linecap': 'round', opacity}, g);
+  el('path', {d, fill: 'none', stroke: 'rgba(255,255,255,.45)', 'stroke-width': width * .25, 'stroke-dasharray': '.6 .9', 'stroke-linecap': 'round', opacity}, g);
+}
+
+function baseSVG({labels = true} = {}) {
+  const svg = el('svg', {viewBox: `0 0 ${W} ${HT}`, role: 'img', 'aria-label': '毛線互動牆'});
+  if (labels) {
+    const t = el('text', {x: 50, y: 18, 'text-anchor': 'middle', 'font-size': 6.2, fill: '#3A307C', 'font-family': 'Noto Serif TC, serif', 'font-weight': 900}, svg);
+    t.textContent = '編織我們的數位未來';
+    const s = el('text', {x: 50, y: 26, 'text-anchor': 'middle', 'font-size': 2.8, fill: '#6B6890', 'font-family': 'Noto Sans TC, sans-serif'}, svg);
+    s.textContent = '每一條線，都是一位觀眾的選擇';
+    [['起點', 172], ['問題 01', 148], ['問題 02', 122], ['問題 03', 96], ['終點', 78]].forEach(([txt, hh]) => {
+      const e = el('text', {x: 3, y: y(hh) - 4.5, 'font-size': 2.7, fill: '#4F6388', 'font-family': 'Noto Sans TC, sans-serif'}, svg); e.textContent = txt;
+    });
+    const f = el('text', {x: 97, y: 214, 'text-anchor': 'end', 'font-size': 2.6, fill: '#AAA6BC', 'font-family': 'DM Mono, monospace'}, svg); f.textContent = 'RE-MIX';
+  }
+  return svg;
+}
+function drawPegs(svg, onPeg) {
+  const g = el('g', {}, svg);
+  const all = [...START.map(p => ({...p, kind: 'S'})), ...END.map(p => ({...p, kind: 'E'})), ...ANS.flat().map(p => ({...p, kind: 'A'}))];
+  for (const p of all) {
+    const grp = el('g', {class: 'peg', 'data-id': p.id, style: onPeg ? 'cursor:pointer' : ''}, g);
+    el('circle', {cx: p.x + .4, cy: y(p.h) + .6, r: p.r + .3, fill: 'rgba(0,0,0,.2)'}, grp);
+    el('circle', {cx: p.x, cy: y(p.h), r: p.r, fill: '#C79A62', stroke: '#8A6232', 'stroke-width': .35}, grp);
+    el('circle', {cx: p.x - p.r * .3, cy: y(p.h) - p.r * .3, r: p.r * .35, fill: 'rgba(255,255,255,.35)'}, grp);
+    if (p.kind === 'A') { const t = el('text', {x: p.x, y: y(p.h) + p.r + 3.2, 'text-anchor': 'middle', 'font-size': 2.6, fill: '#3A307C', 'font-family': 'DM Mono, monospace'}, grp); t.textContent = p.id[0]; }
+    if (onPeg) { el('circle', {cx: p.x, cy: y(p.h), r: p.r + 2.5, fill: 'transparent'}, grp); grp.addEventListener('click', () => onPeg(p)); }
+  }
+  return g;
+}
+
+/* small preview on the wall (shows lines woven on this device) */
+function thumb() {
+  const svg = baseSVG({labels: false});
+  svg.setAttribute('style', 'position:absolute;inset:calc(var(--u)*3);width:calc(100% - var(--u)*6);height:calc(100% - var(--u)*6);pointer-events:none');
+  svg.setAttribute('preserveAspectRatio', 'xMidYMid meet');
+  const lines = el('g', {}, svg);
+  load().slice(-40).forEach(l => drawLine(lines, l, .85, .8));
+  drawPegs(svg);
+  return svg;
+}
+
+/* full game in the viewer */
+function game(onChange) {
+  const wrap = document.createElement('div');
+  wrap.className = 'weave';
+  const board = document.createElement('div'); board.className = 'weave-board';
+  const side = document.createElement('div'); side.className = 'weave-side';
+  wrap.append(board, side);
+
+  let state;
+  const reset = () => { state = {color: null, pegs: [], step: 0, seed: Math.floor(Math.random() * 99999)}; render(); };
+  // step 0 = choose color, 1 = start peg, 2..4 = Q1..Q3, 5 = end peg, 6 = done
+
+  function onPeg(p) {
+    if (state.step === 1 && p.id[0] === 'S') { state.pegs = [p.id]; state.step = 2; }
+    else if (state.step >= 2 && state.step <= 4 && ANS[state.step - 2].some(a => a.id === p.id)) { state.pegs.push(p.id); state.step++; }
+    else if (state.step === 5 && p.id[0] === 'E') { state.pegs.push(p.id); finish(); return; }
+    render();
+  }
+  function pickAnswer(q, i) { if (state.step === q + 2) onPeg(ANS[q][i]); }
+  function finish() {
+    const all = load();
+    all.push({color: state.color.hex, name: state.color.name, pegs: state.pegs, seed: state.seed, t: Date.now()});
+    save(all);
+    state.step = 6;
+    render();
+    if (onChange) onChange();
+  }
+
+  function render() {
+    board.textContent = '';
+    const svg = baseSVG();
+    const others = el('g', {}, svg);
+    load().forEach(l => drawLine(others, l, state.step === 6 ? .55 : .7, .75));
+    if (state.color && state.pegs.length) drawLine(el('g', {}, svg), {color: state.color.hex, pegs: state.pegs, seed: state.seed}, 1, 1.15);
+    drawPegs(svg, onPeg);
+    // highlight current targets
+    const targets = state.step === 1 ? START.map(p => p.id) : state.step >= 2 && state.step <= 4 ? ANS[state.step - 2].map(p => p.id) : state.step === 5 ? END.map(p => p.id) : [];
+    svg.querySelectorAll('.peg').forEach(g => {
+      if (targets.includes(g.dataset.id)) {
+        const c = g.querySelectorAll('circle')[1];
+        el('circle', {cx: c.getAttribute('cx'), cy: c.getAttribute('cy'), r: +c.getAttribute('r') + 1.4, fill: 'none', stroke: state.color ? state.color.hex : '#E8A738', 'stroke-width': .6, 'stroke-dasharray': '1 .8'}, g);
+      }
+    });
+    board.append(svg);
+
+    side.textContent = '';
+    const H3 = document.createElement('h3'); H3.textContent = '每一條線，都是一位觀眾的選擇';
+    const lead = document.createElement('p'); lead.className = 'lead';
+    lead.textContent = '挑一種顏色的線，把線頭繞在「起點」，三題各選一個答案，最後在「終點」打結。獨立的選擇，慢慢交織成一張網。';
+    side.append(H3, lead);
+
+    const colors = document.createElement('div'); colors.className = 'colors';
+    COLORS.forEach(c => {
+      const b = document.createElement('button'); b.type = 'button';
+      b.className = state.color === c ? 'on' : '';
+      b.innerHTML = `<i style="--y:${c.hex}"></i>${c.name}`;
+      b.disabled = state.step > 1 && state.step < 6;
+      b.onclick = () => { if (state.step === 6) reset(); state.color = c; if (state.step === 0) state.step = 1; render(); };
+      colors.append(b);
+    });
+    const step = (txt, active, done) => { const d = document.createElement('div'); d.className = 'q' + (active ? ' active' : '') + (done ? ' done' : ''); d.innerHTML = txt; return d; };
+    side.append(step(`<span class="qn">❶ 線材區</span><p>挑一種顏色的線</p>`, state.step === 0, state.step > 0));
+    side.lastChild.append(colors);
+    side.append(step(`<span class="qn">❷ 起點</span><p>點左邊木板上方任一個「起點」木塊，把線頭繞上去。</p>`, state.step === 1, state.step > 1));
+    QUESTIONS.forEach((q, qi) => {
+      const box = step(`<span class="qn">${q.n}・${q.unit}</span><p>${q.q}</p>`, state.step === qi + 2, state.step > qi + 2);
+      const opts = document.createElement('div'); opts.className = 'opts';
+      q.a.forEach((a, i) => {
+        const b = document.createElement('button'); b.type = 'button';
+        b.textContent = `${'ABC'[i]}　${a}`;
+        b.disabled = state.step !== qi + 2;
+        if (state.pegs[qi + 1] === ANS[qi][i].id) b.className = 'pick';
+        b.onclick = () => pickAnswer(qi, i);
+        opts.append(b);
+      });
+      box.append(opts);
+      side.append(box);
+    });
+    side.append(step(`<span class="qn">❹ 終點</span><p>點下方任一個「終點」木塊，繞兩圈打結。</p>`, state.step === 5, state.step > 5));
+
+    if (state.step === 6) {
+      const all = load();
+      const mine = state.pegs;
+      const same = all.slice(0, -1).filter(l => l.pegs[1] === mine[1] && l.pegs[2] === mine[2] && l.pegs[3] === mine[3]).length;
+      const msg = document.createElement('div'); msg.className = 'weave-msg';
+      msg.innerHTML = `你的${state.color.name}線織好了：${mine.slice(1, 4).map(id => id[0]).join(' → ')}。` +
+        (all.length > 1 ? `這台裝置上已經有 <b>${all.length}</b> 條線，其中 ${same} 條和你走了完全相同的路。找找你的線和誰交會、又在哪裡分開。` : '這是這台裝置上的第一條線。');
+      side.append(msg);
+    }
+    const act = document.createElement('div'); act.className = 'weave-actions';
+    const again = document.createElement('button'); again.type = 'button'; again.textContent = state.step === 6 ? '再織一條' : '重新開始';
+    again.onclick = reset;
+    act.append(again);
+    if (load().length) {
+      const clr = document.createElement('button'); clr.type = 'button'; clr.className = 'ghost'; clr.textContent = '清除這台裝置的線';
+      clr.onclick = () => { save([]); reset(); if (onChange) onChange(); };
+      act.append(clr);
+    }
+    side.append(act);
+    const note = document.createElement('p'); note.className = 'weave-note';
+    note.textContent = '網頁上的線只存在你自己的瀏覽器裡，不會上傳。到展場白牆，用真的毛線再織一次吧。';
+    side.append(note);
+  }
+  reset();
+  return wrap;
+}
+
+window.RemixWeave = {thumb, game};
+})();
