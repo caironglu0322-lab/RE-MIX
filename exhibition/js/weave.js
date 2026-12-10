@@ -57,9 +57,11 @@ function drawLine(g, line, opacity = 1, width = .9) {
   const pegs = line.pegs.map(pegById).filter(Boolean);
   if (pegs.length < 2) return;
   const d = yarnPath(pegs, line.seed || 7);
-  el('path', {d, fill: 'none', stroke: 'rgba(0,0,0,.18)', 'stroke-width': width + .5, 'stroke-linecap': 'round', transform: 'translate(.35,.5)', opacity}, g);
-  el('path', {d, fill: 'none', stroke: line.color, 'stroke-width': width, 'stroke-linecap': 'round', opacity}, g);
-  el('path', {d, fill: 'none', stroke: 'rgba(255,255,255,.45)', 'stroke-width': width * .25, 'stroke-dasharray': '.6 .9', 'stroke-linecap': 'round', opacity}, g);
+  return [
+    el('path', {d, fill: 'none', stroke: 'rgba(0,0,0,.18)', 'stroke-width': width + .5, 'stroke-linecap': 'round', transform: 'translate(.35,.5)', opacity}, g),
+    el('path', {d, fill: 'none', stroke: line.color, 'stroke-width': width, 'stroke-linecap': 'round', opacity}, g),
+    el('path', {d, fill: 'none', stroke: 'rgba(255,255,255,.45)', 'stroke-width': width * .25, 'stroke-dasharray': '.6 .9', 'stroke-linecap': 'round', opacity}, g)
+  ];
 }
 
 // 印刷面：依互動牆完稿版面重繪（標題、怎麼參與、起點／終點橫條、答案圓、問題卡、線材區頁尾）
@@ -148,7 +150,7 @@ function game(onChange) {
   wrap.append(board, side);
 
   let state;
-  const reset = () => { state = {color: null, pegs: [], step: 0, seed: Math.floor(Math.random() * 99999)}; render(); };
+  const reset = () => { state = {color: null, pegs: [], step: 0, drawn: 0, seed: Math.floor(Math.random() * 99999)}; render(); };
   // step 0 = choose color, 1 = start peg, 2..4 = Q1..Q3, 5 = end peg, 6 = done
 
   function onPeg(p) {
@@ -172,8 +174,13 @@ function game(onChange) {
     const svg = baseSVG();
     const others = el('g', {}, svg);
     load().forEach(l => drawLine(others, l, state.step === 6 ? .55 : .7, .75));
-    if (state.color && state.pegs.length) drawLine(el('g', {}, svg), {color: state.color.hex, pegs: state.pegs, seed: state.seed}, 1, 1.15);
+    let curPaths = null;
+    if (state.color && state.pegs.length) curPaths = drawLine(el('g', {}, svg), {color: state.color.hex, pegs: state.pegs, seed: state.seed}, 1, 1.15);
     drawPegs(svg, onPeg);
+    if (state.step === 6) {
+      const endPeg = pegById(state.pegs[state.pegs.length - 1]);
+      el('circle', {class: 'knot', cx: endPeg.x, cy: y(endPeg.h), r: 2.6, fill: 'none', stroke: state.color.hex, 'stroke-width': 1.1}, svg);
+    }
     // highlight current targets
     const targets = state.step === 1 ? START.map(p => p.id) : state.step >= 2 && state.step <= 4 ? ANS[state.step - 2].map(p => p.id) : state.step === 5 ? END.map(p => p.id) : [];
     svg.querySelectorAll('.peg').forEach(g => {
@@ -183,6 +190,19 @@ function game(onChange) {
       }
     });
     board.append(svg);
+    if (curPaths && curPaths[1].getTotalLength) {
+      const L = curPaths[1].getTotalLength(), from = Math.min(state.drawn || 0, L);
+      const reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+      if (!reduce && L - from > .5) {
+        curPaths.slice(0, 2).forEach(p => { p.style.strokeDasharray = `${L} ${L}`; p.style.strokeDashoffset = L - from; });
+        curPaths[2].style.opacity = 0;
+        requestAnimationFrame(() => requestAnimationFrame(() => {
+          curPaths.slice(0, 2).forEach(p => { p.style.transition = 'stroke-dashoffset .6s cubic-bezier(.2,.8,.2,1)'; p.style.strokeDashoffset = 0; });
+          setTimeout(() => { curPaths[2].style.transition = 'opacity .3s'; curPaths[2].style.opacity = 1; }, 600);
+        }));
+      }
+      state.drawn = L;
+    }
 
     side.textContent = '';
     const H3 = document.createElement('h3'); H3.textContent = '每一條線，都是一位觀眾的選擇';
