@@ -124,12 +124,9 @@ function openBoard(b, el) {
   if (b.unitText) return openUnit(b.unitText, el);
   openWork(b.works[0], {from: el});
 }
-function press(el, fn) { // lift, then open
-  return () => { if (REDUCED) return fn(el); el.classList.add('lift'); setTimeout(() => { el.classList.remove('lift'); fn(el); }, 160); };
-}
-const parallaxEls = [];
+function press(el, fn) { return () => fn(el); }
 function buildScene() {
-  scene.textContent = ''; parallaxEls.length = 0;
+  scene.textContent = '';
   scene.style.width = px(X1 - X0) + 'px';
   scene.style.height = px(H + FLOOR) + 'px';
   const layer = (cls, x, y, w, hh) => { const el = place(h('div', {class: 'layer ' + cls}), x, y, w, hh); scene.append(el); return el; };
@@ -145,7 +142,7 @@ function buildScene() {
     const btn = place(h('button', {class: 'obj board', type: 'button', 'aria-label': `${k} ${name}`}, makeBoardFace(b)), b.x, y, b.w, hh);
     btn.onclick = press(btn, el => openBoard(b, el));
     btn.dataset.cx = b.x + b.w / 2;
-    scene.append(btn); parallaxEls.push(btn);
+    scene.append(btn);
     const lab = h('div', {class: 'blabel', style: (b.unit ? `--c:${UNITS[b.unit].hex};` : '') + `width:${px(b.w + 16)}px`}, k ? h('b', {}, k) : null, ...[].concat(name).map(t => h('span', {}, t)));
     lab.style.left = px(b.x + b.w / 2 - X0) + 'px';
     lab.style.top = px(H - y) + 8 + 'px';
@@ -197,12 +194,6 @@ function onStageScroll() {
     $('.pg-prev').disabled = i === 0;
     $('.pg-next').disabled = i === ZONES.length - 1;
   }
-  if (REDUCED) return;
-  const mid = stage.scrollLeft + stage.clientWidth / 2;
-  for (const el of parallaxEls) {
-    const d = (px(+el.dataset.cx - X0) - mid) / stage.clientWidth; // -1..1
-    el.style.transform = `translateX(${(-d * 14).toFixed(1)}px)`;
-  }
 }
 function resizeWall() {
   if (getComputedStyle($('#wall')).display === 'none') return;
@@ -248,58 +239,28 @@ function buildMap() {
 }
 
 /* ================= TOUR (all sizes) ================= */
-function flipCard({front, back, label, extra = ''}) {
+function tileCard({front, label, extra = '', open}) {
   const card = h('div', {class: 'flip reveal ' + extra});
-  const inner = h('div', {class: 'flip-inner'});
-  const frontBtn = h('button', {class: 'face2 front', type: 'button', 'aria-label': label + '（翻面看介紹）', 'aria-expanded': 'false'}, ...front);
-  const backEl = h('div', {class: 'face2 back', 'aria-hidden': 'true'}, ...back);
-  const set = on => {
-    card.classList.toggle('flipped', on);
-    frontBtn.setAttribute('aria-expanded', on); backEl.setAttribute('aria-hidden', !on);
-    backEl.querySelectorAll('button').forEach(b => b.tabIndex = on ? 0 : -1);
-    frontBtn.tabIndex = on ? -1 : 0;
-    if (on) setTimeout(() => backEl.querySelector('button')?.focus({preventScroll: true}), REDUCED ? 0 : 350);
-  };
-  frontBtn.onclick = () => set(true);
-  card.flipBack = () => { set(false); frontBtn.focus({preventScroll: true}); };
-  inner.append(frontBtn, backEl); card.append(inner);
-  backEl.querySelectorAll('button').forEach(b => b.tabIndex = -1);
+  const btn = h('button', {class: 'face2 front', type: 'button', 'aria-label': label + '（打開）', onclick: () => open(card)}, ...front);
+  card.append(h('div', {class: 'flip-inner'}, btn));
   return card;
 }
 function workCard(code) {
   const w = D.works[code], n = w.unit, u = UNITS[n];
   const art = h('div', {class: 'cover-art'}, coverSVG(code, n), h('span', {class: 'code'}, code));
-  let card;
-  const back = [
-    h('span', {class: 'bk-code'}, `${code}・單元${u.num}`),
-    h('h3', {}, w.short),
-    h('ul', {}, goalsOf(code).slice(0, 3).map(g => h('li', {}, g))),
-    h('p', {class: 'team'}, '團隊：' + (w.team || '名單待補')),
-    h('div', {class: 'acts'},
-      h('button', {class: 'btn', type: 'button', onclick: () => openWork(code, {from: card})}, '看作品'),
-      h('button', {class: 'btn ghost', type: 'button', onclick: () => card.flipBack()}, '翻回'))
-  ];
-  card = flipCard({label: `${code} ${w.title}`, front: [art, h('div', {class: 'front-text'},
+  const card = tileCard({label: `${code} ${w.title}`, open: el => openWork(code, {from: el}), front: [art, h('div', {class: 'front-text'},
     h('h3', {}, w.title), h('div', {class: 'chips'}, w.media.map(m => h('span', {class: 'chip'}, m.label.replace(/《.*》/, '')))),
-    h('span', {class: 'hint'}, '點一下翻面 ↻'))], back});
+    h('span', {class: 'hint'}, '點一下打開 ↻'))]});
   card.style.setProperty('--c', u.hex);
   card.dataset.code = code;
   return card;
 }
 function unitCard(n) {
   const u = UNITS[n];
-  let card;
-  card = flipCard({label: `單元${u.num} ${u.name}`, extra: 'unit-flip', front: [
+  const card = tileCard({label: `單元${u.num} ${u.name}`, extra: 'unit-flip', open: el => openUnit(n, el), front: [
     h('span', {class: 'u-n'}, `單元${u.num}`),
     h('span', {}, h('span', {class: 'u-name'}, u.name), h('br'), h('span', {class: 'u-en'}, u.en)),
-    h('span', {class: 'hint'}, '點一下看子題論述 ↻')],
-  back: [
-    h('span', {class: 'bk-code'}, `單元${u.num}・${u.en}`),
-    h('h3', {}, u.name),
-    h('p', {}, u.paras.join('')),
-    h('div', {class: 'acts'},
-      h('button', {class: 'btn', type: 'button', onclick: () => openUnit(n, card)}, '閱讀全文'),
-      h('button', {class: 'btn ghost', type: 'button', onclick: () => card.flipBack()}, '翻回'))]});
+    h('span', {class: 'hint'}, '點一下看子題論述 ↻')]});
   card.style.setProperty('--c', u.hex);
   card.querySelector('.front').style.background = u.grad;
   return card;
@@ -363,55 +324,103 @@ function buildYarn() {
     yPrev = ly + 14;
   }
   d += ` C ${x + x * .5} ${yPrev + 120}, ${x - x * .5} ${H2 - 120}, ${x} ${H2}`;
-  yarnSvg.innerHTML = `<path d="${d}" stroke="rgba(0,0,0,.10)" stroke-width="5" transform="translate(1 2)"/><path d="${d}" stroke="#E8A738" stroke-width="3.4"/><path d="${d}" stroke="rgba(255,255,255,.55)" stroke-width="1" stroke-dasharray="3 5"/>`;
+  yarnSvg.innerHTML = `<path d="${d}" stroke="rgba(0,0,0,.10)" stroke-width="5" transform="translate(1 2)"/><path d="${d}" stroke="#E8A738" stroke-width="3.4"/>`;
   yarnPaths = [...yarnSvg.querySelectorAll('path')];
   yarnLen = yarnPaths[1].getTotalLength();
-  yarnPaths.forEach(p => { p.style.strokeDasharray = p === yarnPaths[2] ? '' : `${yarnLen} ${yarnLen}`; });
-  updateYarn();
+  yarnH = H2;
+  yarnPaths.forEach(p => { p.style.transition = 'none'; p.style.strokeDasharray = `${yarnLen} ${yarnLen}`; });
+  updateYarn(true);
 }
-function updateYarn() {
+// the line is drawn one section at a time (CSS transition), not recalculated on every scroll frame
+let yarnH = 0, yarnTo = 0;
+function updateYarn(instant) {
   if (!yarnLen) return;
-  const tour = $('#tour'), r = tour.getBoundingClientRect();
-  let prog = (window.innerHeight * .7 - r.top) / r.height;
-  if (REDUCED) prog = 1;
-  prog = Math.max(0, Math.min(1, prog));
-  yarnPaths[0].style.strokeDashoffset = yarnPaths[1].style.strokeDashoffset = yarnLen * (1 - prog);
-  yarnPaths[2].style.opacity = prog > .02 ? 1 : 0;
-  yarnPaths[2].style.clipPath = `inset(0 0 ${((1 - prog) * 100).toFixed(1)}% 0)`;
+  const prog = REDUCED ? 1 : Math.min(1, yarnTo / yarnH);
+  yarnPaths.forEach(p => {
+    p.style.strokeDashoffset = yarnLen * (1 - prog);
+    if (instant) requestAnimationFrame(() => requestAnimationFrame(() => { p.style.transition = ''; }));
+  });
 }
-window.addEventListener('scroll', () => requestAnimationFrame(updateYarn), {passive: true});
+if ('IntersectionObserver' in window) {
+  const yio = new IntersectionObserver(es => es.forEach(e => {
+    if (!e.isIntersecting) return;
+    const end = e.target.offsetTop + e.target.offsetHeight;
+    if (end > yarnTo) { yarnTo = end; updateYarn(); }
+  }), {rootMargin: '0px 0px -35% 0px'});
+  setTimeout(() => document.querySelectorAll('#tour-sections .sec').forEach(sec => yio.observe(sec)), 0);
+} else yarnTo = Infinity;
+
 
 /* ================= VIEWER ================= */
 const viewer = $('#viewer'), panel = $('#viewer-panel'), vBody = $('#viewer-body'), vTabs = $('#viewer-tabs');
 const vPrev = $('#viewer-prev'), vNext = $('#viewer-next'), vExt = $('#viewer-ext');
 let lastFrom = null, cur = null;
 
-function withTransition(from, fn) {
-  const can = document.startViewTransition && !REDUCED && from && from.isConnected;
-  if (!can) { viewer.classList.remove('vt'); return fn(); }
-  viewer.classList.add('vt');
-  from.style.viewTransitionName = 'work-hero';
-  const t = document.startViewTransition(() => { from.style.viewTransitionName = ''; fn(); panel.style.viewTransitionName = 'work-hero'; });
-  t.finished.finally(() => { panel.style.viewTransitionName = ''; });
+const vFlip = $('#viewer-flip'), vFront = $('#viewer-front'), backdrop = $('.viewer-backdrop');
+const EASE = 'cubic-bezier(.45,.05,.2,1)', PERS = 'perspective(2000px) ';
+let hold = false, anim = null; // hold: keep heavy embeds out until the card has finished flipping
+
+// geometry that puts the panel exactly over the source element (uniform scale + clip, so nothing is stretched)
+function fromGeom(el) {
+  const P = panel.getBoundingClientRect();
+  let S = el && el.isConnected ? el.getBoundingClientRect() : null;
+  if (!S || !S.width || S.bottom < 0 || S.top > innerHeight || S.right < 0 || S.left > innerWidth) S = null;
+  if (!S) { const w = P.width * .5, hh = P.height * .5; S = {left: P.left + (P.width - w) / 2, top: P.top + (P.height - hh) / 2, width: w, height: hh}; }
+  const sc = Math.max(S.width / P.width, S.height / P.height);
+  const vw = S.width / sc, vh = S.height / sc, ix = (P.width - vw) / 2, iy = (P.height - vh) / 2;
+  return {S, sc, vw, vh, ix, iy,
+    transform: `translate(${S.left - P.left - ix * sc}px, ${S.top - P.top - iy * sc}px) scale(${sc})`,
+    clip: `inset(${iy}px ${ix}px ${iy}px ${ix}px round ${8 / sc}px)`};
 }
-function show(from) {
-  if (viewer.hidden) lastFrom = from || document.activeElement;
+function frontFrom(el, g) {
+  vFront.textContent = '';
+  if (!el || !el.isConnected) return;
+  const c = el.cloneNode(true);
+  c.removeAttribute('id'); c.classList.remove('lifted', 'reveal');
+  c.querySelectorAll('[id]').forEach(n => n.removeAttribute('id'));
+  c.style.width = g.S.width + 'px'; c.style.height = g.S.height + 'px'; c.style.zoom = 1 / g.sc;
+  vFront.append(h('div', {class: 'vclone', style: `left:${g.ix}px;top:${g.iy}px;width:${g.vw}px;height:${g.vh}px`}, c));
+}
+function show(from, fill) {
+  const opening = viewer.hidden;
+  if (opening) lastFrom = from || null;
+  if (anim) { anim.forEach(a => a.finish()); anim = null; }
+  hold = opening && !REDUCED;
+  fill();
+  if (!opening) return;
   viewer.hidden = false;
   document.body.style.overflow = 'hidden';
-  setTimeout(() => $('.v-close').focus({preventScroll: true}), 60);
+  const focus = () => $('.v-close').focus({preventScroll: true});
+  if (REDUCED) return focus();
+  const g = fromGeom(lastFrom);
+  frontFrom(lastFrom, g);
+  if (lastFrom && lastFrom.isConnected) lastFrom.classList.add('lifted');
+  const o = {duration: 620, easing: EASE};
+  anim = [
+    panel.animate([{transform: g.transform, clipPath: g.clip}, {transform: 'none', clipPath: 'inset(0 round 0px)'}], o),
+    vFlip.animate([{transform: PERS + 'rotateY(0deg)'}, {transform: PERS + 'rotateY(180deg)'}], o),
+    backdrop.animate([{opacity: 0}, {opacity: 1}], {duration: 400, easing: 'linear'})];
+  anim[0].finished.then(() => { anim = null; hold = false; renderBody(); focus(); }, () => {});
 }
 function closeViewer() {
+  if (viewer.hidden) return;
   const target = lastFrom && lastFrom.isConnected ? lastFrom : null;
   const done = () => {
-    viewer.hidden = true; vBody.textContent = ''; document.body.style.overflow = ''; cur = null;
+    anim = null;
+    viewer.hidden = true; vBody.textContent = ''; vFront.textContent = ''; document.body.style.overflow = ''; cur = null;
+    if (target) { target.classList.remove('lifted'); target.focus({preventScroll: true}); }
     if (location.hash.length > 1 && !/^#(top|s-)/.test(location.hash)) history.replaceState(null, '', location.pathname + location.search);
   };
-  if (target && document.startViewTransition && !REDUCED && viewer.classList.contains('vt')) {
-    panel.style.viewTransitionName = 'work-hero';
-    const t = document.startViewTransition(() => { panel.style.viewTransitionName = ''; done(); target.style.viewTransitionName = 'work-hero'; });
-    t.finished.finally(() => { target.style.viewTransitionName = ''; });
-  } else done();
-  if (target) target.focus({preventScroll: true});
+  if (REDUCED || anim) { if (anim) anim.forEach(a => a.cancel()); return done(); }
+  vBody.textContent = ''; vBody.append(h('div', {class: 'vplace'})); // drop the embed first so the fold back stays smooth
+  const g = fromGeom(target);
+  frontFrom(target, g);
+  const o = {duration: 460, easing: EASE, fill: 'forwards'};
+  anim = [
+    panel.animate([{transform: 'none', clipPath: 'inset(0 round 0px)'}, {transform: g.transform, clipPath: g.clip}], o),
+    vFlip.animate([{transform: PERS + 'rotateY(180deg)'}, {transform: PERS + 'rotateY(0deg)'}], o),
+    backdrop.animate([{opacity: 1}, {opacity: 0}], {duration: 380, easing: 'linear', fill: 'forwards'})];
+  anim[0].finished.then(() => { const a = anim; done(); a.forEach(x => x.cancel()); }, () => {});
 }
 viewer.addEventListener('click', e => { if (e.target.closest('[data-close]')) closeViewer(); });
 document.addEventListener('keydown', e => {
@@ -429,18 +438,24 @@ function setHead({unit, title, color, ext}) {
   vExt.hidden = !ext || KIOSK;
   if (ext) vExt.href = ext;
 }
-function setTabs(tabs, active, dir = 0) {
+let tabsNow = [], activeNow = 0;
+function setTabs(tabs, active) {
+  tabsNow = tabs; activeNow = active;
   vTabs.textContent = '';
   vTabs.classList.toggle('single', tabs.length < 2);
   tabs.forEach((t, i) => vTabs.append(h('button', {type: 'button', role: 'tab', class: i === active ? 'on' : null, 'aria-selected': String(i === active),
-    onclick: () => setTabs(tabs, i)}, t.label)));
-  vBody.textContent = ''; vBody.scrollTop = 0;
-  vBody.classList.remove('slide-l', 'slide-r');
-  if (dir && !REDUCED) { void vBody.offsetWidth; vBody.classList.add(dir > 0 ? 'slide-l' : 'slide-r'); }
-  vBody.append(tabs[active].render());
+    onclick: () => { setTabs(tabs, i); renderBody(); }}, t.label)));
   const t = tabs[active];
   vExt.hidden = KIOSK || !t.ext;
   if (t.ext) vExt.href = t.ext;
+  vBody.textContent = ''; vBody.scrollTop = 0;
+  vBody.append(h('div', {class: 'vplace'}, '翻開中…'));
+  if (!hold) renderBody();
+}
+function renderBody() {
+  if (!tabsNow.length) return;
+  vBody.textContent = ''; vBody.scrollTop = 0;
+  vBody.append(tabsNow[activeNow].render());
 }
 function frame(src, label) {
   const wrap = h('div', {class: 'frame-wrap'});
@@ -472,7 +487,7 @@ function infoTab(code) {
 const imageTab = (label, src, alt) => ({label, kind: 'image', render: () => h('div', {class: 'board-image'}, h('img', {src, alt}))});
 const textTab = (label, paras) => ({label, kind: 'info', render: () => h('div', {class: 'info'}, ...paras.map(p => h('p', {}, p)))});
 
-function renderWork(code, opts = {}, dir = 0) {
+function renderWork(code, opts = {}) {
   const w = D.works[code], n = w.unit, u = UNITS[n];
   cur = {type: 'work', code, group: opts.group || codesOf(n)};
   setHead({unit: `單元${u.num} ${u.name}・${code}`, title: w.title, color: u.hex});
@@ -481,7 +496,7 @@ function renderWork(code, opts = {}, dir = 0) {
   if (board) tabs.push(imageTab('展板', board.img, `${w.short} 展板`));
   let active = 0;
   if (opts.tab) { const i = tabs.findIndex(t => t.kind === opts.tab || (opts.tab === 'book' && /繪本/.test(t.label))); if (i >= 0) active = i; }
-  setTabs(tabs, active, dir);
+  setTabs(tabs, active);
   const i = cur.group.indexOf(code);
   vPrev.hidden = vNext.hidden = cur.group.length < 2;
   vPrev.disabled = i <= 0; vNext.disabled = i >= cur.group.length - 1;
@@ -491,7 +506,18 @@ function step(d) {
   if (!cur || cur.type !== 'work') return;
   const i = cur.group.indexOf(cur.code) + d;
   if (i < 0 || i >= cur.group.length) return;
-  renderWork(cur.group[i], {group: cur.group}, d);
+  const group = cur.group;
+  if (REDUCED || anim) return renderWork(group[i], {group});
+  // quick page-turn: fold the card edge-on, swap the content, unfold; embeds load after
+  const o = {duration: 170, easing: 'ease-in'};
+  const a1 = vFlip.animate([{transform: PERS + 'rotateY(180deg)'}, {transform: PERS + `rotateY(${d > 0 ? 270 : 90}deg)`}], {...o, fill: 'forwards'});
+  anim = [a1];
+  a1.finished.then(() => {
+    hold = true; renderWork(group[i], {group});
+    const a2 = vFlip.animate([{transform: PERS + `rotateY(${d > 0 ? 90 : 270}deg)`}, {transform: PERS + 'rotateY(180deg)'}], {duration: 220, easing: 'ease-out'});
+    a1.cancel(); anim = [a2];
+    a2.finished.then(() => { anim = null; hold = false; renderBody(); }, () => {});
+  }, () => {});
 }
 vPrev.onclick = () => step(-1);
 vNext.onclick = () => step(1);
@@ -507,14 +533,13 @@ panel.addEventListener('touchend', e => {
   if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy) * 1.5) step(dx < 0 ? 1 : -1);
 }, {passive: true});
 
-function openWork(code, opts = {}) { withTransition(opts.from, () => { renderWork(code, opts); show(opts.from); }); }
+function openWork(code, opts = {}) { show(opts.from, () => renderWork(code, opts)); }
 function simple(from, head, tabs, hash) {
-  withTransition(from, () => {
+  show(from, () => {
     cur = {type: 'other'};
     setHead(head); setTabs(tabs, 0);
     vPrev.hidden = vNext.hidden = true;
     history.replaceState(null, '', hash);
-    show(from);
   });
 }
 function openUnit(n, from) {
@@ -553,7 +578,6 @@ window.addEventListener('hashchange', () => { if (viewer.hidden) route(); });
 /* ================= KIOSK ================= */
 function goHome() {
   if (!viewer.hidden) closeViewer();
-  document.querySelectorAll('.flip.flipped').forEach(c => c.classList.remove('flipped'));
   if (getComputedStyle($('#wall')).display !== 'none') {
     window.scrollTo({top: 0});
     goZone(HOME_UNIT ? ZONES.findIndex(z => z.unit === HOME_UNIT) : ZONES.length - 1, false);
@@ -580,6 +604,7 @@ resizeWall();
 if (KIOSK && HOME_UNIT) goHome();
 requestAnimationFrame(() => buildYarn());
 document.fonts && document.fonts.ready.then(() => buildYarn());
-let rt; window.addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(() => { resizeWall(); buildYarn(); }, 150); });
+// rebuild only when the width really changes (phones/tablets fire resize when the address bar hides)
+let rt, lastW = innerWidth; window.addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(() => { if (innerWidth === lastW) return; lastW = innerWidth; resizeWall(); buildYarn(); }, 150); });
 route();
 })();
