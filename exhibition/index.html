@@ -63,6 +63,9 @@
 <div class="viewer" id="viewer" hidden>
   <div class="viewer-backdrop" data-close></div>
   <section class="viewer-panel" id="viewer-panel" role="dialog" aria-modal="true" aria-labelledby="viewer-title">
+   <div class="vflip" id="viewer-flip">
+    <div class="vface vfront" id="viewer-front" aria-hidden="true"></div>
+    <div class="vface vback">
     <header class="vbar">
       <button class="vbtn v-close" type="button" data-close aria-label="關閉">‹</button>
       <div class="vtitle">
@@ -75,6 +78,8 @@
     </header>
     <div class="vbody" id="viewer-body"></div>
     <nav class="vtabs" id="viewer-tabs" role="tablist" aria-label="檢視方式"></nav>
+    </div>
+   </div>
   </section>
 </div>
 
