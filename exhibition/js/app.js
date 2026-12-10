@@ -1,6 +1,7 @@
-/* RE-MIX 線上展場
- * 牆面依「RE-MIX_展場模擬交接說明」的尺寸以公分繪製：玻璃帷幕窗面 940 cm，白牆 200 cm 在最左邊。
- * 座標：x 從窗面左緣起算（白牆在負值），y 從地面起算。
+/* RE-MIX 線上展場（精簡＋動畫版）
+ * 手機：主視覺 → 展場平面圖 → 直式導覽（翻轉卡片）
+ * 平板／桌機：依公分尺寸繪製的展牆，一次一區左右翻頁，下方接同一套導覽
+ * 網址參數：?kiosk=1 展場平板模式（隱藏外連、閒置 2 分鐘回首頁）；&unit=1|2|3 該單元的平板
  */
 (() => {
 'use strict';
@@ -12,24 +13,32 @@ const h = (tag, attrs = {}, ...kids) => {
     if (v == null || v === false) continue;
     if (k === 'class') el.className = v;
     else if (k === 'style') el.style.cssText = v;
+    else if (k === 'html') el.innerHTML = v;
     else if (k.startsWith('on')) el.addEventListener(k.slice(2), v);
     else el.setAttribute(k, v === true ? '' : v);
   }
   for (const kid of kids.flat()) if (kid != null && kid !== false) el.append(kid.nodeType ? kid : document.createTextNode(kid));
   return el;
 };
+const REDUCED = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const params = new URLSearchParams(location.search);
+const KIOSK = params.get('kiosk') === '1';
+const HOME_UNIT = +params.get('unit') || 0;
+if (KIOSK) document.body.classList.add('kiosk');
 
 /* ---------- units ---------- */
 const UNITS = {
-  1: {name: '創造與再造', en: 'RE-MAKING', c1: 'var(--u1)', c2: 'var(--u1b)', hex: '#E0663A', grad: 'linear-gradient(160deg,#D9542F,#F2A541)'},
-  2: {name: '數據與再發現', en: 'RE-CODING', c1: 'var(--u2)', c2: 'var(--u2b)', hex: '#16917F', grad: 'linear-gradient(160deg,#0F7F73,#7FCBB7)'},
-  3: {name: '應用與再想像', en: 'RE-THINKING', c1: 'var(--u3)', c2: 'var(--u3b)', hex: '#4B57A6', grad: 'linear-gradient(160deg,#3E4A9A,#E9A994)'}
+  1: {num: '一', name: '創造與再造', en: 'RE-MAKING', hex: '#D9572F', light: '#F2A541', grad: 'linear-gradient(160deg,#D9542F,#F2A541)'},
+  2: {num: '二', name: '數據與再發現', en: 'RE-CODING', hex: '#12907E', light: '#7FCBB7', grad: 'linear-gradient(160deg,#0F7F73,#7FCBB7)'},
+  3: {num: '三', name: '應用與再想像', en: 'RE-THINKING', hex: '#4652A4', light: '#E9A994', grad: 'linear-gradient(160deg,#3E4A9A,#E9A994)'}
 };
 D.units.forEach((u, i) => Object.assign(UNITS[i + 1], {heading: u.heading, paras: u.paras}));
-const unitColors = n => `--c1:${UNITS[n].hex};--c2:${UNITS[n].c2};`;
+const codesOf = n => Object.keys(D.works).filter(c => +c[0] === n);
+const goalsOf = code => (D.works[code].sections.find(s => s.h === '專案目標') || {p: []}).p;
+const summaryOf = code => (D.works[code].sections.find(s => s.h === '專案簡述' || s.h === '專案背景') || {p: ['']}).p[0];
 
 /* ---------- layout (cm) ---------- */
-const X0 = -250, X1 = 962, FLOOR = 22, H = 300;
+const X0 = -250, X1 = 962, FLOOR = 26, H = 252;
 const BOARDS = [
   {id: 'L1', x: 7.5,   w: 85, img: 'assets/img/unit3-board-b.jpg', works: ['3-3'], unit: 3},
   {id: 'L2', x: 112.5, w: 85, img: 'assets/img/unit3-board-a.jpg', works: ['3-1', '3-2'], unit: 3},
@@ -43,297 +52,412 @@ const BOARDS = [
   {id: 'L7', x: 742.5, w: 85, img: 'assets/img/statement-board.jpg', statement: true},
   {id: 'L8', x: 847.5, w: 85, img: 'assets/img/key-visual.jpg', kv: true}
 ];
-const TABLETS = [
-  {x: 102.5, unit: 3, open: '3-3', label: 'TITAN・EmoGuard・通報平台'},
-  {x: 347.5, unit: 2, open: '2-3', label: 'Budi・人臉辨識・任性'},
-  {x: 592.5, unit: 1, open: '1-2', label: 'QuakeScope・繪本・海洋'}
-];
+const TABLETS = [{x: 102.5, unit: 3, open: '3-3'}, {x: 347.5, unit: 2, open: '2-3'}, {x: 592.5, unit: 1, open: '1-2'}];
 const BOOKS = [
   {x: 557, code: '1-1', title: '奇幻劇場之旅', cover: 'linear-gradient(160deg,#C24E3A,#F2A541)'},
   {x: 628, code: '1-3', title: '你聽，那是海的哭聲', cover: 'linear-gradient(170deg,#E9F1F2 0 30%,#3F8FB0 30%,#1E4E7A)'},
   {x: 373, code: '2-2', title: '一顆種子的十年', cover: 'linear-gradient(160deg,#5B8C3A,#E8C35A)'}
 ];
+// 由左到右；參觀順序是由右往左
 const ZONES = [
-  {label: '白牆互動區', x0: X0, x1: 0, color: '#3A307C', go: -125},
-  {label: '單元三 應用與再想像', x0: 0, x1: 247.5, color: UNITS[3].hex, go: 125},
-  {label: '單元二 數據與再發現', x0: 247.5, x1: 492.5, color: UNITS[2].hex, go: 370},
-  {label: '單元一 創造與再造', x0: 492.5, x1: 737.5, color: UNITS[1].hex, go: 615},
-  {label: '策展論述', x0: 737.5, x1: 842.5, color: '#4F6388', go: 785},
-  {label: '主視覺', x0: 842.5, x1: X1, color: '#5480E1', go: 900}
+  {key: 'weave', label: '白牆互動區', short: '互動', x0: X0, x1: 0, color: '#24201C', sec: 's-weave'},
+  {key: 'u3', label: '單元三　應用與再想像', short: '單元三', x0: 0, x1: 247.5, color: UNITS[3].hex, sec: 's-unit3', unit: 3},
+  {key: 'u2', label: '單元二　數據與再發現', short: '單元二', x0: 247.5, x1: 492.5, color: UNITS[2].hex, sec: 's-unit2', unit: 2},
+  {key: 'u1', label: '單元一　創造與再造', short: '單元一', x0: 492.5, x1: 737.5, color: UNITS[1].hex, sec: 's-unit1', unit: 1},
+  {key: 'st', label: '策展論述', short: '論述', x0: 737.5, x1: 842.5, color: '#4F6388', sec: 's-statement'},
+  {key: 'kv', label: '主視覺', short: '主視覺', x0: 842.5, x1: X1, color: '#5480E1', sec: 'hero'}
 ];
 
+/* ---------- generative yarn cover ---------- */
+function rng(seed) { let s = 0; for (const ch of seed) s = (s * 31 + ch.charCodeAt(0)) % 233280; return () => (s = (s * 9301 + 49297) % 233280) / 233280; }
+function coverSVG(code, n) {
+  const u = UNITS[n], r = rng(code + 'remix');
+  const ns = 'http://www.w3.org/2000/svg';
+  const svg = document.createElementNS(ns, 'svg');
+  svg.setAttribute('viewBox', '0 0 300 200'); svg.setAttribute('preserveAspectRatio', 'xMidYMid slice'); svg.setAttribute('aria-hidden', 'true');
+  const tones = [u.light, '#FFFFFF', '#FBC45F', u.hex];
+  let html = `<defs><linearGradient id="g${code}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${u.hex}"/><stop offset="1" stop-color="${u.light}"/></linearGradient></defs><rect width="300" height="200" fill="url(#g${code})"/>`;
+  for (let i = 0; i < 7; i++) {
+    const y0 = 20 + r() * 160, y1 = 20 + r() * 160, c1 = r() * 200, c2 = r() * 200;
+    const col = tones[i % 3], w = 3 + r() * 5;
+    html += `<path d="M-10 ${y0.toFixed(1)} C 90 ${c1.toFixed(1)}, 210 ${c2.toFixed(1)}, 310 ${y1.toFixed(1)}" fill="none" stroke="${col}" stroke-width="${w.toFixed(1)}" stroke-linecap="round" opacity="${(.35 + r() * .45).toFixed(2)}"/>`;
+  }
+  for (let i = 0; i < 3; i++) {
+    const cx = 40 + r() * 220, cy = 40 + r() * 120, rr = 10 + r() * 18;
+    html += `<circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="${rr.toFixed(1)}" fill="none" stroke="#fff" stroke-width="2" opacity=".55"/>`;
+  }
+  svg.innerHTML = html;
+  return svg;
+}
+
+/* ================= WALL (tablet / desktop) ================= */
 const stage = $('#stage'), scene = $('#scene');
 let U = 2;
 const px = cm => cm * U;
-const place = (el, x, y, w, hgt) => {
-  el.style.left = px(x - X0) + 'px';
-  el.style.bottom = px(y + FLOOR) + 'px';
-  el.style.width = px(w) + 'px';
-  el.style.height = px(hgt) + 'px';
+const place = (el, x, y, w, hh) => {
+  el.style.left = px(x - X0) + 'px'; el.style.bottom = px(y + FLOOR) + 'px';
+  el.style.width = px(w) + 'px'; el.style.height = px(hh) + 'px';
   return el;
 };
-
-function workTitleShort(code) { return D.works[code].short; }
-function firstPara(code, head) {
-  const s = D.works[code].sections.find(s => s.h === head) || D.works[code].sections[0];
-  return s ? s.p : [];
-}
-
 function makeBoardFace(b) {
   if (b.img) return h('img', {class: 'face', src: b.img, alt: '', loading: 'lazy', draggable: 'false'});
   const u = UNITS[b.unit];
-  if (b.unitText) {
-    return h('div', {class: 'face mk small', style: `--grad:${u.grad};--accent:${u.hex}`},
-      h('span', {class: 'mk-en'}, u.en),
-      h('p', {class: 'mk-title'}, u.name),
-      ...u.paras.slice(0, 2).map(p => h('p', {class: 'mk-p'}, p)));
-  }
+  if (b.unitText) return h('div', {class: 'face mk small', style: `--grad:${u.grad};--accent:${u.hex}`},
+    h('p', {class: 'mk-title'}, u.name), ...u.paras.slice(0, 2).map(p => h('p', {class: 'mk-p'}, p)));
   const parts = [];
   b.works.forEach((code, i) => {
-    const w = D.works[code];
     if (i) parts.push(h('div', {class: 'mk-split'}));
-    parts.push(h('span', {class: 'mk-code'}, code), h('p', {class: 'mk-title'}, w.short));
-    if (b.works.length === 1) {
-      parts.push(h('span', {class: 'mk-h'}, '專案目標'));
-      firstPara(code, '專案目標').slice(0, 3).forEach(p => parts.push(h('p', {class: 'mk-p'}, p)));
-      parts.push(h('span', {class: 'mk-h'}, '專案簡述'));
-      firstPara(code, '專案簡述').slice(0, 1).forEach(p => parts.push(h('p', {class: 'mk-p'}, p)));
-    } else {
-      firstPara(code, '專案目標').slice(0, 2).forEach(p => parts.push(h('p', {class: 'mk-p'}, p)));
-    }
-    parts.push(h('div', {class: 'mk-ph'}, '作品圖（待補）'));
+    parts.push(h('span', {class: 'mk-code'}, code), h('p', {class: 'mk-title'}, D.works[code].short));
+    goalsOf(code).slice(0, b.works.length === 1 ? 3 : 2).forEach(p => parts.push(h('p', {class: 'mk-p'}, p)));
   });
   return h('div', {class: 'face mk', style: `--grad:${u.grad};--accent:${u.hex}`}, ...parts);
 }
-
-function boardLabel(b) {
-  if (b.kv) return '主視覺';
-  if (b.statement) return '策展論述';
-  if (b.unitText) return `單元${'一二三'[b.unitText - 1]}論述：${UNITS[b.unitText].name}`;
-  return b.works.map(c => `${c}《${workTitleShort(c)}》`).join('＋');
+function boardName(b) {
+  if (b.kv) return ['', '主視覺'];
+  if (b.statement) return ['', '策展論述'];
+  if (b.unitText) return [`單元${UNITS[b.unitText].num}`, '子題論述'];
+  return [b.works.join('・'), b.works.map(c => D.works[c].short)];
 }
-function openBoard(b) {
-  if (b.kv) return openKV();
-  if (b.statement) return openStatement();
-  if (b.unitText) return openUnit(b.unitText);
-  openWork(b.works[0], {group: b.works});
+function openBoard(b, el) {
+  if (b.kv) return openKV(el);
+  if (b.statement) return openStatement(el);
+  if (b.unitText) return openUnit(b.unitText, el);
+  openWork(b.works[0], {from: el});
 }
-
+function press(el, fn) { // lift, then open
+  return () => { if (REDUCED) return fn(el); el.classList.add('lift'); setTimeout(() => { el.classList.remove('lift'); fn(el); }, 160); };
+}
+const parallaxEls = [];
 function buildScene() {
-  scene.textContent = '';
+  scene.textContent = ''; parallaxEls.length = 0;
   scene.style.width = px(X1 - X0) + 'px';
   scene.style.height = px(H + FLOOR) + 'px';
-  const layer = (cls, x, y, w, hh, z = 0) => { const el = place(h('div', {class: 'layer ' + cls}), x, y, w, hh); el.style.zIndex = z; scene.append(el); return el; };
+  const layer = (cls, x, y, w, hh) => { const el = place(h('div', {class: 'layer ' + cls}), x, y, w, hh); scene.append(el); return el; };
+  layer('wallbg', 0, 0, X1, H);
+  layer('whitewall', X0, 0, -X0, H);
+  layer('floorline', X0, -1, X1 - X0, 1);
+  layer('rail', 0, 119, 940, 1.6);
+  for (const z of ZONES) { const s = place(h('div', {class: 'snap'}), z.x0, -FLOOR, z.x1 - z.x0, H + FLOOR); s.dataset.zone = z.key; scene.append(s); }
 
-  layer('floor', X0, -FLOOR, X1 - X0, FLOOR);
-  const win = layer('window', 0, 0, 940, H);
-  for (let i = 0; i <= 8; i++) { const m = h('div', {class: 'mullion'}); m.style.left = px(i * 117.5) - px(1.5) + 'px'; win.append(m); }
-  layer('ceiling', X0, H - 8, X1 - X0, 8, 1);
-  layer('whitewall', -225, 0, 200, H);
-  layer('', -25, 0, 25, H).style.background = 'linear-gradient(90deg,#D9DBE2,#C3C7D2)';
-  layer('', 940, 0, X1 - 940, H).style.background = 'linear-gradient(90deg,#C3C7D2,#D9DBE2)';
-
-  // boards
   for (const b of BOARDS) {
     const big = b.w === 85, y = big ? 83 : 123, hh = big ? 150 : 70;
-    const btn = place(h('button', {class: 'obj board', type: 'button', 'aria-label': `${b.id} 展板：${boardLabel(b)}`, onclick: () => openBoard(b)},
-      makeBoardFace(b), h('span', {class: 'tag'}, boardLabel(b))), b.x, y, b.w, hh);
-    btn.style.zIndex = 2;
-    scene.append(btn);
-  }
-  // glass curtain (covers the lowest 40 cm of the big boards)
-  layer('glass', 0, 0, 940, 110, 3);
-  // rail
-  layer('rail', 0, 118, 940, 4, 4);
-  for (let x = 0; x <= 940; x += 117.5) layer('rail-post', x - 1.5, 0, 3, 118, 4);
-
-  // tablets on the rail
-  for (const t of TABLETS) {
-    const u = UNITS[t.unit];
-    const btn = place(h('button', {class: 'obj tablet', type: 'button', 'aria-label': `單元${'一二三'[t.unit - 1]}平板：${t.label}`, onclick: () => openWork(t.open, {unitAll: true})},
-      h('div', {class: 'screen', style: `--c1:${u.hex};--c2:${t.unit === 3 ? '#E9A994' : t.unit === 2 ? '#7FCBB7' : '#F2A541'}`}, h('span', {}, h('b', {}, '▶ 互動'), u.en)),
-      h('span', {class: 'clamp'}), h('span', {class: 'pulse'}),
-      h('span', {class: 'tag'}, `平板：${t.label}`)), t.x - 12.5, 123, 25, 17.5);
-    btn.style.zIndex = 6;
-    scene.append(btn);
-  }
-  // hanging picture books
-  for (const bk of BOOKS) {
-    const btn = place(h('button', {class: 'obj book', type: 'button', 'aria-label': `懸掛繪本：${bk.title}`, onclick: () => openWork(bk.code, {tab: 'book'})},
-      h('span', {class: 'string'}), h('span', {class: 'cover', style: `--cover:${bk.cover}`}, h('b', {}, bk.title)),
-      h('span', {class: 'tag'}, `繪本《${bk.title}》`)), bk.x - 10.5, 84.3, 21, 29.7);
-    btn.style.zIndex = 5;
-    btn.style.animationDelay = (bk.x % 7) * -.8 + 's';
-    scene.append(btn);
-  }
-  // interactive weaving box on the white wall
-  const wb = place(h('button', {class: 'obj weavebox', type: 'button', 'aria-label': '白牆互動區：編織我們的數位未來', onclick: openWeave},
-    window.RemixWeave ? window.RemixWeave.thumb() : '',
-    h('span', {class: 'pulse'}),
-    h('span', {class: 'tag'}, '互動區《編織我們的數位未來》：點我一起織')), -201.8, 0, 153.6, 220);
-  wb.style.zIndex = 2;
-  scene.append(wb);
-
-  // zone labels on the floor + flow arrow
-  for (const z of ZONES) {
-    const lab = h('span', {class: 'zone-label'}, z.label);
-    lab.style.left = px((z.x0 + z.x1) / 2 - X0) + 'px';
-    lab.style.bottom = px(FLOOR * .32) + 'px';
-    lab.style.color = z.color;
+    const [k, name] = boardName(b);
+    const btn = place(h('button', {class: 'obj board', type: 'button', 'aria-label': `${k} ${name}`}, makeBoardFace(b)), b.x, y, b.w, hh);
+    btn.onclick = press(btn, el => openBoard(b, el));
+    btn.dataset.cx = b.x + b.w / 2;
+    scene.append(btn); parallaxEls.push(btn);
+    const lab = h('div', {class: 'blabel', style: (b.unit ? `--c:${UNITS[b.unit].hex};` : '') + `width:${px(b.w + 16)}px`}, k ? h('b', {}, k) : null, ...[].concat(name).map(t => h('span', {}, t)));
+    lab.style.left = px(b.x + b.w / 2 - X0) + 'px';
+    lab.style.top = px(H - y) + 8 + 'px';
     scene.append(lab);
   }
-  const arrow = h('span', {class: 'flow-arrow'}, '← 參觀動線（入口在右）');
-  arrow.style.right = px(4) + 'px'; arrow.style.bottom = px(H - 40) + 'px';
-  scene.append(arrow);
+  for (const t of TABLETS) {
+    const u = UNITS[t.unit];
+    const btn = place(h('button', {class: 'obj tablet', type: 'button', 'aria-label': `單元${u.num}平板：打開互動作品`},
+      h('div', {class: 'screen', style: `--c:${u.hex}`}, '▶')), t.x - 12.5, 121, 25, 17.5);
+    btn.onclick = press(btn, el => openWork(t.open, {from: el}));
+    btn.style.zIndex = 3;
+    scene.append(btn);
+  }
+  for (const bk of BOOKS) {
+    const btn = place(h('button', {class: 'obj book', type: 'button', 'aria-label': `懸掛繪本：${bk.title}`},
+      h('span', {class: 'string'}), h('span', {class: 'cover', style: `--cover:${bk.cover}`}, h('b', {}, bk.title))), bk.x - 10.5, 84.3, 21, 29.7);
+    btn.onclick = press(btn, el => openWork(bk.code, {tab: 'book', from: el}));
+    btn.style.zIndex = 3;
+    scene.append(btn);
+  }
+  const wb = place(h('button', {class: 'obj weavebox', type: 'button', 'aria-label': '白牆互動區：編織我們的數位未來'},
+    window.RemixWeave.thumb()), -201.8, 0, 153.6, 220);
+  wb.onclick = press(wb, el => openWeave(el));
+  scene.append(wb);
+  const wl = h('div', {class: 'blabel'}, h('b', {}, '白牆互動區'), '編織我們的數位未來');
+  wl.style.left = px(-125 - X0) + 'px'; wl.style.top = px(H) + 6 + 'px';
+  scene.append(wl);
 }
-
-/* ---------- stage size, drag & wheel ---------- */
-function resize() {
-  const avail = Math.min(window.innerHeight - 250, 760);
-  U = Math.max(1.25, Math.min(2.6, avail / (H + FLOOR)));
-  if (window.innerWidth < 600) U = Math.max(1.1, Math.min(U, 1.5));
+function zoneAtCenter() {
+  const max = stage.scrollWidth - stage.clientWidth;
+  if (stage.scrollLeft >= max - 2) return ZONES.length - 1;
+  if (stage.scrollLeft <= 2) return 0;
+  const mid = (stage.scrollLeft + stage.clientWidth / 2) / U + X0;
+  return Math.max(0, ZONES.findIndex(z => mid >= z.x0 && mid < z.x1));
+}
+function goZone(i, smooth = true) {
+  i = Math.max(0, Math.min(ZONES.length - 1, i));
+  const z = ZONES[i];
+  stage.scrollTo({left: px((z.x0 + z.x1) / 2 - X0) - stage.clientWidth / 2, behavior: smooth && !REDUCED ? 'smooth' : 'auto'});
+}
+let lastZone = -1;
+function onStageScroll() {
+  const i = zoneAtCenter();
+  if (i !== lastZone) {
+    lastZone = i;
+    const lab = $('#pg-label');
+    lab.textContent = ZONES[i].label;
+    lab.style.color = ZONES[i].color;
+    $('.pg-prev').disabled = i === 0;
+    $('.pg-next').disabled = i === ZONES.length - 1;
+  }
+  if (REDUCED) return;
+  const mid = stage.scrollLeft + stage.clientWidth / 2;
+  for (const el of parallaxEls) {
+    const d = (px(+el.dataset.cx - X0) - mid) / stage.clientWidth; // -1..1
+    el.style.transform = `translateX(${(-d * 14).toFixed(1)}px)`;
+  }
+}
+function resizeWall() {
+  if (getComputedStyle($('#wall')).display === 'none') return;
+  const zoneIdx = lastZone >= 0 ? lastZone : ZONES.length - 1;
+  const byH = (Math.min(window.innerHeight - 230, 760)) / (H + FLOOR);
+  const byW = window.innerWidth / 280; // one zone fits the screen
+  U = Math.max(1.2, Math.min(byH, byW, 3.2));
   document.documentElement.style.setProperty('--u', U + 'px');
-  const ratio = stage.scrollWidth > stage.clientWidth ? stage.scrollLeft / (stage.scrollWidth - stage.clientWidth) : 1;
   buildScene();
-  stage.scrollLeft = ratio * (stage.scrollWidth - stage.clientWidth);
-  updateLens();
+  goZone(zoneIdx, false);
+  onStageScroll();
 }
+// drag with a mouse; touch uses native scrolling + snap
 let drag = null, moved = false;
-stage.addEventListener('pointerdown', e => {
-  if (e.pointerType === 'touch') return; // touch uses native scrolling
-  drag = {x: e.clientX, s: stage.scrollLeft}; moved = false;
-});
+stage.addEventListener('pointerdown', e => { if (e.pointerType !== 'mouse') return; drag = {x: e.clientX, s: stage.scrollLeft}; moved = false; });
 window.addEventListener('pointermove', e => {
   if (!drag) return;
   const dx = e.clientX - drag.x;
   if (Math.abs(dx) > 5) { moved = true; stage.classList.add('dragging'); }
   if (moved) stage.scrollLeft = drag.s - dx;
 });
-window.addEventListener('pointerup', () => { drag = null; setTimeout(() => stage.classList.remove('dragging'), 0); });
+window.addEventListener('pointerup', () => { if (drag && moved) goZone(zoneAtCenter()); drag = null; setTimeout(() => stage.classList.remove('dragging'), 0); });
 stage.addEventListener('click', e => { if (moved) { e.stopPropagation(); e.preventDefault(); moved = false; } }, true);
-stage.addEventListener('wheel', e => {
-  if (Math.abs(e.deltaX) > Math.abs(e.deltaY)) return;
-  const max = stage.scrollWidth - stage.clientWidth;
-  if ((e.deltaY < 0 && stage.scrollLeft <= 0) || (e.deltaY > 0 && stage.scrollLeft >= max)) return; // let the page scroll at the ends
-  e.preventDefault();
-  stage.scrollLeft -= e.deltaY; // 往下捲 = 往左走（照參觀動線）
-}, {passive: false});
+stage.addEventListener('scroll', () => requestAnimationFrame(onStageScroll), {passive: true});
 stage.addEventListener('keydown', e => {
-  if (e.key === 'ArrowLeft') { stage.scrollBy({left: -px(110), behavior: 'smooth'}); e.preventDefault(); }
-  if (e.key === 'ArrowRight') { stage.scrollBy({left: px(110), behavior: 'smooth'}); e.preventDefault(); }
+  if (e.key === 'ArrowLeft') { goZone(zoneAtCenter() - 1); e.preventDefault(); }
+  if (e.key === 'ArrowRight') { goZone(zoneAtCenter() + 1); e.preventDefault(); }
 });
-$('.pan-left').onclick = () => stage.scrollBy({left: -stage.clientWidth * .7, behavior: 'smooth'});
-$('.pan-right').onclick = () => stage.scrollBy({left: stage.clientWidth * .7, behavior: 'smooth'});
+$('.pg-prev').onclick = () => goZone(zoneAtCenter() - 1);
+$('.pg-next').onclick = () => goZone(zoneAtCenter() + 1);
 
-/* ---------- minimap ---------- */
-const minimap = $('#minimap');
-const lens = h('span', {class: 'lens'});
-function buildMinimap() {
-  minimap.textContent = '';
+/* ================= MAP (phone) ================= */
+function buildMap() {
+  const map = $('#map');
+  const row = h('div', {class: 'map-row'});
   for (const z of ZONES) {
-    minimap.append(h('button', {type: 'button', style: `--w:${z.x1 - z.x0};--c:${z.color}`, title: z.label,
-      onclick: () => stage.scrollTo({left: px(z.go - X0) - stage.clientWidth / 2, behavior: 'smooth'})}, z.label));
+    const blocks = h('span', {class: 'blocks'});
+    if (z.key === 'weave') blocks.append(h('i', {class: 'wb'}));
+    else BOARDS.filter(b => b.x >= z.x0 && b.x < z.x1).forEach(b => blocks.append(h('i', {class: b.w === 35 ? 's' : ''})));
+    row.append(h('a', {href: '#' + z.sec, style: `--w:${z.x1 - z.x0};--c:${z.color}`, 'data-sec': z.sec}, blocks, h('span', {}, z.short)));
   }
-  minimap.append(lens);
+  map.append(row, h('div', {class: 'map-flow'}, '← 參觀動線：由右往左'));
 }
-function updateLens() {
-  const total = stage.scrollWidth || 1;
-  const w = minimap.clientWidth;
-  lens.style.left = (stage.scrollLeft / total) * w + 'px';
-  lens.style.width = Math.min(1, stage.clientWidth / total) * w + 'px';
-  const mid = (stage.scrollLeft + stage.clientWidth / 2) / U + X0;
-  [...minimap.querySelectorAll('button')].forEach((b, i) => b.classList.toggle('on', mid >= ZONES[i].x0 && mid < ZONES[i].x1));
-}
-stage.addEventListener('scroll', updateLens, {passive: true});
 
-/* ---------- index list ---------- */
-function buildIndex() {
-  const list = $('#index-list');
+/* ================= TOUR (all sizes) ================= */
+function flipCard({front, back, label, extra = ''}) {
+  const card = h('div', {class: 'flip reveal ' + extra});
+  const inner = h('div', {class: 'flip-inner'});
+  const frontBtn = h('button', {class: 'face2 front', type: 'button', 'aria-label': label + '（翻面看介紹）', 'aria-expanded': 'false'}, ...front);
+  const backEl = h('div', {class: 'face2 back', 'aria-hidden': 'true'}, ...back);
+  const set = on => {
+    card.classList.toggle('flipped', on);
+    frontBtn.setAttribute('aria-expanded', on); backEl.setAttribute('aria-hidden', !on);
+    backEl.querySelectorAll('button').forEach(b => b.tabIndex = on ? 0 : -1);
+    frontBtn.tabIndex = on ? -1 : 0;
+    if (on) setTimeout(() => backEl.querySelector('button')?.focus({preventScroll: true}), REDUCED ? 0 : 350);
+  };
+  frontBtn.onclick = () => set(true);
+  card.flipBack = () => { set(false); frontBtn.focus({preventScroll: true}); };
+  inner.append(frontBtn, backEl); card.append(inner);
+  backEl.querySelectorAll('button').forEach(b => b.tabIndex = -1);
+  return card;
+}
+function workCard(code) {
+  const w = D.works[code], n = w.unit, u = UNITS[n];
+  const art = h('div', {class: 'cover-art'}, coverSVG(code, n), h('span', {class: 'code'}, code));
+  let card;
+  const back = [
+    h('span', {class: 'bk-code'}, `${code}・單元${u.num}`),
+    h('h3', {}, w.short),
+    h('ul', {}, goalsOf(code).slice(0, 3).map(g => h('li', {}, g))),
+    h('p', {class: 'team'}, '團隊：' + (w.team || '名單待補')),
+    h('div', {class: 'acts'},
+      h('button', {class: 'btn', type: 'button', onclick: () => openWork(code, {from: card})}, '看作品'),
+      h('button', {class: 'btn ghost', type: 'button', onclick: () => card.flipBack()}, '翻回'))
+  ];
+  card = flipCard({label: `${code} ${w.title}`, front: [art, h('div', {class: 'front-text'},
+    h('h3', {}, w.title), h('div', {class: 'chips'}, w.media.map(m => h('span', {class: 'chip'}, m.label.replace(/《.*》/, '')))),
+    h('span', {class: 'hint'}, '點一下翻面 ↻'))], back});
+  card.style.setProperty('--c', u.hex);
+  card.dataset.code = code;
+  return card;
+}
+function unitCard(n) {
+  const u = UNITS[n];
+  let card;
+  card = flipCard({label: `單元${u.num} ${u.name}`, extra: 'unit-flip', front: [
+    h('span', {class: 'u-n'}, `單元${u.num}`),
+    h('span', {}, h('span', {class: 'u-name'}, u.name), h('br'), h('span', {class: 'u-en'}, u.en)),
+    h('span', {class: 'hint'}, '點一下看子題論述 ↻')],
+  back: [
+    h('span', {class: 'bk-code'}, `單元${u.num}・${u.en}`),
+    h('h3', {}, u.name),
+    h('p', {}, u.paras.join('')),
+    h('div', {class: 'acts'},
+      h('button', {class: 'btn', type: 'button', onclick: () => openUnit(n, card)}, '閱讀全文'),
+      h('button', {class: 'btn ghost', type: 'button', onclick: () => card.flipBack()}, '翻回'))]});
+  card.style.setProperty('--c', u.hex);
+  card.querySelector('.front').style.background = u.grad;
+  return card;
+}
+function buildTour() {
+  const root = $('#tour-sections');
+  // statement
+  root.append(h('section', {class: 'sec', id: 's-statement', 'data-zone': 'st'},
+    h('div', {class: 'sec-head reveal'}, h('span', {class: 'tag'}, '策展論述'), h('h2', {}, D.statement.title)),
+    h('div', {class: 'statement-card reveal'},
+      h('div', {}, ...D.statement.paras.slice(0, 2).map(p => h('p', {}, p)),
+        h('button', {class: 'btn', type: 'button', onclick: e => openStatement(e.currentTarget)}, '閱讀全文')),
+      h('img', {src: 'assets/img/key-visual.jpg', alt: '', loading: 'lazy'}))));
   for (const n of [1, 2, 3]) {
     const u = UNITS[n];
-    const codes = Object.keys(D.works).filter(c => +c[0] === n);
-    list.append(h('div', {class: 'unit-block', style: unitColors(n)},
-      h('div', {class: 'unit-card', style: `--c1:${u.hex};--c2:${n === 1 ? '#F2A541' : n === 2 ? '#7FCBB7' : '#E9A994'}`},
-        h('p', {class: 'eyebrow'}, `單元${'一二三'[n - 1]}・${u.en}`),
-        h('h3', {}, u.name),
-        h('p', {}, u.paras[0]),
-        h('button', {type: 'button', onclick: () => openUnit(n)}, '閱讀單元論述')),
-      h('div', {class: 'work-cards'}, codes.map(c => {
-        const w = D.works[c];
-        return h('button', {class: 'work-card', type: 'button', style: `--c1:${u.hex}`, onclick: () => openWork(c, {unitAll: true})},
-          h('span', {class: 'code'}, c),
-          h('h4', {}, w.title),
-          h('p', {}, (w.sections.find(s => s.h === '專案簡述' || s.h === '專案背景') || {p: ['']}).p[0]),
-          h('div', {class: 'chips'}, w.media.map(m => h('span', {class: 'chip'}, m.label))));
-      }))));
+    const cards = h('div', {class: 'cards'}, unitCard(n), ...codesOf(n).map(workCard));
+    [...cards.children].forEach((c, i) => c.style.setProperty('--d', (i * .08) + 's'));
+    root.append(h('section', {class: 'sec', id: 's-unit' + n, 'data-zone': 'u' + n, style: `--c:${u.hex}`},
+      h('div', {class: 'sec-head reveal'}, h('span', {class: 'tag'}, `單元${u.num}・${u.en}`), h('h2', {}, u.name)), cards));
   }
+  const thumb = h('div', {class: 'wthumb'}, window.RemixWeave.thumb());
+  root.append(h('section', {class: 'sec', id: 's-weave', 'data-zone': 'weave'},
+    h('div', {class: 'sec-head reveal'}, h('span', {class: 'tag'}, '白牆互動區'), h('h2', {}, '《編織我們的數位未來》')),
+    h('div', {class: 'weave-card reveal'}, thumb, h('div', {},
+      h('p', {}, '每一條線，都是一位觀眾的選擇。挑一種顏色的線，從起點出發，三題各選一個答案，最後在終點打結。獨立的選擇，慢慢交織成一張網。'),
+      h('button', {class: 'btn', type: 'button', onclick: e => openWeave(e.currentTarget)}, '一起來織')))));
 }
 
-/* ---------- about ---------- */
-function buildAbout() {
-  const st = $('#statement-text');
-  st.append(h('p', {class: 'eyebrow'}, '策展論述'), h('h2', {}, D.statement.title), ...D.statement.paras.map(p => h('p', {}, p)));
-  for (const n of [1, 2, 3]) {
-    st.append(h('div', {class: 'unit-st'}, h('h3', {}, UNITS[n].heading), ...UNITS[n].paras.map(p => h('p', {}, p))));
-  }
+/* reveal on scroll */
+function setupReveal() {
+  const els = document.querySelectorAll('.reveal');
+  if (REDUCED || !('IntersectionObserver' in window)) { els.forEach(e => e.classList.add('in')); return; }
+  const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), {rootMargin: '0px 0px -8% 0px'});
+  els.forEach(e => io.observe(e));
+}
+/* map highlight on phone */
+function setupMapSpy() {
+  const links = [...document.querySelectorAll('#map a')];
+  if (!('IntersectionObserver' in window)) return;
+  const io = new IntersectionObserver(es => es.forEach(e => {
+    if (e.isIntersecting) links.forEach(a => a.classList.toggle('on', a.dataset.sec === e.target.id));
+  }), {rootMargin: '-45% 0px -50% 0px'});
+  ZONES.forEach(z => { const el = document.getElementById(z.sec); if (el) io.observe(el); });
 }
 
-/* ---------- viewer ---------- */
-const viewer = $('#viewer'), vBody = $('#viewer-body'), vTabs = $('#viewer-tabs'), vSwitch = $('#viewer-switch');
-let lastFocus = null;
-function showViewer() {
-  if (viewer.hidden) lastFocus = document.activeElement;
+/* yarn line woven down the page as you scroll */
+const yarnSvg = $('#yarn-line');
+let yarnLen = 0, yarnPaths = [];
+function buildYarn() {
+  const tour = $('#tour'), H2 = tour.scrollHeight, x = parseFloat(getComputedStyle(yarnSvg).width) * .55;
+  yarnSvg.setAttribute('viewBox', `0 0 ${x * 2} ${H2}`);
+  yarnSvg.style.height = H2 + 'px';
+  const loops = [...tour.querySelectorAll('.sec-head')].map(el => el.offsetTop + el.offsetHeight / 2);
+  let d = `M${x} 0`, yPrev = 0, i = 0;
+  for (const ly of loops) {
+    const mid = (yPrev + ly) / 2, sw = (i++ % 2 ? 1 : -1) * x * .55;
+    d += ` C ${x + sw} ${yPrev + (mid - yPrev) * .6}, ${x - sw} ${mid + (ly - mid) * .4}, ${x} ${ly - 14}`;
+    const r = Math.min(13, x * .75);
+    d += ` c ${r * 1.4} 0, ${r * 1.4} ${r * 2}, 0 ${r * 2} c ${-r * 1.4} 0, ${-r * 1.4} ${-r * 2.2}, ${r * .3} ${-r * 1.6}`;
+    d += ` c ${r * .6} ${r * .5}, ${r * .2} ${r * 1.3}, ${-r * .3} ${r * 1.6}`;
+    yPrev = ly + 14;
+  }
+  d += ` C ${x + x * .5} ${yPrev + 120}, ${x - x * .5} ${H2 - 120}, ${x} ${H2}`;
+  yarnSvg.innerHTML = `<path d="${d}" stroke="rgba(0,0,0,.10)" stroke-width="5" transform="translate(1 2)"/><path d="${d}" stroke="#E8A738" stroke-width="3.4"/><path d="${d}" stroke="rgba(255,255,255,.55)" stroke-width="1" stroke-dasharray="3 5"/>`;
+  yarnPaths = [...yarnSvg.querySelectorAll('path')];
+  yarnLen = yarnPaths[1].getTotalLength();
+  yarnPaths.forEach(p => { p.style.strokeDasharray = p === yarnPaths[2] ? '' : `${yarnLen} ${yarnLen}`; });
+  updateYarn();
+}
+function updateYarn() {
+  if (!yarnLen) return;
+  const tour = $('#tour'), r = tour.getBoundingClientRect();
+  let prog = (window.innerHeight * .7 - r.top) / r.height;
+  if (REDUCED) prog = 1;
+  prog = Math.max(0, Math.min(1, prog));
+  yarnPaths[0].style.strokeDashoffset = yarnPaths[1].style.strokeDashoffset = yarnLen * (1 - prog);
+  yarnPaths[2].style.opacity = prog > .02 ? 1 : 0;
+  yarnPaths[2].style.clipPath = `inset(0 0 ${((1 - prog) * 100).toFixed(1)}% 0)`;
+}
+window.addEventListener('scroll', () => requestAnimationFrame(updateYarn), {passive: true});
+
+/* ================= VIEWER ================= */
+const viewer = $('#viewer'), panel = $('#viewer-panel'), vBody = $('#viewer-body'), vTabs = $('#viewer-tabs');
+const vPrev = $('#viewer-prev'), vNext = $('#viewer-next'), vExt = $('#viewer-ext');
+let lastFrom = null, cur = null;
+
+function withTransition(from, fn) {
+  const can = document.startViewTransition && !REDUCED && from && from.isConnected;
+  if (!can) { viewer.classList.remove('vt'); return fn(); }
+  viewer.classList.add('vt');
+  from.style.viewTransitionName = 'work-hero';
+  const t = document.startViewTransition(() => { from.style.viewTransitionName = ''; fn(); panel.style.viewTransitionName = 'work-hero'; });
+  t.finished.finally(() => { panel.style.viewTransitionName = ''; });
+}
+function show(from) {
+  if (viewer.hidden) lastFrom = from || document.activeElement;
   viewer.hidden = false;
   document.body.style.overflow = 'hidden';
-  setTimeout(() => $('.viewer-close').focus(), 50);
+  setTimeout(() => $('.v-close').focus({preventScroll: true}), 60);
 }
 function closeViewer() {
-  viewer.hidden = true;
-  vBody.textContent = ''; // stops videos and unloads iframes
-  document.body.style.overflow = '';
-  if (location.hash.length > 1 && !/^#(wall|index|about)$/.test(location.hash)) history.replaceState(null, '', location.pathname + location.search);
-  if (lastFocus) lastFocus.focus({preventScroll: true});
+  const target = lastFrom && lastFrom.isConnected ? lastFrom : null;
+  const done = () => {
+    viewer.hidden = true; vBody.textContent = ''; document.body.style.overflow = ''; cur = null;
+    if (location.hash.length > 1 && !/^#(top|s-)/.test(location.hash)) history.replaceState(null, '', location.pathname + location.search);
+  };
+  if (target && document.startViewTransition && !REDUCED && viewer.classList.contains('vt')) {
+    panel.style.viewTransitionName = 'work-hero';
+    const t = document.startViewTransition(() => { panel.style.viewTransitionName = ''; done(); target.style.viewTransitionName = 'work-hero'; });
+    t.finished.finally(() => { target.style.viewTransitionName = ''; });
+  } else done();
+  if (target) target.focus({preventScroll: true});
 }
 viewer.addEventListener('click', e => { if (e.target.closest('[data-close]')) closeViewer(); });
-document.addEventListener('keydown', e => { if (e.key === 'Escape' && !viewer.hidden) closeViewer(); });
+document.addEventListener('keydown', e => {
+  if (viewer.hidden) return;
+  if (e.key === 'Escape') closeViewer();
+  if (e.target.closest('input,textarea')) return;
+  if (e.key === 'ArrowRight' && !vNext.hidden) step(1);
+  if (e.key === 'ArrowLeft' && !vPrev.hidden) step(-1);
+});
 
-function setHead({unitLine, title, color}) {
-  viewer.style.cssText = `--c1:${color}`;
-  $('#viewer-unit').textContent = unitLine;
+function setHead({unit, title, color, ext}) {
+  panel.style.setProperty('--c', color);
+  $('#viewer-unit').textContent = unit;
   $('#viewer-title').textContent = title;
+  vExt.hidden = !ext || KIOSK;
+  if (ext) vExt.href = ext;
 }
-function setTabs(tabs, active) {
+function setTabs(tabs, active, dir = 0) {
   vTabs.textContent = '';
-  tabs.forEach((t, i) => {
-    vTabs.append(h('button', {type: 'button', role: 'tab', class: i === active ? 'on' : null, 'aria-selected': i === active ? 'true' : 'false',
-      onclick: () => setTabs(tabs, i)}, t.label));
-  });
-  vBody.textContent = '';
-  vBody.scrollTop = 0;
+  vTabs.classList.toggle('single', tabs.length < 2);
+  tabs.forEach((t, i) => vTabs.append(h('button', {type: 'button', role: 'tab', class: i === active ? 'on' : null, 'aria-selected': String(i === active),
+    onclick: () => setTabs(tabs, i)}, t.label)));
+  vBody.textContent = ''; vBody.scrollTop = 0;
+  vBody.classList.remove('slide-l', 'slide-r');
+  if (dir && !REDUCED) { void vBody.offsetWidth; vBody.classList.add(dir > 0 ? 'slide-l' : 'slide-r'); }
   vBody.append(tabs[active].render());
+  const t = tabs[active];
+  vExt.hidden = KIOSK || !t.ext;
+  if (t.ext) vExt.href = t.ext;
 }
-
-function frame(src, open, label) {
+function frame(src, label) {
   const wrap = h('div', {class: 'frame-wrap'});
-  const absolute = new URL(src, location.href).href;
   const loading = h('div', {class: 'frame-loading'}, '載入中…');
-  const ifr = h('iframe', {src, title: label, allow: 'fullscreen; autoplay; geolocation; clipboard-write; xr-spatial-tracking', allowfullscreen: true, loading: 'eager'});
+  const ifr = h('iframe', {src, title: label, allow: 'fullscreen; autoplay; geolocation; clipboard-write; xr-spatial-tracking', allowfullscreen: true});
   ifr.addEventListener('load', () => loading.remove());
-  wrap.append(h('div', {class: 'frame-bar'}, h('span', {}, '在頁面內預覽中，可直接操作。'), h('a', {href: open || absolute, target: '_blank', rel: 'noopener'}, '另開新分頁 ↗')), ifr, loading);
+  wrap.append(ifr, loading);
   return wrap;
 }
-function video(m) {
-  return h('div', {class: 'video-wrap'}, h('video', {src: m.src, poster: m.poster, controls: true, playsinline: true, preload: 'metadata'}));
-}
-function external(m) {
-  return h('div', {class: 'external'}, h('h3', {}, m.label), h('p', {}, m.note || ''), h('a', {class: 'btn', href: m.open, target: '_blank', rel: 'noopener'}, '另開新分頁瀏覽 ↗'));
-}
+const abs = src => new URL(src, location.href).href;
 function mediaTab(m) {
-  return {label: m.label, kind: m.type, render: () => m.type === 'video' ? video(m) : m.type === 'external' ? external(m) : frame(m.src, m.open, m.label)};
+  if (m.type === 'video') return {label: m.label, kind: 'video', render: () => h('div', {class: 'video-wrap'}, h('video', {src: m.src, poster: m.poster, controls: true, playsinline: true, preload: 'metadata'}))};
+  return {label: m.label, kind: m.type, ext: m.open || abs(m.src), render: () => frame(m.src, m.label)};
 }
 function infoTab(code) {
   const w = D.works[code];
-  return {label: '作品介紹', kind: 'info', render: () => {
+  return {label: '介紹', kind: 'info', render: () => {
     const box = h('div', {class: 'info'});
     for (const s of w.sections) {
       box.append(h('h3', {}, s.h));
@@ -345,64 +469,74 @@ function infoTab(code) {
     return box;
   }};
 }
-function imageTab(label, src, alt) {
-  return {label, kind: 'image', render: () => h('div', {class: 'board-image'}, h('img', {src, alt}))};
-}
+const imageTab = (label, src, alt) => ({label, kind: 'image', render: () => h('div', {class: 'board-image'}, h('img', {src, alt}))});
+const textTab = (label, paras) => ({label, kind: 'info', render: () => h('div', {class: 'info'}, ...paras.map(p => h('p', {}, p)))});
 
-function openWork(code, opts = {}) {
-  const w = D.works[code];
-  const n = w.unit, u = UNITS[n];
-  const group = opts.group || Object.keys(D.works).filter(c => +c[0] === n);
-  vSwitch.textContent = '';
-  for (const c of group) {
-    vSwitch.append(h('button', {type: 'button', class: c === code ? 'on' : null, onclick: () => openWork(c, {group})}, `${c} ${workTitleShort(c)}`));
-  }
-  setHead({unitLine: `單元${'一二三'[n - 1]}　${u.name} ${u.en}　・　${code}`, title: w.title, color: u.hex});
+function renderWork(code, opts = {}, dir = 0) {
+  const w = D.works[code], n = w.unit, u = UNITS[n];
+  cur = {type: 'work', code, group: opts.group || codesOf(n)};
+  setHead({unit: `單元${u.num} ${u.name}・${code}`, title: w.title, color: u.hex});
   const tabs = [...w.media.map(mediaTab), infoTab(code)];
   const board = BOARDS.find(b => b.img && b.works && b.works.includes(code));
   if (board) tabs.push(imageTab('展板', board.img, `${w.short} 展板`));
   let active = 0;
   if (opts.tab) { const i = tabs.findIndex(t => t.kind === opts.tab || (opts.tab === 'book' && /繪本/.test(t.label))); if (i >= 0) active = i; }
-  setTabs(tabs, active);
+  setTabs(tabs, active, dir);
+  const i = cur.group.indexOf(code);
+  vPrev.hidden = vNext.hidden = cur.group.length < 2;
+  vPrev.disabled = i <= 0; vNext.disabled = i >= cur.group.length - 1;
   history.replaceState(null, '', '#w=' + code);
-  showViewer();
 }
-function textTab(label, title, paras) {
-  return {label, kind: 'info', render: () => h('div', {class: 'info'}, title ? h('h3', {}, title) : null, ...paras.map(p => h('p', {}, p)))};
+function step(d) {
+  if (!cur || cur.type !== 'work') return;
+  const i = cur.group.indexOf(cur.code) + d;
+  if (i < 0 || i >= cur.group.length) return;
+  renderWork(cur.group[i], {group: cur.group}, d);
 }
-function openUnit(n) {
+vPrev.onclick = () => step(-1);
+vNext.onclick = () => step(1);
+// swipe between works on the title bar / tab bar / text pages
+let sw = null;
+panel.addEventListener('touchstart', e => {
+  if (!e.target.closest('.vbar,.vtabs,.info,.board-image')) return;
+  sw = {x: e.touches[0].clientX, y: e.touches[0].clientY};
+}, {passive: true});
+panel.addEventListener('touchend', e => {
+  if (!sw) return;
+  const dx = e.changedTouches[0].clientX - sw.x, dy = e.changedTouches[0].clientY - sw.y; sw = null;
+  if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy) * 1.5) step(dx < 0 ? 1 : -1);
+}, {passive: true});
+
+function openWork(code, opts = {}) { withTransition(opts.from, () => { renderWork(code, opts); show(opts.from); }); }
+function simple(from, head, tabs, hash) {
+  withTransition(from, () => {
+    cur = {type: 'other'};
+    setHead(head); setTabs(tabs, 0);
+    vPrev.hidden = vNext.hidden = true;
+    history.replaceState(null, '', hash);
+    show(from);
+  });
+}
+function openUnit(n, from) {
   const u = UNITS[n];
-  vSwitch.textContent = '';
-  const codes = Object.keys(D.works).filter(c => +c[0] === n);
-  for (const c of codes) vSwitch.append(h('button', {type: 'button', onclick: () => openWork(c)}, `${c} ${workTitleShort(c)}`));
-  setHead({unitLine: `單元${'一二三'[n - 1]}・${u.en}`, title: u.heading, color: u.hex});
-  const tabs = [textTab('子題論述', null, u.paras)];
+  const tabs = [textTab('子題論述', u.paras)];
   const b = BOARDS.find(b => b.unitText === n && b.img);
   if (b) tabs.push(imageTab('展板', b.img, `${u.name} 子題論述展板`));
-  setTabs(tabs, 0);
-  history.replaceState(null, '', '#u=' + n);
-  showViewer();
+  simple(from, {unit: `單元${u.num}・${u.en}`, title: u.heading, color: u.hex}, tabs, '#u=' + n);
 }
-function openStatement() {
-  vSwitch.textContent = '';
-  setHead({unitLine: '策展論述', title: D.statement.title, color: '#4F6388'});
-  setTabs([textTab('論述全文', null, D.statement.paras), imageTab('展板', 'assets/img/statement-board.jpg', '策展論述展板')], 0);
-  history.replaceState(null, '', '#statement');
-  showViewer();
+function openStatement(from) {
+  simple(from, {unit: '策展論述', title: D.statement.title, color: '#4F6388'},
+    [textTab('論述全文', D.statement.paras), imageTab('展板', 'assets/img/statement-board.jpg', '策展論述展板')], '#statement');
 }
-function openKV() {
-  vSwitch.textContent = '';
-  setHead({unitLine: '主視覺', title: 'RE-MIX：編織數位時代的創造與想像', color: '#5480E1'});
-  setTabs([imageTab('主視覺', 'assets/img/key-visual.jpg', 'RE-MIX 展覽主視覺')], 0);
-  history.replaceState(null, '', '#kv');
-  showViewer();
+function openKV(from) {
+  simple(from, {unit: '主視覺', title: 'RE-MIX：編織數位時代的創造與想像', color: '#5480E1'}, [imageTab('主視覺', 'assets/img/key-visual.jpg', 'RE-MIX 展覽主視覺')], '#kv');
 }
-function openWeave() {
-  vSwitch.textContent = '';
-  setHead({unitLine: '白牆互動區・RE-MIX 展場互動', title: '《編織我們的數位未來》', color: '#3A307C'});
-  setTabs([{label: '一起來織', kind: 'weave', render: () => window.RemixWeave.game(() => buildScene())}], 0);
-  history.replaceState(null, '', '#weave');
-  showViewer();
+function openWeave(from) {
+  simple(from, {unit: '白牆互動區・RE-MIX 展場互動', title: '《編織我們的數位未來》', color: '#24201C'},
+    [{label: '一起來織', kind: 'weave', render: () => window.RemixWeave.game(refreshThumbs)}], '#weave');
+}
+function refreshThumbs() {
+  document.querySelectorAll('.weavebox svg, .wthumb svg').forEach(svg => svg.replaceWith(window.RemixWeave.thumb()));
 }
 
 function route() {
@@ -414,14 +548,38 @@ function route() {
   else if (m[1] === 'kv') openKV();
   else if (m[1] === 'weave') openWeave();
 }
+window.addEventListener('hashchange', () => { if (viewer.hidden) route(); });
 
-/* ---------- init ---------- */
-buildMinimap();
-buildIndex();
-buildAbout();
-resize();
-stage.scrollLeft = stage.scrollWidth; // 從入口（最右邊）開始
-updateLens();
-let rt; window.addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(resize, 120); });
+/* ================= KIOSK ================= */
+function goHome() {
+  if (!viewer.hidden) closeViewer();
+  document.querySelectorAll('.flip.flipped').forEach(c => c.classList.remove('flipped'));
+  if (getComputedStyle($('#wall')).display !== 'none') {
+    window.scrollTo({top: 0});
+    goZone(HOME_UNIT ? ZONES.findIndex(z => z.unit === HOME_UNIT) : ZONES.length - 1, false);
+  } else {
+    const t = HOME_UNIT ? document.getElementById('s-unit' + HOME_UNIT) : null;
+    if (t) t.scrollIntoView(); else window.scrollTo({top: 0});
+  }
+}
+if (KIOSK) {
+  let idle;
+  const reset = () => { clearTimeout(idle); idle = setTimeout(goHome, 120000); };
+  ['pointerdown', 'keydown', 'scroll', 'touchstart'].forEach(ev => window.addEventListener(ev, reset, {passive: true, capture: true}));
+  window.addEventListener('blur', reset); // touches inside an embedded work
+  reset();
+  document.addEventListener('contextmenu', e => e.preventDefault());
+}
+
+/* ================= INIT ================= */
+buildMap();
+buildTour();
+setupReveal();
+setupMapSpy();
+resizeWall();
+if (KIOSK && HOME_UNIT) goHome();
+requestAnimationFrame(() => buildYarn());
+document.fonts && document.fonts.ready.then(() => buildYarn());
+let rt; window.addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(() => { resizeWall(); buildYarn(); }, 150); });
 route();
 })();
