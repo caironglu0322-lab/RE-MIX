@@ -6,10 +6,10 @@
 'use strict';
 const NS = 'http://www.w3.org/2000/svg';
 const KEY = 'remix-weave-v1';
-const W = 100, HT = 220;
+const W = 150, HT = 220; // 印刷面 150 × 220 cm，版面依「編織展牆 需求導覽」
 const COLORS = [
-  {name: '天藍', hex: '#6FBCE0'}, {name: '珊瑚', hex: '#F08470'}, {name: '芥黃', hex: '#DDAA2E'},
-  {name: '薄荷', hex: '#7CCBA8'}, {name: '薰紫', hex: '#9E86C8'}, {name: '玫粉', hex: '#EC86AE'}
+  {name: '天藍', hex: '#6CB4E0'}, {name: '珊瑚', hex: '#E88470'}, {name: '芥黃', hex: '#E3B94A'},
+  {name: '薄荷', hex: '#6CC49A'}, {name: '薰紫', hex: '#9B90CF'}, {name: '玫粉', hex: '#DF8BB0'}
 ];
 const SX = [18, 34, 50, 66, 82];
 const START = SX.map((x, i) => ({id: 'S' + (i + 1), x, h: 172, r: 1.5}));
@@ -62,18 +62,57 @@ function drawLine(g, line, opacity = 1, width = .9) {
   el('path', {d, fill: 'none', stroke: 'rgba(255,255,255,.45)', 'stroke-width': width * .25, 'stroke-dasharray': '.6 .9', 'stroke-linecap': 'round', opacity}, g);
 }
 
-function baseSVG({labels = true} = {}) {
-  const svg = el('svg', {viewBox: `0 0 ${W} ${HT}`, role: 'img', 'aria-label': '毛線互動牆'});
-  if (labels) {
-    const t = el('text', {x: 50, y: 18, 'text-anchor': 'middle', 'font-size': 6.2, fill: '#3A307C', 'font-family': 'Noto Serif TC, serif', 'font-weight': 900}, svg);
-    t.textContent = '編織我們的數位未來';
-    const s = el('text', {x: 50, y: 26, 'text-anchor': 'middle', 'font-size': 2.8, fill: '#6B6890', 'font-family': 'Noto Sans TC, sans-serif'}, svg);
-    s.textContent = '每一條線，都是一位觀眾的選擇';
-    [['起點', 172], ['問題 01', 148], ['問題 02', 122], ['問題 03', 96], ['終點', 78]].forEach(([txt, hh]) => {
-      const e = el('text', {x: 3, y: y(hh) - 4.5, 'font-size': 2.7, fill: '#4F6388', 'font-family': 'Noto Sans TC, sans-serif'}, svg); e.textContent = txt;
+// 印刷面：依互動牆完稿版面重繪（標題、怎麼參與、起點／終點橫條、答案圓、問題卡、線材區頁尾）
+const SERIF = 'Noto Serif TC, serif', SANS = 'Noto Sans TC, sans-serif';
+const ANS_COL = ['#6F96BD', '#C99A5B', '#80AD85'];
+function txt(parent, x, yy, str, size, {fill = '#2A2520', weight = 400, font = SANS, anchor = 'start'} = {}) {
+  const t = el('text', {x, y: yy, 'font-size': size, fill, 'font-weight': weight, 'font-family': font, 'text-anchor': anchor}, parent);
+  t.textContent = str; return t;
+}
+function baseSVG() {
+  const svg = el('svg', {viewBox: `0 0 ${W} ${HT}`, role: 'img', 'aria-label': '《編織我們的數位未來》互動牆'});
+  el('rect', {x: 0, y: 0, width: W, height: HT, fill: '#EFE6DC'}, svg);
+  txt(svg, 11.7, y(207), 'RE-MIX ・ 展場互動', 1.4, {weight: 700});
+  txt(svg, 10, y(196), '《編織我們的數位未來》', 6.2, {weight: 700, font: SERIF});
+  txt(svg, 11.7, y(187), '每一條線，都是一位觀眾的選擇。', 2.1);
+  txt(svg, 11.7, y(183), '獨立的選擇，慢慢交織成一張網。', 2.1);
+  txt(svg, 94.5, y(192), '怎麼參與', 1.9, {weight: 700});
+  ['① 在下方線材區，挑一種顏色的線', '② 把線頭繞在「起點」的木釘上', '③ 由上往下，三題各選一個答案', '④ 最後在「終點」繞兩圈打結']
+    .forEach((s, i) => txt(svg, 94.5, y(188.5 - i * 2.6), s, 1.35));
+  [[172, '起 點', '線頭繞這裡'], [78, '終 點', '繞兩圈打結']].forEach(([hh, t, sub]) => {
+    el('rect', {x: 11.7, y: y(hh) - 2.5, width: 77.8, height: 5, rx: 2.5, fill: '#24201C'}, svg);
+    SX.forEach(x => el('circle', {cx: x, cy: y(hh), r: 2, fill: 'none', stroke: '#EFE6DC', 'stroke-width': .25}, svg));
+    txt(svg, 94.5, y(hh) + 1, t, 2.6, {weight: 700, font: SERIF});
+    txt(svg, 104, y(hh) + .6, sub, 1.2, {fill: '#75695C'});
+  });
+  const LABELS = QUESTIONS.map(q => q.a);
+  QH.forEach((hh, r) => {
+    [23, 50, 77].forEach((x, c) => {
+      el('circle', {cx: x, cy: y(hh), r: 5.5, fill: ANS_COL[c]}, svg);
+      el('circle', {cx: x + 4, cy: y(hh + 5.5), r: 1.8, fill: '#24201C'}, svg);
+      txt(svg, x + 4, y(hh + 5.5) + .8, 'ABC'[c], 2.2, {fill: '#fff', weight: 700, font: SERIF, anchor: 'middle'});
+      const t = LABELS[r][c], lines = t.length > 9 ? [t.slice(0, Math.ceil(t.length / 2)), t.slice(Math.ceil(t.length / 2))] : [t];
+      lines.forEach((l, i) => txt(svg, x, y(hh - 8) + i * 1.9, l, 1.35, {weight: 700, anchor: 'middle'}));
     });
-    const f = el('text', {x: 97, y: 214, 'text-anchor': 'end', 'font-size': 2.6, fill: '#AAA6BC', 'font-family': 'DM Mono, monospace'}, svg); f.textContent = 'RE-MIX';
-  }
+    el('rect', {x: 94.5, y: y(hh + 10), width: 45.5, height: 20, rx: 1, fill: '#E4D9CB'}, svg);
+    const q = QUESTIONS[r], parts = q.q.split(/(?<=，)/);
+    txt(svg, 96.5, y(hh + 5), `${q.n}｜${q.unit}`, 1.6, {font: SERIF});
+    txt(svg, 96.5, y(hh + 1), parts[0], 1.6, {weight: 700});
+    if (parts[1]) txt(svg, 96.5, y(hh - 2), parts.slice(1).join(''), 1.6, {weight: 700});
+  });
+  el('rect', {x: 0, y: y(70), width: W, height: 70, fill: '#24201C'}, svg);
+  txt(svg, 11.7, y(62), '線材區 — 挑一種顏色', 1.5, {fill: '#EFE6DC', weight: 700});
+  COLORS.forEach((c, i) => {
+    el('circle', {cx: 14.5 + i * 9.4, cy: y(55), r: 3.2, fill: '#6D655D'}, svg);
+    el('circle', {cx: 14.5 + i * 9.4, cy: y(55), r: 2.5, fill: c.hex}, svg);
+    txt(svg, 14.5 + i * 9.4, y(49.5), c.name, 1.3, {fill: '#CFC6BA', anchor: 'middle'});
+  });
+  txt(svg, 94.5, y(62), '小提醒', 1.5, {fill: '#EFE6DC', weight: 700});
+  txt(svg, 94.5, y(58.5), '每個木塊上的線請繞一圈再往下一題，', 1.3, {fill: '#EFE6DC'});
+  txt(svg, 94.5, y(56.3), '線才不會滑落。', 1.3, {fill: '#EFE6DC'});
+  txt(svg, 140, y(32), 'RE-MIX', 5, {fill: '#EFE6DC', weight: 700, font: SERIF, anchor: 'end'});
+  txt(svg, 140, y(27.5), '編織數位時代的創造與想像', 1.4, {fill: '#AAA6BC', anchor: 'end'});
+  el('rect', {x: 0, y: y(15), width: W, height: 15, fill: '#1B1815'}, svg);
   return svg;
 }
 function drawPegs(svg, onPeg) {
@@ -84,7 +123,6 @@ function drawPegs(svg, onPeg) {
     el('circle', {cx: p.x + .4, cy: y(p.h) + .6, r: p.r + .3, fill: 'rgba(0,0,0,.2)'}, grp);
     el('circle', {cx: p.x, cy: y(p.h), r: p.r, fill: '#C79A62', stroke: '#8A6232', 'stroke-width': .35}, grp);
     el('circle', {cx: p.x - p.r * .3, cy: y(p.h) - p.r * .3, r: p.r * .35, fill: 'rgba(255,255,255,.35)'}, grp);
-    if (p.kind === 'A') { const t = el('text', {x: p.x, y: y(p.h) + p.r + 3.2, 'text-anchor': 'middle', 'font-size': 2.6, fill: '#3A307C', 'font-family': 'DM Mono, monospace'}, grp); t.textContent = p.id[0]; }
     if (onPeg) { el('circle', {cx: p.x, cy: y(p.h), r: p.r + 2.5, fill: 'transparent'}, grp); grp.addEventListener('click', () => onPeg(p)); }
   }
   return g;
@@ -92,8 +130,8 @@ function drawPegs(svg, onPeg) {
 
 /* small preview on the wall (shows lines woven on this device) */
 function thumb() {
-  const svg = baseSVG({labels: false});
-  svg.setAttribute('style', 'position:absolute;inset:calc(var(--u)*3);width:calc(100% - var(--u)*6);height:calc(100% - var(--u)*6);pointer-events:none');
+  const svg = baseSVG();
+  svg.setAttribute('style', 'position:absolute;inset:0;width:100%;height:100%;pointer-events:none');
   svg.setAttribute('preserveAspectRatio', 'xMidYMid meet');
   const lines = el('g', {}, svg);
   load().slice(-40).forEach(l => drawLine(lines, l, .85, .8));
