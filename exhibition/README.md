@@ -9,5 +9,5 @@
 - **自架的作品**：`works/`（QuakeScope、EmoGuard、TITAN、通報平台）。QuakeScope 的地震助理改成在瀏覽器跑示範模式（`works/quakescope/js/mock.js`），不需要伺服器。
 
 ## 待補
-- 2-2《一顆種子的十年》的 HTML 檔（目前只有 claude.ai 連結，無法嵌入）
+
 - 單元一、二的展板設計稿、作品圖、團隊成員

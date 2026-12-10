@@ -243,10 +243,9 @@ window.REMIX_DATA = {
    ],
    "media": [
     {
-     "type": "external",
+     "type": "book",
      "label": "AI 繪本《一顆種子的十年》",
-     "open": "https://claude.ai/artifact/JRWKLyrmzZS7dKMPVL3QFy#p1",
-     "note": "這本繪本目前放在 claude.ai，無法嵌入其他網站。補上 HTML 檔後就能直接在這裡翻閱。"
+     "src": "works/seed-book/index.html"
     }
    ]
   },
