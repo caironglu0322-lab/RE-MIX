@@ -168,10 +168,9 @@ function buildScene() {
   }
   // interactive weaving box on the white wall
   const wb = place(h('button', {class: 'obj weavebox', type: 'button', 'aria-label': '白牆互動區：編織我們的數位未來', onclick: openWeave},
-    h('div', {class: 'face'}, h('b', {}, '編織我們的', h('br'), '數位未來'), h('span', {}, '白牆互動區')),
     window.RemixWeave ? window.RemixWeave.thumb() : '',
-    h('span', {class: 'cta'}, '一起來織 →'),
-    h('span', {class: 'tag'}, '互動區《編織我們的數位未來》')), -200, 0, 150, 220);
+    h('span', {class: 'pulse'}),
+    h('span', {class: 'tag'}, '互動區《編織我們的數位未來》：點我一起織')), -201.8, 0, 153.6, 220);
   wb.style.zIndex = 2;
   scene.append(wb);
 
