@@ -38,7 +38,7 @@ const goalsOf = code => (D.works[code].sections.find(s => s.h === '專案目標'
 const summaryOf = code => (D.works[code].sections.find(s => s.h === '專案簡述' || s.h === '專案背景') || {p: ['']}).p[0];
 
 /* ---------- layout (cm) ---------- */
-const X0 = -250, X1 = 962, FLOOR = 26, H = 252;
+const X0 = -250, X1 = 962, FLOOR = 26, H = 300, CEIL = 272; // CEIL: underside of the ceiling (cm)
 const BOARDS = [
   {id: 'L1', x: 7.5,   w: 85, img: 'assets/img/unit3-board-b.jpg', works: ['3-3'], unit: 3},
   {id: 'L2', x: 112.5, w: 85, img: 'assets/img/unit3-board-a.jpg', works: ['3-1', '3-2'], unit: 3},
@@ -130,10 +130,21 @@ function buildScene() {
   scene.style.width = px(X1 - X0) + 'px';
   scene.style.height = px(H + FLOOR) + 'px';
   const layer = (cls, x, y, w, hh) => { const el = place(h('div', {class: 'layer ' + cls}), x, y, w, hh); scene.append(el); return el; };
-  layer('wallbg', 0, 0, X1, H);
-  layer('whitewall', X0, 0, -X0, H);
-  layer('floorline', X0, -1, X1 - X0, 1);
-  layer('rail', 0, 119, 940, 1.6);
+  // static architecture, drawn once (no animation, no blur): window wall, ceiling + downlights, glass balustrade, rail, floor
+  layer('floor', X0, -FLOOR, X1 - X0, FLOOR);
+  const win = layer('window', 0, 0, 940, CEIL);
+  for (let i = 0; i <= 8; i++) win.append(h('i', {class: 'mullion', style: `left:${px(i * 117.5 - 1.5)}px;width:${px(3)}px`}));
+  win.append(h('i', {class: 'transom', style: `bottom:${px(240)}px;height:${px(3)}px`}));
+  layer('whitewall', X0, 0, -25 - X0, CEIL);
+  layer('pillar', -25, 0, 25, CEIL);
+  layer('pillar r', 940, 0, X1 - 940, CEIL);
+  layer('glow', 0, 150, 940, CEIL - 150);
+  const ceil = layer('ceiling', X0, CEIL, X1 - X0, H - CEIL);
+  for (let x = 58.75; x < 940; x += 117.5) ceil.append(h('i', {class: 'downlight', style: `left:${px(x - X0 - 6)}px;width:${px(12)}px;height:${px(2.2)}px`}));
+  ceil.append(h('i', {class: 'downlight', style: `left:${px(-125 - X0 - 6)}px;width:${px(12)}px;height:${px(2.2)}px`}));
+  layer('glass', 0, 0, 940, 110);
+  layer('rail', 0, 117, 940, 3.2);
+  for (let x = 0; x <= 940; x += 117.5) layer('post', x - 1.2, 0, 2.4, 117);
   for (const z of ZONES) { const s = place(h('div', {class: 'snap'}), z.x0, -FLOOR, z.x1 - z.x0, H + FLOOR); s.dataset.zone = z.key; scene.append(s); }
 
   for (const b of BOARDS) {
@@ -143,7 +154,7 @@ function buildScene() {
     btn.onclick = press(btn, el => openBoard(b, el));
     btn.dataset.cx = b.x + b.w / 2;
     scene.append(btn);
-    const lab = h('div', {class: 'blabel', style: (b.unit ? `--c:${UNITS[b.unit].hex};` : '') + `width:${px(b.w + 16)}px`}, k ? h('b', {}, k) : null, ...[].concat(name).map(t => h('span', {}, t)));
+    const lab = h('div', {class: 'blabel', style: (b.unit ? `--c:${UNITS[b.unit].hex};` : '') + `max-width:${px(b.w + 16)}px;width:max-content`}, k ? h('b', {}, k) : null, ...[].concat(name).map(t => h('span', {}, t)));
     lab.style.left = px(b.x + b.w / 2 - X0) + 'px';
     lab.style.top = px(H - y) + 8 + 'px';
     scene.append(lab);
@@ -153,14 +164,12 @@ function buildScene() {
     const btn = place(h('button', {class: 'obj tablet', type: 'button', 'aria-label': `單元${u.num}平板：打開互動作品`},
       h('div', {class: 'screen', style: `--c:${u.hex}`}, '▶')), t.x - 12.5, 121, 25, 17.5);
     btn.onclick = press(btn, el => openWork(t.open, {from: el}));
-    btn.style.zIndex = 3;
     scene.append(btn);
   }
   for (const bk of BOOKS) {
     const btn = place(h('button', {class: 'obj book', type: 'button', 'aria-label': `懸掛繪本：${bk.title}`},
       h('span', {class: 'string'}), h('span', {class: 'cover', style: `--cover:${bk.cover}`}, h('b', {}, bk.title))), bk.x - 10.5, 84.3, 21, 29.7);
     btn.onclick = press(btn, el => openWork(bk.code, {tab: 'book', from: el}));
-    btn.style.zIndex = 3;
     scene.append(btn);
   }
   const wb = place(h('button', {class: 'obj weavebox', type: 'button', 'aria-label': '白牆互動區：編織我們的數位未來'},
@@ -198,7 +207,7 @@ function onStageScroll() {
 function resizeWall() {
   if (getComputedStyle($('#wall')).display === 'none') return;
   const zoneIdx = lastZone >= 0 ? lastZone : ZONES.length - 1;
-  const byH = (Math.min(window.innerHeight - 230, 760)) / (H + FLOOR);
+  const byH = (Math.min(window.innerHeight - 230, 1000)) / (H + FLOOR);
   const byW = window.innerWidth / 280; // one zone fits the screen
   U = Math.max(1.2, Math.min(byH, byW, 3.2));
   document.documentElement.style.setProperty('--u', U + 'px');
@@ -222,8 +231,15 @@ stage.addEventListener('keydown', e => {
   if (e.key === 'ArrowLeft') { goZone(zoneAtCenter() - 1); e.preventDefault(); }
   if (e.key === 'ArrowRight') { goZone(zoneAtCenter() + 1); e.preventDefault(); }
 });
-$('.pg-prev').onclick = () => goZone(zoneAtCenter() - 1);
-$('.pg-next').onclick = () => goZone(zoneAtCenter() + 1);
+// step to the next zone that actually moves the wall (on wide screens neighbouring zones can share one scroll position)
+function pageZone(d) {
+  const max = stage.scrollWidth - stage.clientWidth, target = i => Math.max(0, Math.min(max, px((ZONES[i].x0 + ZONES[i].x1) / 2 - X0) - stage.clientWidth / 2));
+  let i = zoneAtCenter() + d;
+  while (i > 0 && i < ZONES.length - 1 && Math.abs(target(i) - stage.scrollLeft) < 8) i += d;
+  goZone(i);
+}
+$('.pg-prev').onclick = () => pageZone(-1);
+$('.pg-next').onclick = () => pageZone(1);
 
 /* ================= MAP (phone) ================= */
 function buildMap() {
