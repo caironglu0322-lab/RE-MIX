@@ -217,7 +217,7 @@ function updatePager() {
 function resizeWall() {
   if (getComputedStyle($('#wall')).display === 'none') return;
   const zoneIdx = lastZone >= 0 ? lastZone : ZONES.length - 1;
-  const around = $('.topbar').offsetHeight + $('.wall-hint').offsetHeight + $('.zonebar').offsetHeight + 34;
+  const around = $('.topbar').offsetHeight + $('.zonebar').offsetHeight + 34;
   const byH = Math.min(window.innerHeight - around, 1000) / (H + FLOOR);
   const byW = window.innerWidth / 280; // one zone fits the screen
   U = Math.max(1.2, Math.min(byH, byW, 3.2));
@@ -256,7 +256,6 @@ edgeR.onclick = () => pageZone(1);
 const bz = h('div', {class: 'bz', hidden: ''},
   h('div', {class: 'bz-back', 'data-bz-close': ''}),
   h('img', {class: 'bz-img', alt: '', draggable: 'false'}),
-  h('p', {class: 'bz-hint'}),
   h('button', {class: 'bz-close', type: 'button', 'aria-label': '關閉', 'data-bz-close': ''}, '✕'));
 document.body.append(bz);
 const bzImg = $('.bz-img', bz);
@@ -278,7 +277,6 @@ function zoomBoard(b, el) {
   bzImg.src = boardImg(b.img); // the wall copy is already loaded: no wait before the zoom starts
   bzImg.alt = boardName(b).flat().join(' ');
   Object.assign(bzImg.style, {left: t.left + 'px', top: t.top + 'px', width: t.width + 'px', height: t.height + 'px', visibility: ''});
-  $('.bz-hint', bz).textContent = b.kv ? '點背景或 ✕ 關閉' : '再點一下展板，翻面看內容';
   bz.classList.toggle('kv', !!b.kv);
   bz.hidden = false; document.body.style.overflow = 'hidden';
   el.classList.add('lifted');
@@ -347,8 +345,8 @@ function workCard(code) {
   const w = D.works[code], n = w.unit, u = UNITS[n];
   const art = h('div', {class: 'cover-art'}, h('img', {src: `assets/img/covers/${code}.jpg`, alt: '', loading: 'lazy'}), h('span', {class: 'code'}, code));
   const card = tileCard({label: `${code} ${w.title}`, open: el => openWork(code, {from: el}), front: [art, h('div', {class: 'front-text'},
-    h('h3', {}, w.title), h('div', {class: 'chips'}, w.media.map(m => h('span', {class: 'chip'}, m.label.replace(/《.*》/, '')))),
-    h('span', {class: 'hint'}, '點一下打開 ↻'))]});
+    h('h3', {}, w.title), h('div', {class: 'chips'}, w.media.map(m => h('span', {class: 'chip'}, m.label.replace(/《.*》/, ''))))
+    )]});
   card.style.setProperty('--c', u.hex);
   card.dataset.code = code;
   return card;
@@ -357,8 +355,7 @@ function unitCard(n) {
   const u = UNITS[n];
   const card = tileCard({label: `單元${u.num} ${u.name}`, extra: 'unit-flip', open: el => openUnit(n, el), front: [
     h('span', {class: 'u-n'}, `單元${u.num}`),
-    h('span', {}, h('span', {class: 'u-name'}, u.name), h('br'), h('span', {class: 'u-en'}, u.en)),
-    h('span', {class: 'hint'}, '點一下看子題論述 ↻')]});
+    h('span', {}, h('span', {class: 'u-name'}, u.name), h('br'), h('span', {class: 'u-en'}, u.en))]});
   card.style.setProperty('--c', u.hex);
   card.querySelector('.front').style.background = u.grad;
   return card;
@@ -636,8 +633,7 @@ function zoomImage(src, alt) {
     h('button', {type: 'button', 'aria-label': '縮小', onclick: () => zoomAt(sc / 1.6, 0, 0, true)}, '－'),
     h('button', {type: 'button', 'aria-label': '放大', onclick: () => zoomAt(sc * 1.6, 0, 0, true)}, '＋'),
     h('button', {type: 'button', class: 'fit', onclick: () => zoomAt(1, 0, 0, true)}, '整張'));
-  const hint = h('p', {class: 'zoom-hint'}, matchMedia('(pointer:coarse)').matches ? '點兩下或用兩指放大' : '點兩下放大，按住拖曳移動');
-  return h('div', {class: 'zoom-wrap'}, box, tools, hint);
+  return h('div', {class: 'zoom-wrap'}, box, tools);
 }
 function renderWork(code, opts = {}) {
   const w = D.works[code], n = w.unit, u = UNITS[n];

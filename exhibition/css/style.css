@@ -76,10 +76,10 @@ button{font:inherit;color:inherit;cursor:pointer}
 .post{z-index:3;background:linear-gradient(90deg,#4A4F57,#9AA0A9,#4A4F57)}
 .board,.weavebox{z-index:1}
 .tablet,.book{z-index:4}
-.blabel{z-index:5;border-radius:8px;padding:3px 8px;background:linear-gradient(180deg,rgba(255,255,255,.42),rgba(255,255,255,.16));border:1px solid rgba(255,255,255,.55);box-shadow:inset 0 1px 0 rgba(255,255,255,.6),0 1px 6px rgba(30,40,60,.08);text-shadow:0 0 6px rgba(255,255,255,.9)}
+.blabel{z-index:5;border-radius:8px;padding:3px 8px;background:linear-gradient(180deg,rgba(255,255,255,.26),rgba(255,255,255,.08));border:1px solid rgba(255,255,255,.35);box-shadow:inset 0 1px 0 rgba(255,255,255,.4);opacity:.72}
 .blabel{position:absolute;transform:translateX(-50%);text-align:center;font-size:12.5px;line-height:1.35;color:var(--ink);pointer-events:none}
 .blabel span{display:block}
-.blabel b{display:block;font-size:11px;font-weight:500;color:var(--c,var(--muted));letter-spacing:.05em}
+.blabel b{display:block;font-size:11px;font-weight:400;color:var(--c,var(--muted));letter-spacing:.05em}
 
 .obj{position:absolute;border:0;padding:0;background:none;text-align:left;transition:transform .25s var(--ease)}
 .obj:focus-visible{outline:3px solid var(--yarn);outline-offset:3px}
@@ -307,11 +307,6 @@ button.face2:focus-visible{outline:3px solid var(--yarn);outline-offset:2px}
 /* small-board labels sit above the board, clear of the rail */
 .blabel.above{transform:translate(-50%,-100%)}
 /* desktop: say that boards open on click */
-@media (hover:hover){
-  .obj::after{content:"點擊打開";position:absolute;left:50%;top:8px;transform:translateX(-50%);background:rgba(46,39,88,.9);color:#fff;font-size:12px;padding:3px 10px;border-radius:999px;white-space:nowrap;opacity:0;transition:opacity .2s;pointer-events:none;z-index:6}
-  .obj:hover::after,.obj:focus-visible::after{opacity:1}
-  .tablet::after,.book::after{top:auto;bottom:calc(100% + 6px)}
-}
 /* touch screens (tablets): bigger targets and labels */
 @media (pointer:coarse) and (min-width:768px){
   .zb{min-height:52px;font-size:1rem}
@@ -361,4 +356,7 @@ button.face2:focus-visible{outline:3px solid var(--yarn);outline-offset:2px}
 .bz.kv .bz-img{cursor:default}
 .bz-hint{position:absolute;left:50%;bottom:18px;transform:translateX(-50%);margin:0;padding:6px 16px;border-radius:999px;background:rgba(255,255,255,.92);color:var(--ink);font-size:.9rem;white-space:nowrap;pointer-events:none}
 .bz-close{position:absolute;top:14px;right:14px;width:48px;height:48px;border-radius:50%;border:0;background:rgba(255,255,255,.92);color:var(--ink);font-size:1.2rem;cursor:pointer}
-@media (hover:hover){ .obj.board::after{content:"點擊放大"} }
+
+/* unit cards: gradient with a fine grain */
+.unit-flip .face2.front{isolation:isolate}
+.unit-flip .face2.front::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;opacity:.55;mix-blend-mode:overlay;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .5 0 0 0 0 .5 0 0 0 0 .5 0 0 0 1.2 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
