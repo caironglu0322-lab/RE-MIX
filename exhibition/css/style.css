@@ -171,8 +171,9 @@ button.face2:focus-visible{outline:3px solid var(--yarn);outline-offset:2px}
 .footer{padding:1.6rem max(1.2rem,env(safe-area-inset-left)) calc(1.6rem + env(safe-area-inset-bottom));border-top:1px solid var(--line);font-size:.85rem;color:var(--ink)}
 .footer p{margin:.2rem 0}
 /* line the footer text up with the content column above it */
+.footer{padding-left:0;padding-right:0}
 .footer>p{max-width:1280px;margin-left:auto;margin-right:auto;padding:0 1.2rem 0 3.2rem;box-sizing:border-box}
-@media (max-width:767px){.footer>p{padding:0 0 0 1.2rem}}
+@media (max-width:767px){.footer>p{padding:0 1rem 0 2.4rem}}
 
 /* ---------- viewer ---------- */
 .viewer{position:fixed;inset:0;z-index:50}
