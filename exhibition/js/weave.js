@@ -9,7 +9,7 @@ const KEY = 'remix-weave-v1';
 const W = 150, HT = 220; // 印刷面 150 × 220 cm，版面依「編織展牆 需求導覽」
 const COLORS = [
   {name: '天藍', hex: '#6CB4E0'}, {name: '珊瑚', hex: '#E88470'}, {name: '芥黃', hex: '#E3B94A'},
-  {name: '薄荷', hex: '#6CC49A'}, {name: '薰紫', hex: '#9B90CF'}, {name: '玫粉', hex: '#DF8BB0'}
+  {name: '薄荷', hex: '#6CC49A'}, {name: '藕紫', hex: '#9B90CF'}, {name: '玫粉', hex: '#DF8BB0'}
 ];
 const SX = [18, 34, 50, 66, 82];
 const START = SX.map((x, i) => ({id: 'S' + (i + 1), x, h: 172, r: 1.5}));

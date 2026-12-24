@@ -285,7 +285,7 @@ button.face2:focus-visible{outline:3px solid var(--yarn);outline-offset:2px}
   .statement-card img{display:none}
   #s-statement{display:none}
   .weave-card{grid-template-columns:1fr;padding:1.1rem}
-  .weave-card .wthumb{max-width:220px;margin:0 auto}
+  .weave-card .wthumb{width:100%;max-width:220px;margin:0 auto}
   /* full-screen viewer, tabs at the bottom */
   .viewer-panel{inset:0}
   .vface{border-radius:0}
