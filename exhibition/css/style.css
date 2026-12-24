@@ -23,6 +23,9 @@ button{font:inherit;color:inherit;cursor:pointer}
 .brand{display:flex;align-items:baseline;gap:.7rem;text-decoration:none;color:var(--ink)}
 .brand b{font-family:var(--serif);font-weight:900;font-size:1.3rem;letter-spacing:.03em}
 .brand span{font-size:.85rem;color:var(--muted)}
+/* the university, quiet beside the title */
+.ncu{display:flex;align-items:center;gap:.4rem;margin-right:auto;padding-left:1rem;border-left:1px solid var(--line);opacity:.55;font-size:.8rem;color:var(--muted);letter-spacing:.08em;white-space:nowrap}
+.ncu img{height:19px;width:auto;filter:saturate(.55)}
 .topnav{display:flex;gap:.2rem}
 .topnav a,.works-btn{min-height:44px;border:0;background:none;font:inherit;cursor:pointer;display:flex;align-items:center;padding:0 .75rem;text-decoration:none;font-size:.95rem;color:var(--ink);border-radius:999px}
 .works-btn[aria-expanded=true],.topnav a:hover,.works-btn:hover{background:rgba(46,39,88,.07)}
@@ -268,6 +271,8 @@ button.face2:focus-visible{outline:3px solid var(--yarn);outline-offset:2px}
 @media (max-width:767px){
   :root{--top:52px}
   .brand span{display:none}
+  .ncu{padding-left:.6rem}
+  .ncu span{display:none}
   .topnav a{padding:0 .6rem;font-size:.9rem}
   .hero{display:block}
   .map{display:block}
