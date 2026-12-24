@@ -326,10 +326,10 @@ document.addEventListener('keydown', e => {
 function buildMap() {
   const map = $('#map');
   const row = h('div', {class: 'map-row'});
-  for (const z of [...ZONES].reverse()) {
+  for (const z of ZONES) { // same order as the hall: 主視覺 on the far right
     const blocks = h('span', {class: 'blocks'});
     if (z.key === 'weave') blocks.append(h('i', {class: 'wb'}));
-    else BOARDS.filter(b => b.x >= z.x0 && b.x < z.x1).reverse().forEach(b => blocks.append(h('i', {class: b.w === 35 ? 's' : ''})));
+    else BOARDS.filter(b => b.x >= z.x0 && b.x < z.x1).forEach(b => blocks.append(h('i', {class: b.w === 35 ? 's' : ''})));
     row.append(h('a', {href: '#' + z.sec, style: `--w:${z.x1 - z.x0};--c:${z.color}`, 'data-sec': z.sec}, blocks, h('span', {}, z.short)));
   }
   map.append(row);
