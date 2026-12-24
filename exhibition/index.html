@@ -17,7 +17,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@700;900&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/style.css?v=20261224b">
+<link rel="stylesheet" href="css/style.css?v=20261224c">
 </head>
 <body>
 <header class="topbar">
@@ -45,15 +45,14 @@
 
 <!-- 平板／桌機：展牆 -->
 <section id="wall" class="wall-section" aria-label="展場牆面">
-  <p class="wall-hint">沿著走廊由右往左看展，點展板、平板或繪本就能在這裡打開作品。</p>
-  <div class="stage" id="stage" tabindex="0" aria-label="展牆，可左右滑動">
-    <div class="scene" id="scene"></div>
+  <div class="stage-wrap">
+    <div class="stage" id="stage" tabindex="0" aria-label="展牆，可左右滑動">
+      <div class="scene" id="scene"></div>
+    </div>
+    <button class="edge edge-l" type="button" aria-label="往左"><span aria-hidden="true">‹</span><b></b></button>
+    <button class="edge edge-r" type="button" aria-label="往右"><b></b><span aria-hidden="true">›</span></button>
   </div>
-  <div class="pager">
-    <button class="pg pg-prev" type="button"><span aria-hidden="true">‹</span><b></b></button>
-    <p class="pg-label" id="pg-label" aria-live="polite"></p>
-    <button class="pg pg-next" type="button"><b></b><span aria-hidden="true">›</span></button>
-  </div>
+  <nav class="zonebar" id="zonebar" aria-label="展區快速切換"></nav>
 </section>
 
 <main id="tour" class="tour">
@@ -92,8 +91,8 @@
   </section>
 </div>
 
-<script src="js/data.js?v=20261224b"></script>
-<script src="js/weave.js?v=20261224b"></script>
-<script src="js/app.js?v=20261224b"></script>
+<script src="js/data.js?v=20261224c"></script>
+<script src="js/weave.js?v=20261224c"></script>
+<script src="js/app.js?v=20261224c"></script>
 </body>
 </html>
