@@ -69,7 +69,7 @@ const ZONES = [
   {key: 'u3', label: '單元三　應用與再想像', short: '單元三', x0: 0, x1: 247.5, color: UNITS[3].hex, sec: 's-unit3', unit: 3},
   {key: 'u2', label: '單元二　數據與再發現', short: '單元二', x0: 247.5, x1: 492.5, color: UNITS[2].hex, sec: 's-unit2', unit: 2},
   {key: 'u1', label: '單元一　創造與再造', short: '單元一', x0: 492.5, x1: 737.5, color: UNITS[1].hex, sec: 's-unit1', unit: 1},
-  {key: 'st', label: '策展論述', short: '論述', x0: 737.5, x1: 842.5, color: '#4F6388', sec: 's-statement'},
+  {key: 'st', label: '展覽論述', short: '論述', x0: 737.5, x1: 842.5, color: '#4F6388', sec: 's-statement'},
   {key: 'kv', label: '主視覺', short: '主視覺', x0: 842.5, x1: X1, color: '#5480E1', sec: 'hero'}
 ];
 
@@ -97,8 +97,8 @@ function makeBoardFace(b) {
 }
 function boardName(b) {
   if (b.kv) return ['', '主視覺'];
-  if (b.statement) return ['', '策展論述'];
-  if (b.unitText) return [`單元${UNITS[b.unitText].num}`, '子題論述'];
+  if (b.statement) return ['', '展覽論述'];
+  if (b.unitText) return [`單元${UNITS[b.unitText].num}`, '單元論述'];
   return [b.works.join('・'), b.works.map(c => D.works[c].short)];
 }
 function openBoard(b, el) {
@@ -197,7 +197,7 @@ function pageTarget(d) {
   if (i < 0 || i >= ZONES.length || Math.abs(target(i) - stage.scrollLeft) < 8) return -1;
   return i;
 }
-const zoneName = z => z.short === '論述' ? '策展論述' : z.short === '互動' ? '白牆互動區' : z.short;
+const zoneName = z => z.short === '論述' ? '展覽論述' : z.short === '互動' ? '白牆互動區' : z.short;
 const zonebar = $('#zonebar'), edgeL = $('.edge-l'), edgeR = $('.edge-r');
 // one tab per zone, laid out like the wall (left to right); the zones on screen light up
 ZONES.forEach((z, i) => zonebar.append(h('button', {type: 'button', class: 'zb', style: `--c:${z.color}`, onclick: () => goZone(i)}, h('i', {}), h('span', {}, zoneName(z)))));
@@ -407,7 +407,7 @@ function buildTour() {
   const root = $('#tour-sections');
   // statement
   root.append(h('section', {class: 'sec', id: 's-statement', 'data-zone': 'st'},
-    h('div', {class: 'sec-head reveal'}, h('span', {class: 'tag'}, '策展論述'), h('h2', {}, D.statement.title)),
+    h('div', {class: 'sec-head reveal'}, h('span', {class: 'tag'}, '展覽論述'), h('h2', {}, D.statement.title)),
     h('div', {class: 'statement-card reveal'},
       h('div', {class: 'st-text'}, ...D.statement.paras.map(p => h('p', {}, p))),
       h('img', {class: 'st-kv', src: 'assets/img/key-visual.jpg', alt: ''}))));
@@ -747,11 +747,11 @@ function simple(from, head, tabs, hash) {
 }
 function openUnit(n, from) {
   const u = UNITS[n];
-  const tabs = [textTab('子題論述', u.paras)];
+  const tabs = [textTab('單元論述', u.paras)];
   simple(from, {unit: `單元${u.num}・${u.en}`, title: u.heading, color: u.hex}, tabs, '#u=' + n);
 }
 function openStatement(from) {
-  simple(from, {unit: '策展論述', title: D.statement.title, color: '#4F6388'},
+  simple(from, {unit: '展覽論述', title: D.statement.title, color: '#4F6388'},
     [textTab('論述全文', D.statement.paras)], '#statement');
 }
 function openKV(from) {
