@@ -70,28 +70,6 @@ const ZONES = [
   {key: 'kv', label: '主視覺', short: '主視覺', x0: 842.5, x1: X1, color: '#5480E1', sec: 'hero'}
 ];
 
-/* ---------- generative yarn cover ---------- */
-function rng(seed) { let s = 0; for (const ch of seed) s = (s * 31 + ch.charCodeAt(0)) % 233280; return () => (s = (s * 9301 + 49297) % 233280) / 233280; }
-function coverSVG(code, n) {
-  const u = UNITS[n], r = rng(code + 'remix');
-  const ns = 'http://www.w3.org/2000/svg';
-  const svg = document.createElementNS(ns, 'svg');
-  svg.setAttribute('viewBox', '0 0 300 200'); svg.setAttribute('preserveAspectRatio', 'xMidYMid slice'); svg.setAttribute('aria-hidden', 'true');
-  const tones = [u.light, '#FFFFFF', '#FBC45F', u.hex];
-  let html = `<defs><linearGradient id="g${code}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${u.hex}"/><stop offset="1" stop-color="${u.light}"/></linearGradient></defs><rect width="300" height="200" fill="url(#g${code})"/>`;
-  for (let i = 0; i < 7; i++) {
-    const y0 = 20 + r() * 160, y1 = 20 + r() * 160, c1 = r() * 200, c2 = r() * 200;
-    const col = tones[i % 3], w = 3 + r() * 5;
-    html += `<path d="M-10 ${y0.toFixed(1)} C 90 ${c1.toFixed(1)}, 210 ${c2.toFixed(1)}, 310 ${y1.toFixed(1)}" fill="none" stroke="${col}" stroke-width="${w.toFixed(1)}" stroke-linecap="round" opacity="${(.35 + r() * .45).toFixed(2)}"/>`;
-  }
-  for (let i = 0; i < 3; i++) {
-    const cx = 40 + r() * 220, cy = 40 + r() * 120, rr = 10 + r() * 18;
-    html += `<circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="${rr.toFixed(1)}" fill="none" stroke="#fff" stroke-width="2" opacity=".55"/>`;
-  }
-  svg.innerHTML = html;
-  return svg;
-}
-
 /* ================= WALL (tablet / desktop) ================= */
 const stage = $('#stage'), scene = $('#scene');
 let U = 2;
@@ -158,7 +136,8 @@ function buildScene() {
     scene.append(btn);
     const lab = h('div', {class: 'blabel', style: (b.unit ? `--c:${UNITS[b.unit].hex};` : '') + `max-width:${px(b.w + 16)}px;width:max-content`}, k ? h('b', {}, k) : null, ...[].concat(name).map(t => h('span', {}, t)));
     lab.style.left = px(b.x + b.w / 2 - X0) + 'px';
-    lab.style.top = px(H - y) + 8 + 'px';
+    if (big) lab.style.top = px(H - y) + 8 + 'px';
+    else { lab.classList.add('above'); lab.style.top = px(H - y - hh) - 8 + 'px'; }
     scene.append(lab);
   }
   for (const t of TABLETS) {
@@ -202,14 +181,41 @@ function onStageScroll() {
     const lab = $('#pg-label');
     lab.textContent = ZONES[i].label;
     lab.style.color = ZONES[i].color;
-    $('.pg-prev').disabled = i === 0;
-    $('.pg-next').disabled = i === ZONES.length - 1;
   }
+  updatePager();
+}
+// which zones are on screen right now (left to right), and where each arrow goes
+function zonesInView() {
+  const l = stage.scrollLeft / U + X0, r = (stage.scrollLeft + stage.clientWidth) / U + X0;
+  return ZONES.map((z, i) => i).filter(i => { const z = ZONES[i], w = Math.min(z.x1, r) - Math.max(z.x0, l); return w > (z.x1 - z.x0) * .6; });
+}
+function pageTarget(d) {
+  const max = stage.scrollWidth - stage.clientWidth, target = i => Math.max(0, Math.min(max, px((ZONES[i].x0 + ZONES[i].x1) / 2 - X0) - stage.clientWidth / 2));
+  const vis = zonesInView();
+  let i = vis.length ? (d < 0 ? Math.min(...vis) - 1 : Math.max(...vis) + 1) : zoneAtCenter() + d; // first zone not fully on screen
+  while (i > 0 && i < ZONES.length - 1 && Math.abs(target(i) - stage.scrollLeft) < 8) i += d;
+  if (i < 0 || i >= ZONES.length || Math.abs(target(i) - stage.scrollLeft) < 8) return -1;
+  return i;
+}
+let pagerKey = '';
+function updatePager() {
+  const vis = zonesInView(), L = pageTarget(-1), Rr = pageTarget(1), key = vis.join() + '|' + L + '|' + Rr;
+  if (key === pagerKey) return; pagerKey = key;
+  const lab = $('#pg-label');
+  lab.textContent = '';
+  (vis.length ? vis : [zoneAtCenter()]).forEach((i, k) => { if (k) lab.append(h('i', {}, '・')); lab.append(h('span', {style: `color:${ZONES[i].color}`}, ZONES[i].short === '論述' ? '策展論述' : ZONES[i].label.split('　')[0])); });
+  const set = (btn, i, dir) => {
+    btn.disabled = i < 0;
+    btn.querySelector('b').textContent = i < 0 ? '' : (ZONES[i].short === '論述' ? '策展論述' : ZONES[i].label.split('　')[0]);
+    btn.setAttribute('aria-label', i < 0 ? (dir < 0 ? '已到最左邊' : '已到最右邊') : `${dir < 0 ? '往左' : '往右'}到${btn.querySelector('b').textContent}`);
+  };
+  set($('.pg-prev'), L, -1); set($('.pg-next'), Rr, 1);
 }
 function resizeWall() {
   if (getComputedStyle($('#wall')).display === 'none') return;
   const zoneIdx = lastZone >= 0 ? lastZone : ZONES.length - 1;
-  const byH = (Math.min(window.innerHeight - 230, 1000)) / (H + FLOOR);
+  const around = $('.topbar').offsetHeight + $('.wall-hint').offsetHeight + $('.pager').offsetHeight + 34;
+  const byH = Math.min(window.innerHeight - around, 1000) / (H + FLOOR);
   const byW = window.innerWidth / 280; // one zone fits the screen
   U = Math.max(1.2, Math.min(byH, byW, 3.2));
   document.documentElement.style.setProperty('--u', U + 'px');
@@ -229,17 +235,15 @@ window.addEventListener('pointermove', e => {
 window.addEventListener('pointerup', () => { if (drag && moved) goZone(zoneAtCenter()); drag = null; setTimeout(() => stage.classList.remove('dragging'), 0); });
 stage.addEventListener('click', e => { if (moved) { e.stopPropagation(); e.preventDefault(); moved = false; } }, true);
 stage.addEventListener('scroll', () => requestAnimationFrame(onStageScroll), {passive: true});
-stage.addEventListener('keydown', e => {
-  if (e.key === 'ArrowLeft') { goZone(zoneAtCenter() - 1); e.preventDefault(); }
-  if (e.key === 'ArrowRight') { goZone(zoneAtCenter() + 1); e.preventDefault(); }
+// keyboard: ← → move the wall one zone (anywhere on the page while no work is open)
+document.addEventListener('keydown', e => {
+  if (!viewer.hidden || e.altKey || e.metaKey || e.ctrlKey || (e.target.closest && e.target.closest('input,textarea,select,[contenteditable]'))) return;
+  if (getComputedStyle($('#wall')).display === 'none' || $('#works-menu:not([hidden])')) return;
+  if (e.key === 'ArrowLeft') { pageZone(-1); e.preventDefault(); }
+  if (e.key === 'ArrowRight') { pageZone(1); e.preventDefault(); }
 });
 // step to the next zone that actually moves the wall (on wide screens neighbouring zones can share one scroll position)
-function pageZone(d) {
-  const max = stage.scrollWidth - stage.clientWidth, target = i => Math.max(0, Math.min(max, px((ZONES[i].x0 + ZONES[i].x1) / 2 - X0) - stage.clientWidth / 2));
-  let i = zoneAtCenter() + d;
-  while (i > 0 && i < ZONES.length - 1 && Math.abs(target(i) - stage.scrollLeft) < 8) i += d;
-  goZone(i);
-}
+function pageZone(d) { const i = pageTarget(d); if (i >= 0) goZone(i); }
 $('.pg-prev').onclick = () => pageZone(-1);
 $('.pg-next').onclick = () => pageZone(1);
 
@@ -247,13 +251,13 @@ $('.pg-next').onclick = () => pageZone(1);
 function buildMap() {
   const map = $('#map');
   const row = h('div', {class: 'map-row'});
-  for (const z of ZONES) {
+  for (const z of [...ZONES].reverse()) {
     const blocks = h('span', {class: 'blocks'});
     if (z.key === 'weave') blocks.append(h('i', {class: 'wb'}));
-    else BOARDS.filter(b => b.x >= z.x0 && b.x < z.x1).forEach(b => blocks.append(h('i', {class: b.w === 35 ? 's' : ''})));
+    else BOARDS.filter(b => b.x >= z.x0 && b.x < z.x1).reverse().forEach(b => blocks.append(h('i', {class: b.w === 35 ? 's' : ''})));
     row.append(h('a', {href: '#' + z.sec, style: `--w:${z.x1 - z.x0};--c:${z.color}`, 'data-sec': z.sec}, blocks, h('span', {}, z.short)));
   }
-  map.append(row, h('div', {class: 'map-flow'}, '← 參觀動線：由右往左'));
+  map.append(row);
 }
 
 /* ================= TOUR (all sizes) ================= */
@@ -265,7 +269,7 @@ function tileCard({front, label, extra = '', open}) {
 }
 function workCard(code) {
   const w = D.works[code], n = w.unit, u = UNITS[n];
-  const art = h('div', {class: 'cover-art'}, coverSVG(code, n), h('span', {class: 'code'}, code));
+  const art = h('div', {class: 'cover-art'}, h('img', {src: `assets/img/covers/${code}.jpg`, alt: '', loading: 'lazy'}), h('span', {class: 'code'}, code));
   const card = tileCard({label: `${code} ${w.title}`, open: el => openWork(code, {from: el}), front: [art, h('div', {class: 'front-text'},
     h('h3', {}, w.title), h('div', {class: 'chips'}, w.media.map(m => h('span', {class: 'chip'}, m.label.replace(/《.*》/, '')))),
     h('span', {class: 'hint'}, '點一下打開 ↻'))]});
@@ -371,7 +375,7 @@ if ('IntersectionObserver' in window) {
 
 /* ================= VIEWER ================= */
 const viewer = $('#viewer'), panel = $('#viewer-panel'), vBody = $('#viewer-body'), vTabs = $('#viewer-tabs');
-const vPrev = $('#viewer-prev'), vNext = $('#viewer-next'), vExt = $('#viewer-ext');
+const vPrev = $('#viewer-prev'), vNext = $('#viewer-next'), vExt = $('#viewer-ext'), vCount = $('#viewer-count');
 let lastFrom = null, cur = null;
 
 const vFlip = $('#viewer-flip'), vFront = $('#viewer-front'), backdrop = $('.viewer-backdrop');
@@ -502,9 +506,63 @@ function infoTab(code) {
     return box;
   }};
 }
-const imageTab = (label, src, alt) => ({label, kind: 'image', render: () => h('div', {class: 'board-image'}, h('img', {src, alt}))});
+const imageTab = (label, src, alt) => ({label, kind: 'image', render: () => zoomImage(src, alt)});
 const textTab = (label, paras) => ({label, kind: 'info', render: () => h('div', {class: 'info'}, ...paras.map(p => h('p', {}, p)))});
 
+// board image that fits the panel; double-tap / double-click, pinch, ctrl+wheel or the buttons zoom, drag pans
+function zoomImage(src, alt) {
+  const img = h('img', {src, alt, draggable: 'false'});
+  const box = h('div', {class: 'board-image'}, img);
+  let sc = 1, tx = 0, ty = 0;
+  const MAX = 5;
+  const clamp = () => {
+    const bw = box.clientWidth, bh = box.clientHeight, iw = img.offsetWidth * sc, ih = img.offsetHeight * sc;
+    const mx = Math.max(0, (iw - bw) / 2), my = Math.max(0, (ih - bh) / 2);
+    tx = Math.max(-mx, Math.min(mx, tx)); ty = Math.max(-my, Math.min(my, ty));
+  };
+  const apply = (anim) => {
+    if (sc <= 1.001) { sc = 1; tx = 0; ty = 0; } else clamp();
+    img.style.transition = anim && !REDUCED ? 'transform .25s ease' : 'none';
+    img.style.transform = `translate(${tx}px, ${ty}px) scale(${sc})`;
+    box.classList.toggle('zoomed', sc > 1);
+  };
+  // zoom to s keeping the point (cx, cy) (relative to the box centre) still
+  const zoomAt = (s, cx, cy, anim) => { s = Math.max(1, Math.min(MAX, s)); const k = s / sc; tx = cx - (cx - tx) * k; ty = cy - (cy - ty) * k; sc = s; apply(anim); };
+  const rel = (x, y) => { const r = box.getBoundingClientRect(); return [x - r.left - r.width / 2, y - r.top - r.height / 2]; };
+  const pts = new Map(); let pinch = null, pan = null, lastTap = 0;
+  box.addEventListener('pointerdown', e => {
+    box.setPointerCapture(e.pointerId); pts.set(e.pointerId, [e.clientX, e.clientY]);
+    if (pts.size === 2) { const [a, b] = [...pts.values()]; pinch = {d: Math.hypot(a[0] - b[0], a[1] - b[1]), s: sc}; pan = null; }
+    else if (pts.size === 1) {
+      const now = Date.now();
+      if (now - lastTap < 300) { const [cx, cy] = rel(e.clientX, e.clientY); zoomAt(sc > 1 ? 1 : 2.5, cx, cy, true); lastTap = 0; return; }
+      lastTap = now; pan = {x: e.clientX, y: e.clientY, tx, ty};
+    }
+  });
+  box.addEventListener('pointermove', e => {
+    if (!pts.has(e.pointerId)) return;
+    pts.set(e.pointerId, [e.clientX, e.clientY]);
+    if (pinch && pts.size === 2) {
+      const [a, b] = [...pts.values()], d = Math.hypot(a[0] - b[0], a[1] - b[1]);
+      const [cx, cy] = rel((a[0] + b[0]) / 2, (a[1] + b[1]) / 2);
+      zoomAt(pinch.s * d / pinch.d, cx, cy, false);
+    } else if (pan && sc > 1) { tx = pan.tx + e.clientX - pan.x; ty = pan.ty + e.clientY - pan.y; apply(false); }
+  });
+  const up = e => { pts.delete(e.pointerId); if (pts.size < 2) pinch = null; if (!pts.size) pan = null; };
+  box.addEventListener('pointerup', up); box.addEventListener('pointercancel', up);
+  box.addEventListener('wheel', e => {
+    if (!(e.ctrlKey || e.metaKey || sc > 1)) return; // plain wheel keeps scrolling the page until zoomed
+    e.preventDefault();
+    if (e.ctrlKey || e.metaKey) { const [cx, cy] = rel(e.clientX, e.clientY); zoomAt(sc * Math.exp(-e.deltaY / 300), cx, cy, false); }
+    else { tx -= e.deltaX; ty -= e.deltaY; apply(false); }
+  }, {passive: false});
+  const tools = h('div', {class: 'zoom-tools'},
+    h('button', {type: 'button', 'aria-label': '縮小', onclick: () => zoomAt(sc / 1.6, 0, 0, true)}, '－'),
+    h('button', {type: 'button', 'aria-label': '放大', onclick: () => zoomAt(sc * 1.6, 0, 0, true)}, '＋'),
+    h('button', {type: 'button', class: 'fit', onclick: () => zoomAt(1, 0, 0, true)}, '整張'));
+  const hint = h('p', {class: 'zoom-hint'}, matchMedia('(pointer:coarse)').matches ? '點兩下或用兩指放大' : '點兩下放大，按住拖曳移動');
+  return h('div', {class: 'zoom-wrap'}, box, tools, hint);
+}
 function renderWork(code, opts = {}) {
   const w = D.works[code], n = w.unit, u = UNITS[n];
   cur = {type: 'work', code, group: opts.group || codesOf(n)};
@@ -516,8 +574,9 @@ function renderWork(code, opts = {}) {
   if (opts.tab) { const i = tabs.findIndex(t => t.kind === opts.tab || (opts.tab === 'book' && /繪本/.test(t.label))); if (i >= 0) active = i; }
   setTabs(tabs, active);
   const i = cur.group.indexOf(code);
-  vPrev.hidden = vNext.hidden = cur.group.length < 2;
+  vPrev.hidden = vNext.hidden = vCount.hidden = cur.group.length < 2;
   vPrev.disabled = i <= 0; vNext.disabled = i >= cur.group.length - 1;
+  vCount.textContent = `${i + 1}／${cur.group.length}`;
   history.replaceState(null, '', '#w=' + code);
 }
 function step(d) {
@@ -542,7 +601,7 @@ vNext.onclick = () => step(1);
 // swipe between works on the title bar / tab bar / text pages
 let sw = null;
 panel.addEventListener('touchstart', e => {
-  if (!e.target.closest('.vbar,.vtabs,.info,.board-image')) return;
+  if (!e.target.closest('.vbar,.vtabs,.info')) return;
   sw = {x: e.touches[0].clientX, y: e.touches[0].clientY};
 }, {passive: true});
 panel.addEventListener('touchend', e => {
@@ -556,7 +615,7 @@ function simple(from, head, tabs, hash) {
   show(from, () => {
     cur = {type: 'other'};
     setHead(head); setTabs(tabs, 0);
-    vPrev.hidden = vNext.hidden = true;
+    vPrev.hidden = vNext.hidden = vCount.hidden = true;
     history.replaceState(null, '', hash);
   });
 }
@@ -581,6 +640,25 @@ function openWeave(from) {
 function refreshThumbs() {
   document.querySelectorAll('.weavebox svg, .wthumb svg').forEach(svg => svg.replaceWith(window.RemixWeave.thumb()));
 }
+
+/* ================= WORKS MENU ================= */
+const worksBtn = $('#works-btn'), worksMenu = $('#works-menu');
+function buildWorksMenu() {
+  for (const n of [1, 2, 3]) {
+    const u = UNITS[n];
+    worksMenu.append(h('div', {class: 'wm-unit', style: `--c:${u.hex}`},
+      h('a', {class: 'wm-head', href: `#s-unit${n}`, onclick: () => toggleWorks(false)}, h('b', {}, `單元${u.num}`), ` ${u.name}`),
+      ...codesOf(n).map(code => h('button', {type: 'button', class: 'wm-item', onclick: e => { toggleWorks(false); openWork(code, {from: e.currentTarget}); }},
+        h('img', {src: `assets/img/covers/${code}.jpg`, alt: '', loading: 'lazy'}), h('span', {class: 'wm-code'}, code), h('span', {}, D.works[code].short)))));
+  }
+}
+function toggleWorks(open = worksMenu.hidden) {
+  worksMenu.hidden = !open; worksBtn.setAttribute('aria-expanded', open);
+  if (open) worksMenu.querySelector('button')?.focus({preventScroll: true});
+}
+worksBtn.onclick = () => toggleWorks();
+document.addEventListener('click', e => { if (!worksMenu.hidden && !e.target.closest('#works-menu,#works-btn')) toggleWorks(false); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && !worksMenu.hidden) { toggleWorks(false); worksBtn.focus(); } });
 
 function route() {
   const m = location.hash.match(/^#(w=(\d-\d)|u=(\d)|statement|kv|weave)$/);
@@ -619,7 +697,9 @@ buildTour();
 setupReveal();
 setupMapSpy();
 resizeWall();
-if (KIOSK && HOME_UNIT) goHome();
+buildWorksMenu();
+// ?unit=1|2|3 (also the /unit1/ … short links used for QR codes) opens the page at that unit
+if (HOME_UNIT && (KIOSK || !/^#(w=|u=|statement|kv|weave)/.test(location.hash))) requestAnimationFrame(goHome);
 requestAnimationFrame(() => buildYarn());
 document.fonts && document.fonts.ready.then(() => buildYarn());
 // rebuild only when the width really changes (phones/tablets fire resize when the address bar hides)
