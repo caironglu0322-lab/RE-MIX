@@ -20,13 +20,25 @@ window.RemixIcons = {
   // 3-3 TITAN 智慧路燈: street lamp with light rays and a signal
   '3-3': 'M40 108H64M52 108V30Q52 18 64 18H86M80 18V26H94V18M76 26H98L92 34H82ZM87 42V50M76 40L70 48M98 40L104 48M20 34A6 6 0 0 1 26 40M20 24A16 16 0 0 1 36 40M20 14A26 26 0 0 1 46 40'
 };
-// SVG markup for a work's icon
+// SVG markup for a work's icon: a round, twisted, slightly fuzzy strand of yarn with a loose tail
 window.RemixIcons.svg = (code, color) => {
   const d = window.RemixIcons[code];
-  return `<svg class="wicon" viewBox="0 0 120 120" aria-hidden="true" fill="none" stroke-linecap="round" stroke-linejoin="round">
-<path d="${d}" stroke="rgba(20,16,40,.35)" stroke-width="7" transform="translate(1.5 2.5)"/>
-<path d="${d}" stroke="#F2C84B" stroke-width="6"/>
-<path d="${d}" stroke="#FFE9A3" stroke-width="1.6" stroke-dasharray="3 5" opacity=".9"/>
-<path d="${d}" stroke="${color}" stroke-width="1" stroke-dasharray="2 6" stroke-dashoffset="4" opacity=".55"/>
+  const m = d.match(/^M\s*(-?[\d.]+)[ ,]*(-?[\d.]+)/), x = +m[1], y = +m[2];
+  const tail = `M${x} ${y}c-3 1 -7 0 -8 4s2 6 -1 9`; // a loose end where the line starts
+  const id = 'y' + code.replace('-', '');
+  return `<svg class="wicon" viewBox="-6 -6 132 132" aria-hidden="true" fill="none" stroke-linecap="round" stroke-linejoin="round">
+<defs>
+<filter id="${id}f" x="-10%" y="-10%" width="120%" height="120%"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" seed="${code.charCodeAt(2)}"/><feDisplacementMap in="SourceGraphic" scale="1.6"/></filter>
+<filter id="${id}h" x="-10%" y="-10%" width="120%" height="120%"><feTurbulence type="fractalNoise" baseFrequency="2.2" numOctaves="1"/><feDisplacementMap in="SourceGraphic" scale="3"/></filter>
+<filter id="${id}s" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="2.2"/></filter>
+</defs>
+<g stroke="rgba(25,18,45,.45)" stroke-width="7" transform="translate(1.8 3)" filter="url(#${id}s)"><path d="${d}"/><path d="${tail}"/></g>
+<g filter="url(#${id}h)" stroke="#FBE7A6" stroke-width="8.4" opacity=".35"><path d="${d}"/><path d="${tail}"/></g>
+<g filter="url(#${id}f)">
+<g stroke="#B9841C" stroke-width="7.2"><path d="${d}"/><path d="${tail}"/></g>
+<g stroke="#EDBE3E" stroke-width="5.8"><path d="${d}"/><path d="${tail}"/></g>
+<g stroke="#A8761A" stroke-width="5.8" stroke-linecap="butt" stroke-dasharray="1.1 2.6" opacity=".75"><path d="${d}"/><path d="${tail}"/></g>
+<g stroke="#FFF1C2" stroke-width="1.7" stroke-dasharray="1.6 2.1" opacity=".85" transform="translate(-.7 -.8)"><path d="${d}"/><path d="${tail}"/></g>
+</g>
 </svg>`;
 };
