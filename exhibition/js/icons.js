@@ -26,7 +26,7 @@ window.RemixIcons.svg = (code, color) => {
   const m = d.match(/^M\s*(-?[\d.]+)[ ,]*(-?[\d.]+)/), x = +m[1], y = +m[2];
   const tail = `M${x} ${y}c-3 1 -7 0 -8 4s2 6 -1 9`; // a loose end where the line starts
   const id = 'y' + code.replace('-', '');
-  return `<svg class="wicon" viewBox="-6 -6 132 132" aria-hidden="true" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  return `<svg xmlns="http://www.w3.org/2000/svg" class="wicon" width="132" height="132" viewBox="-6 -6 132 132" aria-hidden="true" fill="none" stroke-linecap="round" stroke-linejoin="round">
 <defs>
 <filter id="${id}f" x="-10%" y="-10%" width="120%" height="120%"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" seed="${code.charCodeAt(2)}"/><feDisplacementMap in="SourceGraphic" scale="1.6"/></filter>
 <filter id="${id}h" x="-10%" y="-10%" width="120%" height="120%"><feTurbulence type="fractalNoise" baseFrequency="2.2" numOctaves="1"/><feDisplacementMap in="SourceGraphic" scale="3"/></filter>
@@ -42,3 +42,8 @@ window.RemixIcons.svg = (code, color) => {
 </g>
 </svg>`;
 };
+
+// the same icon as a picture: the browser draws its filters once and keeps the bitmap,
+// so scrolling and the open/close animations never have to re-run the yarn filters
+window.RemixIcons.img = (code, color) =>
+  `<img class="wicon" alt="" decoding="async" src="data:image/svg+xml,${encodeURIComponent(window.RemixIcons.svg(code, color))}">`;
