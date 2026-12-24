@@ -149,14 +149,14 @@ function buildScene() {
     if (t.fallback) img.onerror = () => { img.onerror = null; img.src = t.fallback; };
     const btn = place(h('button', {class: 'obj tablet', type: 'button', 'aria-label': `單元${u.num}平板：${t.label}`},
       h('div', {class: 'screen', style: `--c:${u.hex}`}, img, h('i', {class: 'play'}, '▶'))), t.x - 12.5, 121, 25, 17.5);
-    btn.onclick = press(btn, el => openWork(t.open, {from: el, tab: t.tab}));
+    btn.onclick = press(btn, el => openWork(t.open, {from: el, tab: t.tab || 'web', only: true}));
     scene.append(btn);
   }
   for (const bk of BOOKS) {
     const btn = place(h('button', {class: 'obj book', type: 'button', 'aria-label': `懸掛繪本：${bk.title}`},
       h('span', {class: 'string'}), h('span', {class: 'cover' + (bk.full ? ' full' : ''), style: bk.band ? `--band:${bk.band}` : ''},
         h('img', {src: bk.img, alt: '', loading: 'lazy', draggable: 'false'}), bk.full ? null : h('b', {}, bk.title))), bk.x - 10.5, 84.3, 21, 29.7);
-    btn.onclick = press(btn, el => openWork(bk.code, {tab: 'book', from: el}));
+    btn.onclick = press(btn, el => openWork(bk.code, {tab: 'book', from: el, only: true}));
     scene.append(btn);
   }
   const wb = place(h('button', {class: 'obj weavebox', type: 'button', 'aria-label': '白牆互動區：編織我們的數位未來'},
@@ -259,7 +259,7 @@ const bz = h('div', {class: 'bz', hidden: ''},
   h('button', {class: 'bz-close', type: 'button', 'aria-label': '關閉', 'data-bz-close': ''}, '✕'));
 document.body.append(bz);
 const bzImg = $('.bz-img', bz);
-let bzNow = null, bzAnim = null;
+let bzNow = null, bzAnim = null, fromZoom = false;
 function bzRect(ratio) {
   const top = 16, bottom = 64, side = 16;
   const maxH = innerHeight - top - bottom, maxW = innerWidth - side * 2;
@@ -306,10 +306,11 @@ function flipBz() {
   if (!bzNow || bzAnim) return;
   const {b, el} = bzNow;
   if (b.kv) return closeBz();
-  openBoard(b, bzImg);
+  fromZoom = true;
+  openBoard(b, bzImg); // the ghost card copies the zoomed picture, so the zoom layer can go at once
+  fromZoom = false;
   lastFrom = el; // the viewer folds back onto the board on the wall
-  bzImg.style.visibility = 'hidden';
-  setTimeout(hideBz, REDUCED ? 0 : 640);
+  hideBz();
 }
 bz.addEventListener('click', e => {
   if (e.target.closest('[data-bz-close]')) return closeBz();
@@ -325,10 +326,10 @@ document.addEventListener('keydown', e => {
 function buildMap() {
   const map = $('#map');
   const row = h('div', {class: 'map-row'});
-  for (const z of [...ZONES].reverse()) {
+  for (const z of ZONES) { // same order as the hall: 主視覺 on the far right
     const blocks = h('span', {class: 'blocks'});
     if (z.key === 'weave') blocks.append(h('i', {class: 'wb'}));
-    else BOARDS.filter(b => b.x >= z.x0 && b.x < z.x1).reverse().forEach(b => blocks.append(h('i', {class: b.w === 35 ? 's' : ''})));
+    else BOARDS.filter(b => b.x >= z.x0 && b.x < z.x1).forEach(b => blocks.append(h('i', {class: b.w === 35 ? 's' : ''})));
     row.append(h('a', {href: '#' + z.sec, style: `--w:${z.x1 - z.x0};--c:${z.color}`, 'data-sec': z.sec}, blocks, h('span', {}, z.short)));
   }
   map.append(row);
@@ -343,7 +344,8 @@ function tileCard({front, label, extra = '', open}) {
 }
 function workCard(code) {
   const w = D.works[code], n = w.unit, u = UNITS[n];
-  const art = h('div', {class: 'cover-art'}, h('img', {src: `assets/img/covers/${code}.jpg`, alt: '', loading: 'lazy'}), h('span', {class: 'code'}, code));
+  const art = h('div', {class: 'cover-art', style: `--grad:${u.grad}`}, h('img', {class: 'shot', src: `assets/img/covers/${code}.jpg`, alt: '', loading: 'lazy'}), h('i', {class: 'binary'}), h('i', {class: 'stitch'}), h('span', {class: 'code'}, code));
+  art.insertAdjacentHTML('beforeend', window.RemixIcons.svg(code, u.hex));
   const card = tileCard({label: `${code} ${w.title}`, open: el => openWork(code, {from: el}), front: [art, h('div', {class: 'front-text'},
     h('h3', {}, w.title), h('div', {class: 'chips'}, w.media.map(m => h('span', {class: 'chip'}, m.label.replace(/《.*》/, ''))))
     )]});
@@ -366,8 +368,7 @@ function buildTour() {
   root.append(h('section', {class: 'sec', id: 's-statement', 'data-zone': 'st'},
     h('div', {class: 'sec-head reveal'}, h('span', {class: 'tag'}, '策展論述'), h('h2', {}, D.statement.title)),
     h('div', {class: 'statement-card reveal'},
-      h('div', {}, ...D.statement.paras.slice(0, 2).map(p => h('p', {}, p)),
-        h('button', {class: 'btn', type: 'button', onclick: e => openStatement(e.currentTarget)}, '閱讀全文')),
+      h('div', {}, ...D.statement.paras.map(p => h('p', {}, p))),
       h('img', {src: 'assets/img/key-visual.jpg', alt: '', loading: 'lazy'}))));
   for (const n of [1, 2, 3]) {
     const u = UNITS[n];
@@ -451,30 +452,34 @@ const viewer = $('#viewer'), panel = $('#viewer-panel'), vBody = $('#viewer-body
 const vPrev = $('#viewer-prev'), vNext = $('#viewer-next'), vExt = $('#viewer-ext'), vCount = $('#viewer-count');
 let lastFrom = null, cur = null;
 
-const vFlip = $('#viewer-flip'), vFront = $('#viewer-front'), backdrop = $('.viewer-backdrop');
+const vFlip = $('#viewer-flip'), backdrop = $('.viewer-backdrop');
 const EASE = 'cubic-bezier(.45,.05,.2,1)', PERS = 'perspective(2000px) ';
 let hold = false, anim = null; // hold: keep heavy embeds out until the card has finished flipping
 
-// geometry that puts the panel exactly over the source element (uniform scale + clip, so nothing is stretched)
-function fromGeom(el) {
-  const P = panel.getBoundingClientRect();
-  let S = el && el.isConnected ? el.getBoundingClientRect() : null;
-  if (!S || !S.width || S.bottom < 0 || S.top > innerHeight || S.right < 0 || S.left > innerWidth) S = null;
-  if (!S) { const w = P.width * .5, hh = P.height * .5; S = {left: P.left + (P.width - w) / 2, top: P.top + (P.height - hh) / 2, width: w, height: hh}; }
-  const sc = Math.max(S.width / P.width, S.height / P.height);
-  const vw = S.width / sc, vh = S.height / sc, ix = (P.width - vw) / 2, iy = (P.height - vh) / 2;
-  return {S, sc, vw, vh, ix, iy,
-    transform: `translate(${S.left - P.left - ix * sc}px, ${S.top - P.top - iy * sc}px) scale(${sc})`,
-    clip: `inset(${iy}px ${ix}px ${iy}px ${ix}px round ${8 / sc}px)`};
+// The flip is drawn by a light "ghost" card (front: the board picture, back: a blank page) that only moves with
+// transform + opacity, so the browser can run it on the compositor. The real panel appears when the ghost lands.
+function srcRect(el) {
+  const S = el && el.isConnected ? el.getBoundingClientRect() : null;
+  if (!S || !S.width || S.bottom < 0 || S.top > innerHeight || S.right < 0 || S.left > innerWidth) return null;
+  return S;
 }
-function frontFrom(el, g) {
-  vFront.textContent = '';
-  if (!el || !el.isConnected) return;
-  const c = el.cloneNode(true);
-  c.removeAttribute('id'); c.classList.remove('lifted', 'reveal');
-  c.querySelectorAll('[id]').forEach(n => n.removeAttribute('id'));
-  c.style.width = g.S.width + 'px'; c.style.height = g.S.height + 'px'; c.style.zoom = 1 / g.sc;
-  vFront.append(h('div', {class: 'vclone', style: `left:${g.ix}px;top:${g.iy}px;width:${g.vw}px;height:${g.vh}px`}, c));
+function ghostFace(el) {
+  const im = el && (el.tagName === 'IMG' ? el : el.querySelector('img'));
+  // use the small board picture (already decoded for the wall) so the first frame doesn't wait on a big decode
+  return im && im.currentSrc ? h('img', {src: im.currentSrc.replace(/\/boards\/(\w+)\.jpg$/, '/boards/$1-s.jpg'), alt: ''}) : h('div', {class: 'gplain'});
+}
+function ghostFlip(el, opening) {
+  const P = panel.getBoundingClientRect(), S = srcRect(el);
+  const from = S ? `translate(${S.left - P.left}px, ${S.top - P.top}px) scale(${S.width / P.width}, ${S.height / P.height})`
+                 : 'translate(' + P.width * .25 + 'px,' + P.height * .25 + 'px) scale(.5)';
+  const turn = S ? 'rotateY(180deg)' : 'rotateY(0deg)';
+  const g = h('div', {class: 'ghost', style: `left:${P.left}px;top:${P.top}px;width:${P.width}px;height:${P.height}px;--c:${panel.style.getPropertyValue('--c')}`},
+    h('div', {class: 'ginner'}, h('div', {class: 'gface gfront'}, ghostFace(el)), h('div', {class: 'gface gback'}, h('i'))));
+  viewer.append(g);
+  const inner = g.firstChild, o = {duration: opening ? 560 : 440, easing: EASE, fill: 'forwards'};
+  const k = opening ? [from, 'none'] : ['none', from];
+  const r = opening ? [PERS + 'rotateY(0deg)', PERS + turn] : [PERS + turn, PERS + 'rotateY(0deg)'];
+  return [g, g.animate([{transform: k[0]}, {transform: k[1]}], o), inner.animate([{transform: r[0]}, {transform: r[1]}], o)];
 }
 function show(from, fill) {
   const opening = viewer.hidden;
@@ -486,36 +491,40 @@ function show(from, fill) {
   viewer.hidden = false;
   document.body.style.overflow = 'hidden';
   const focus = () => $('.v-close').focus({preventScroll: true});
-  if (REDUCED) return focus();
-  const g = fromGeom(lastFrom);
-  frontFrom(lastFrom, g);
+  if (REDUCED) { hold = false; renderBody(); return focus(); }
+  panel.style.opacity = '0';
   if (lastFrom && lastFrom.isConnected) lastFrom.classList.add('lifted');
-  const o = {duration: 620, easing: EASE};
-  anim = [
-    panel.animate([{transform: g.transform, clipPath: g.clip}, {transform: 'none', clipPath: 'inset(0 round 0px)'}], o),
-    vFlip.animate([{transform: PERS + 'rotateY(0deg)'}, {transform: PERS + 'rotateY(180deg)'}], o),
-    backdrop.animate([{opacity: 0}, {opacity: 1}], {duration: 400, easing: 'linear'})];
-  anim[0].finished.then(() => { anim = null; hold = false; renderBody(); focus(); }, () => {});
+  const [g, a1, a2] = ghostFlip(lastFrom, true);
+  const a3 = backdrop.animate([{opacity: fromZoom ? 1 : 0}, {opacity: 1}], {duration: 360, easing: 'linear'});
+  anim = [a1, a2, a3];
+  a1.finished.then(() => {
+    anim = null;
+    panel.style.opacity = '';
+    g.remove();
+    focus();
+    // heavy embeds go in a moment after the card has landed, never during the motion
+    const heavy = tabsNow[activeNow] && tabsNow[activeNow].kind !== 'info';
+    hold = false;
+    if (heavy) requestAnimationFrame(() => setTimeout(renderBody, 30));
+  }, () => { g.remove(); panel.style.opacity = ''; });
 }
 function closeViewer() {
   if (viewer.hidden) return;
   const target = lastFrom && lastFrom.isConnected ? lastFrom : null;
   const done = () => {
     anim = null;
-    viewer.hidden = true; vBody.textContent = ''; vFront.textContent = ''; document.body.style.overflow = ''; cur = null;
+    viewer.hidden = true; vBody.textContent = ''; document.body.style.overflow = ''; cur = null; panel.style.opacity = '';
+    viewer.querySelectorAll('.ghost').forEach(g => g.remove());
     if (target) { target.classList.remove('lifted'); target.focus({preventScroll: true}); }
     if (location.hash.length > 1 && !/^#(top|s-)/.test(location.hash)) history.replaceState(null, '', location.pathname + location.search);
   };
   if (REDUCED || anim) { if (anim) anim.forEach(a => a.cancel()); return done(); }
-  vBody.textContent = ''; vBody.append(h('div', {class: 'vplace'})); // drop the embed first so the fold back stays smooth
-  const g = fromGeom(target);
-  frontFrom(target, g);
-  const o = {duration: 460, easing: EASE, fill: 'forwards'};
-  anim = [
-    panel.animate([{transform: 'none', clipPath: 'inset(0 round 0px)'}, {transform: g.transform, clipPath: g.clip}], o),
-    vFlip.animate([{transform: PERS + 'rotateY(180deg)'}, {transform: PERS + 'rotateY(0deg)'}], o),
-    backdrop.animate([{opacity: 1}, {opacity: 0}], {duration: 380, easing: 'linear', fill: 'forwards'})];
-  anim[0].finished.then(() => { const a = anim; done(); a.forEach(x => x.cancel()); }, () => {});
+  vBody.textContent = ''; // drop the embed first so the fold back stays smooth
+  const [g, a1, a2] = ghostFlip(target, false);
+  panel.style.opacity = '0';
+  const a3 = backdrop.animate([{opacity: 1}, {opacity: 0}], {duration: 340, easing: 'linear', fill: 'forwards'});
+  anim = [a1, a2, a3];
+  a1.finished.then(() => { const a = anim; done(); a.forEach(x => x.cancel()); }, () => {});
 }
 viewer.addEventListener('click', e => { if (e.target.closest('[data-close]')) closeViewer(); });
 document.addEventListener('keydown', e => {
@@ -545,7 +554,7 @@ function setTabs(tabs, active) {
   if (t.ext) vExt.href = t.ext;
   vBody.textContent = ''; vBody.scrollTop = 0;
   vBody.append(h('div', {class: 'vplace'}, '翻開中…'));
-  if (!hold) renderBody();
+  if (!hold || t.kind === 'info') renderBody();
 }
 function renderBody() {
   if (!tabsNow.length) return;
@@ -639,14 +648,14 @@ function renderWork(code, opts = {}) {
   const w = D.works[code], n = w.unit, u = UNITS[n];
   cur = {type: 'work', code, group: opts.group || codesOf(n)};
   setHead({unit: `單元${u.num} ${u.name}・${code}`, title: w.title, color: u.hex});
-  const tabs = [infoTab(code), ...w.media.map(mediaTab)];
-  const board = BOARDS.find(b => b.img && b.works && b.works.includes(code));
-  if (board) tabs.push(imageTab('展板', boardImg(board.img, true), `${w.short} 展板`));
+  let tabs = [infoTab(code), ...w.media.map(mediaTab)];
+  const pick = t => t.kind === opts.tab || (opts.tab === 'book' && /繪本/.test(t.label)) || (opts.tab === 'video' && /訪談/.test(t.label));
+  if (opts.only) { const t = tabs.find(pick) || tabs[1] || tabs[0]; tabs = [t]; } // tablet / hanging book: just that one piece
   let active = 0;
-  if (opts.tab) { const i = tabs.findIndex(t => t.kind === opts.tab || (opts.tab === 'book' && /繪本/.test(t.label)) || (opts.tab === 'video' && /訪談/.test(t.label))); if (i >= 0) active = i; }
+  if (opts.tab) { const i = tabs.findIndex(pick); if (i >= 0) active = i; }
   setTabs(tabs, active);
   const i = cur.group.indexOf(code);
-  vPrev.hidden = vNext.hidden = vCount.hidden = cur.group.length < 2;
+  vPrev.hidden = vNext.hidden = vCount.hidden = cur.group.length < 2 || !!opts.only;
   vPrev.disabled = i <= 0; vNext.disabled = i >= cur.group.length - 1;
   vCount.textContent = `${i + 1}／${cur.group.length}`;
   history.replaceState(null, '', '#w=' + code);
@@ -694,13 +703,11 @@ function simple(from, head, tabs, hash) {
 function openUnit(n, from) {
   const u = UNITS[n];
   const tabs = [textTab('子題論述', u.paras)];
-  const b = BOARDS.find(b => b.unitText === n && b.img);
-  if (b) tabs.push(imageTab('展板', boardImg(b.img, true), `${u.name} 子題論述展板`));
   simple(from, {unit: `單元${u.num}・${u.en}`, title: u.heading, color: u.hex}, tabs, '#u=' + n);
 }
 function openStatement(from) {
   simple(from, {unit: '策展論述', title: D.statement.title, color: '#4F6388'},
-    [textTab('論述全文', D.statement.paras), imageTab('展板', boardImg('L7', true), '策展論述展板')], '#statement');
+    [textTab('論述全文', D.statement.paras)], '#statement');
 }
 function openKV(from) {
   simple(from, {unit: '主視覺', title: 'RE-MIX：編織數位時代的創造與想像', color: '#5480E1'}, [imageTab('主視覺', boardImg('L8', true), 'RE-MIX 展覽主視覺')], '#kv');
@@ -721,7 +728,7 @@ function buildWorksMenu() {
     worksMenu.append(h('div', {class: 'wm-unit', style: `--c:${u.hex}`},
       h('a', {class: 'wm-head', href: `#s-unit${n}`, onclick: () => toggleWorks(false)}, h('b', {}, `單元${u.num}`), ` ${u.name}`),
       ...codesOf(n).map(code => h('button', {type: 'button', class: 'wm-item', onclick: e => { toggleWorks(false); openWork(code, {from: e.currentTarget}); }},
-        h('img', {src: `assets/img/covers/${code}.jpg`, alt: '', loading: 'lazy'}), h('span', {class: 'wm-code'}, code), h('span', {}, D.works[code].short)))));
+        h('span', {class: 'wm-art', style: `--grad:${UNITS[n].grad}`, html: window.RemixIcons.svg(code, UNITS[n].hex)}), h('span', {class: 'wm-code'}, code), h('span', {}, D.works[code].short)))));
   }
 }
 function toggleWorks(open = worksMenu.hidden) {
