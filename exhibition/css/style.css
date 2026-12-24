@@ -325,7 +325,7 @@ button.face2:focus-visible{outline:3px solid var(--yarn);outline-offset:2px}
 }
 @media (max-width:767px){
   .hero{padding:.8rem 1rem 1rem}
-  .hero-kv{aspect-ratio:auto;height:min(44vh,360px);object-position:50% 20%}
+  .hero-kv{aspect-ratio:11/12;height:auto;max-height:none;object-position:50% 32%} /* keeps the flag and the whole hand-lettered title, trims the top logos and the bottom band */
   .hero-text{padding:0 .2rem .2rem}
   .hero-head{padding-bottom:.4rem}
   #hero{padding-top:1rem}
