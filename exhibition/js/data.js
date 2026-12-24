@@ -69,10 +69,10 @@ window.REMIX_DATA = {
      "open": "https://www.canva.com/design/DAGbk_Hwl_A/-B7tMDyNZH2e5Bzv02ziKQ/view"
     },
     {
-     "type": "video-embed",
+     "type": "video",
      "label": "訪談影片",
-     "src": "https://videopress.com/embed/zFDVyG8w",
-     "open": "https://videopress.com/v/zFDVyG8w"
+     "src": "https://videos.files.wordpress.com/zFDVyG8w/e59c8be7ab8be4b8ade5a4aee5a4a7e5adb8_e9bb83e5be97e58e9f_e9ab94e9a997e8a8ade8a888e5adb8e7949fe68890e69e9ce58886e4baabefbd9ce5a587e5b9bbe58a87e5a0b4e4b98be697_mp4_hd.mp4",
+     "poster": "https://videos.files.wordpress.com/zFDVyG8w/e59c8be7ab8be4b8ade5a4aee5a4a7e5adb8_e9bb83e5be97e58e9f_e9ab94e9a997e8a8ade8a888e5adb8e7949fe68890e69e9ce58886e4baabefbd9ce5a587e5b9bbe58a87e5a0b4e4b98be697_mp4_hd.original.jpg"
     }
    ]
   },

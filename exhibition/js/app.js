@@ -345,7 +345,7 @@ function tileCard({front, label, extra = '', open}) {
 function workCard(code) {
   const w = D.works[code], n = w.unit, u = UNITS[n];
   const art = h('div', {class: 'cover-art', style: `--grad:${u.grad}`}, h('img', {class: 'shot', src: `assets/img/covers/${code}.jpg`, alt: '', loading: 'lazy'}), h('i', {class: 'binary'}), h('i', {class: 'stitch'}), h('span', {class: 'code'}, code));
-  art.insertAdjacentHTML('beforeend', window.RemixIcons.svg(code, u.hex));
+  art.insertAdjacentHTML('beforeend', window.RemixIcons.img(code, u.hex));
   const card = tileCard({label: `${code} ${w.title}`, open: el => openWork(code, {from: el}), front: [art, h('div', {class: 'front-text'},
     h('h3', {}, w.title), h('div', {class: 'chips'}, w.media.map(m => h('span', {class: 'chip'}, m.label.replace(/《.*》/, ''))))
     )]});
@@ -362,14 +362,29 @@ function unitCard(n) {
   card.querySelector('.front').style.background = u.grad;
   return card;
 }
+// the key visual beside the statement is exactly as tall as the text
+function fitStatementKV() {
+  const txt = $('.st-text'), kv = $('.st-kv');
+  if (!txt || !kv) return;
+  const fit = () => {
+    if (!kv.naturalWidth) return;
+    if (getComputedStyle(kv).display === 'none') return;
+    const hgt = txt.getBoundingClientRect().height;
+    kv.style.height = hgt + 'px';
+    kv.style.width = Math.round(hgt * kv.naturalWidth / kv.naturalHeight) + 'px';
+  };
+  kv.complete ? fit() : kv.addEventListener('load', fit, {once: true});
+  new ResizeObserver(fit).observe(txt);
+}
 function buildTour() {
   const root = $('#tour-sections');
   // statement
   root.append(h('section', {class: 'sec', id: 's-statement', 'data-zone': 'st'},
     h('div', {class: 'sec-head reveal'}, h('span', {class: 'tag'}, '策展論述'), h('h2', {}, D.statement.title)),
     h('div', {class: 'statement-card reveal'},
-      h('div', {}, ...D.statement.paras.map(p => h('p', {}, p))),
-      h('img', {src: 'assets/img/key-visual.jpg', alt: '', loading: 'lazy'}))));
+      h('div', {class: 'st-text'}, ...D.statement.paras.map(p => h('p', {}, p))),
+      h('img', {class: 'st-kv', src: 'assets/img/key-visual.jpg', alt: ''}))));
+  fitStatementKV();
   for (const n of [1, 2, 3]) {
     const u = UNITS[n];
     const cards = h('div', {class: 'cards'}, unitCard(n), ...codesOf(n).map(workCard));
@@ -464,6 +479,9 @@ function srcRect(el) {
   return S;
 }
 function ghostFace(el) {
+  const art = el && el.querySelector && el.querySelector('.cover-art');
+  if (art) return h('div', {class: 'gplain', style: `background:${art.style.getPropertyValue('--grad')}`});
+  if (el && el.classList && el.classList.contains('unit-flip')) return h('div', {class: 'gplain', style: `background:${getComputedStyle(el.querySelector('.face2')).backgroundImage}`});
   const im = el && (el.tagName === 'IMG' ? el : el.querySelector('img'));
   // use the small board picture (already decoded for the wall) so the first frame doesn't wait on a big decode
   return im && im.currentSrc ? h('img', {src: im.currentSrc.replace(/\/boards\/(\w+)\.jpg$/, '/boards/$1-s.jpg'), alt: ''}) : h('div', {class: 'gplain'});
@@ -714,7 +732,7 @@ function openKV(from) {
 }
 function openWeave(from) {
   simple(from, {unit: '白牆互動區・RE-MIX 展場互動', title: '《編織我們的數位未來》', color: '#24201C'},
-    [{label: '一起來織', kind: 'weave', render: () => window.RemixWeave.game(refreshThumbs)}, imageTab('展板', boardImg('weave', true), '《編織我們的數位未來》互動牆展板')], '#weave');
+    [{label: '一起來織', kind: 'weave', render: () => window.RemixWeave.game(refreshThumbs)}], '#weave');
 }
 function refreshThumbs() {
   document.querySelectorAll('.weavebox svg, .wthumb svg').forEach(svg => svg.replaceWith(window.RemixWeave.thumb()));
@@ -728,7 +746,7 @@ function buildWorksMenu() {
     worksMenu.append(h('div', {class: 'wm-unit', style: `--c:${u.hex}`},
       h('a', {class: 'wm-head', href: `#s-unit${n}`, onclick: () => toggleWorks(false)}, h('b', {}, `單元${u.num}`), ` ${u.name}`),
       ...codesOf(n).map(code => h('button', {type: 'button', class: 'wm-item', onclick: e => { toggleWorks(false); openWork(code, {from: e.currentTarget}); }},
-        h('span', {class: 'wm-art', style: `--grad:${UNITS[n].grad}`, html: window.RemixIcons.svg(code, UNITS[n].hex)}), h('span', {class: 'wm-code'}, code), h('span', {}, D.works[code].short)))));
+        h('span', {class: 'wm-art', style: `--grad:${UNITS[n].grad}`, html: window.RemixIcons.img(code, UNITS[n].hex)}), h('span', {class: 'wm-code'}, code), h('span', {}, D.works[code].short)))));
   }
 }
 function toggleWorks(open = worksMenu.hidden) {
@@ -784,4 +802,13 @@ document.fonts && document.fonts.ready.then(() => buildYarn());
 // rebuild only when the width really changes (phones/tablets fire resize when the address bar hides)
 let rt, lastW = innerWidth; window.addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(() => { if (innerWidth === lastW) return; lastW = innerWidth; resizeWall(); buildYarn(); }, 150); });
 route();
+// warm up the web-font pieces for every text the viewer can show, while the visitor is still looking around,
+// so opening a card never waits on (or re-lays out for) a font file in the middle of its flip
+(window.requestIdleCallback || (f => setTimeout(f, 1500)))(() => {
+  const txt = JSON.stringify(D).replace(/[\x00-\x7f]/g, '');
+  const warm = h('div', {'aria-hidden': 'true', style: 'position:absolute;left:-9999px;top:0;width:1px;overflow:hidden;visibility:hidden;white-space:nowrap'});
+  for (const cls of ['info', 'info-h']) warm.append(h('span', {style: cls === 'info' ? 'font-family:var(--sans);font-weight:400' : 'font-family:var(--serif);font-weight:700'}, txt));
+  warm.append(h('span', {style: 'font-family:var(--sans);font-weight:700'}, txt));
+  document.body.append(warm);
+}, {timeout: 4000});
 })();
