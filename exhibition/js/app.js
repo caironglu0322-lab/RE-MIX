@@ -255,10 +255,16 @@ edgeR.onclick = () => pageZone(1);
 // tap it again: it flips over to the text and the work. The key visual only zooms.
 const bz = h('div', {class: 'bz', hidden: ''},
   h('div', {class: 'bz-back', 'data-bz-close': ''}),
-  h('img', {class: 'bz-img', alt: '', draggable: 'false'}),
+  // the zoomed board is a real slab: soft floor shadow, a cut edge on the right and bottom, paper grain and a sheen
+  h('div', {class: 'bz-card'},
+    h('i', {class: 'bz-shadow'}),
+    h('div', {class: 'bz-tilt'},
+      h('i', {class: 'bz-side r'}), h('i', {class: 'bz-side b'}),
+      h('img', {class: 'bz-img', alt: '', draggable: 'false'}),
+      h('i', {class: 'bz-paper'}), h('i', {class: 'bz-gloss'}, h('b')))),
   h('button', {class: 'bz-close', type: 'button', 'aria-label': '關閉', 'data-bz-close': ''}, '✕'));
 document.body.append(bz);
-const bzImg = $('.bz-img', bz);
+const bzImg = $('.bz-img', bz), bzCard = $('.bz-card', bz), bzTilt = $('.bz-tilt', bz), bzShadow = $('.bz-shadow', bz), bzGloss = $('.bz-gloss b', bz);
 let bzNow = null, bzAnim = null, fromZoom = false;
 function bzRect(ratio) {
   const top = 16, bottom = 64, side = 16;
@@ -276,14 +282,20 @@ function zoomBoard(b, el) {
   bzNow = {b, el, t};
   bzImg.src = boardImg(b.img); // the wall copy is already loaded: no wait before the zoom starts
   bzImg.alt = boardName(b).flat().join(' ');
-  Object.assign(bzImg.style, {left: t.left + 'px', top: t.top + 'px', width: t.width + 'px', height: t.height + 'px', visibility: ''});
+  Object.assign(bzCard.style, {left: t.left + 'px', top: t.top + 'px', width: t.width + 'px', height: t.height + 'px', visibility: ''});
+  bzCard.style.setProperty('--d', Math.max(6, Math.round(t.height * .01)) + 'px'); // board thickness, about 2 cm at hall scale
+  bzTilt.style.transform = ''; bzGloss.style.transform = '';
   bz.classList.toggle('kv', !!b.kv);
   bz.hidden = false; document.body.style.overflow = 'hidden';
   el.classList.add('lifted');
   const big = new Image(); big.src = boardImg(b.img, true);
   big.decode().then(() => { if (bzNow && bzNow.b === b) bzImg.src = big.src; }, () => {});
   if (REDUCED) return $('.bz-close', bz).focus({preventScroll: true});
-  bzAnim = [bzImg.animate([{transform: bzFrom(el, t)}, {transform: 'none'}], {duration: 460, easing: EASE}),
+  // lifted off the wall: it tips back a little on the way, then settles flat with a touch of give
+  bzAnim = [bzCard.animate([{transform: bzFrom(el, t)}, {transform: 'none'}], {duration: 520, easing: EASE}),
+    bzTilt.animate([{transform: 'perspective(1600px) rotateX(0deg)'}, {transform: 'perspective(1600px) rotateX(7deg)', offset: .45},
+      {transform: 'perspective(1600px) rotateX(-1.2deg)', offset: .8}, {transform: 'perspective(1600px) rotateX(0deg)'}], {duration: 520, easing: 'ease-out'}),
+    bzShadow.animate([{opacity: 0, transform: 'translateY(0) scale(.96)'}, {opacity: 1, transform: 'none'}], {duration: 520, easing: EASE}),
     $('.bz-back', bz).animate([{opacity: 0}, {opacity: 1}], {duration: 300, easing: 'linear'})];
   bzAnim[0].finished.then(() => { bzAnim = null; $('.bz-close', bz).focus({preventScroll: true}); }, () => { bzAnim = null; });
 }
@@ -297,7 +309,9 @@ function closeBz() {
   const {el, t} = bzNow;
   const done = () => { bzAnim = null; el.classList.remove('lifted'); hideBz(); el.focus({preventScroll: true}); };
   if (REDUCED || !el.isConnected) return done();
-  bzAnim = [bzImg.animate([{transform: 'none'}, {transform: bzFrom(el, t)}], {duration: 380, easing: EASE, fill: 'forwards'}),
+  bzTilt.style.transform = ''; bzGloss.style.transform = '';
+  bzShadow.animate([{opacity: 1}, {opacity: 0}], {duration: 300, easing: 'linear', fill: 'forwards'}).finished.then(a => a.cancel(), () => {});
+  bzAnim = [bzCard.animate([{transform: 'none'}, {transform: bzFrom(el, t)}], {duration: 380, easing: EASE, fill: 'forwards'}),
     $('.bz-back', bz).animate([{opacity: 1}, {opacity: 0}], {duration: 300, easing: 'linear', fill: 'forwards'})];
   bzAnim[0].finished.then(() => { const a = bzAnim; done(); a.forEach(x => x.cancel()); }, () => {});
 }
@@ -312,6 +326,14 @@ function flipBz() {
   lastFrom = el; // the viewer folds back onto the board on the wall
   hideBz();
 }
+// the slab follows the pointer (or the phone's tilt) a few degrees, and its sheen slides across
+function bzLean(nx, ny) { // -1..1
+  if (!bzNow || bzAnim || REDUCED) return;
+  bzTilt.style.transform = `perspective(1600px) rotateX(${(-ny * 3).toFixed(2)}deg) rotateY(${(nx * 3).toFixed(2)}deg)`;
+  bzGloss.style.transform = `translateX(${(nx * 35).toFixed(1)}%)`;
+}
+bz.addEventListener('pointermove', e => { if (e.pointerType === 'mouse') bzLean(e.clientX / innerWidth * 2 - 1, e.clientY / innerHeight * 2 - 1); });
+addEventListener('deviceorientation', e => { if (e.gamma != null) bzLean(Math.max(-1, Math.min(1, e.gamma / 25)), Math.max(-1, Math.min(1, (e.beta - 45) / 25))); });
 bz.addEventListener('click', e => {
   if (e.target.closest('[data-bz-close]')) return closeBz();
   if (e.target === bzImg) flipBz();
