@@ -11,3 +11,15 @@
 ## 待補
 
 - 單元一、二的展板設計稿、作品圖、團隊成員
+
+## 單元固定網址（QR code 用，請勿更動）
+
+- 單元一：https://caironglu0322-lab.github.io/RE-MIX/exhibition/unit1/
+- 單元二：https://caironglu0322-lab.github.io/RE-MIX/exhibition/unit2/
+- 單元三：https://caironglu0322-lab.github.io/RE-MIX/exhibition/unit3/
+
+這三個資料夾只是轉址頁，會導向 `../?unit=N`；網站改版時保留這三個資料夾，QR code 就不用重做。
+
+## 更新後記得換版本號
+
+`index.html` 裡的 `css/style.css?v=…` 與 `js/*.js?v=…` 改成新的日期，訪客才不會讀到 GitHub Pages 快取的舊檔。
