@@ -689,15 +689,15 @@ function step(d) {
   if (i < 0 || i >= cur.group.length) return;
   const group = cur.group;
   if (REDUCED || anim) return renderWork(group[i], {group});
-  // quick page-turn: fold the card edge-on, swap the content, unfold; embeds load after
-  const o = {duration: 170, easing: 'ease-in'};
-  const a1 = vFlip.animate([{transform: PERS + 'rotateY(180deg)'}, {transform: PERS + `rotateY(${d > 0 ? 270 : 90}deg)`}], {...o, fill: 'forwards'});
-  anim = [a1];
-  a1.finished.then(() => {
+  // slide: the current work slides out to the side, the next one slides in from the other side; embeds load after
+  const els = [vBody, $('.vtitle'), vTabs], dx = Math.min(vBody.clientWidth * .35, 320) * d;
+  const out = els.map(e => e.animate([{transform: 'none', opacity: 1}, {transform: `translateX(${-dx}px)`, opacity: 0}], {duration: 180, easing: 'cubic-bezier(.4,0,1,1)', fill: 'forwards'}));
+  anim = out;
+  out[0].finished.then(() => {
     hold = true; renderWork(group[i], {group});
-    const a2 = vFlip.animate([{transform: PERS + `rotateY(${d > 0 ? 90 : 270}deg)`}, {transform: PERS + 'rotateY(180deg)'}], {duration: 220, easing: 'ease-out'});
-    a1.cancel(); anim = [a2];
-    a2.finished.then(() => { anim = null; hold = false; renderBody(); }, () => {});
+    const inn = els.map(e => e.animate([{transform: `translateX(${dx}px)`, opacity: 0}, {transform: 'none', opacity: 1}], {duration: 260, easing: 'cubic-bezier(0,0,.2,1)'}));
+    out.forEach(a => a.cancel()); anim = inn;
+    inn[0].finished.then(() => { anim = null; hold = false; renderBody(); }, () => {});
   }, () => {});
 }
 vPrev.onclick = () => step(-1);
