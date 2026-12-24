@@ -28,9 +28,9 @@ if (KIOSK) document.body.classList.add('kiosk');
 
 /* ---------- units ---------- */
 const UNITS = {
-  1: {num: '一', name: '創造與再造', en: 'RE-MAKING', hex: '#D9572F', light: '#F2A541', grad: 'linear-gradient(160deg,#D9542F,#F2A541)'},
-  2: {num: '二', name: '數據與再發現', en: 'RE-CODING', hex: '#12907E', light: '#7FCBB7', grad: 'linear-gradient(160deg,#0F7F73,#7FCBB7)'},
-  3: {num: '三', name: '應用與再想像', en: 'RE-THINKING', hex: '#4652A4', light: '#E9A994', grad: 'linear-gradient(160deg,#3E4A9A,#E9A994)'}
+  1: {num: '一', name: '創造與再造', en: 'RE-MAKING', hex: '#7A4FA0', light: '#C9A6DE', grad: 'linear-gradient(160deg,#6A4398,#B58ACF)'},
+  2: {num: '二', name: '數據與再發現', en: 'RE-CODING', hex: '#4A7C68', light: '#A9C79A', grad: 'linear-gradient(160deg,#6A8AA0,#93B98A)'},
+  3: {num: '三', name: '應用與再想像', en: 'RE-THINKING', hex: '#4F5597', light: '#F0C84A', grad: 'linear-gradient(160deg,#4A5093,#8E90C4)'}
 };
 D.units.forEach((u, i) => Object.assign(UNITS[i + 1], {heading: u.heading, paras: u.paras}));
 const codesOf = n => Object.keys(D.works).filter(c => +c[0] === n);
@@ -54,11 +54,14 @@ const BOARDS = [
 ];
 // board artwork from the print files: boards/<id>-s.jpg on the wall, boards/<id>.jpg when opened
 const boardImg = (id, large) => `assets/img/boards/${id}${large ? '' : '-s'}.jpg`;
-const TABLETS = [{x: 102.5, unit: 3, open: '3-3'}, {x: 347.5, unit: 2, open: '2-3'}, {x: 592.5, unit: 1, open: '1-3'}];
+const TABLETS = [
+  {x: 102.5, unit: 3, open: '3-2', tab: 'video', poster: 'assets/video/emoguard-interview.jpg', label: '3-2 訪談精華'},
+  {x: 347.5, unit: 2, open: '2-3', poster: 'assets/img/covers/2-3.jpg', label: '2-3 Budi 的第一天上工'},
+  {x: 592.5, unit: 1, open: '1-1', tab: 'video', poster: 'https://videos.files.wordpress.com/zFDVyG8w/e59c8be7ab8be4b8ade5a4aee5a4a7e5adb8_e9bb83e5be97e58e9f_e9ab94e9a997e8a8ade8a888e5adb8e7949fe68890e69e9ce58886e4baabefbd9ce5a587e5b9bbe58a87e5a0b4e4b98be697_mp4.scrubthumb.jpg', fallback: 'assets/img/covers/1-1.jpg', label: '1-1 訪談影片'}];
 const BOOKS = [
-  {x: 557, code: '1-1', title: '奇幻劇場之旅', cover: 'linear-gradient(160deg,#C24E3A,#F2A541)'},
-  {x: 628, code: '1-2', title: '你聽，那是海的哭聲', cover: 'linear-gradient(170deg,#E9F1F2 0 30%,#3F8FB0 30%,#1E4E7A)'},
-  {x: 373, code: '2-2', title: '一顆種子的十年', cover: 'linear-gradient(160deg,#5B8C3A,#E8C35A)'}
+  {x: 557, code: '1-1', title: '奇幻劇場之旅', img: 'assets/img/books/1-1.jpg', band: '#C9583C'},
+  {x: 628, code: '1-2', title: '你聽，那是海的哭聲', img: 'assets/img/books/1-2.jpg', band: '#2F7C93'},
+  {x: 373, code: '2-2', title: '一顆種子的十年', img: 'assets/img/books/2-2.jpg', full: true}
 ];
 // 由左到右；參觀順序是由右往左
 const ZONES = [
@@ -130,8 +133,8 @@ function buildScene() {
   for (const b of BOARDS) {
     const big = b.w === 85, y = big ? 83 : 123, hh = big ? 150 : 70;
     const [k, name] = boardName(b);
-    const btn = place(h('button', {class: 'obj board', type: 'button', 'aria-label': `${k} ${name}`}, makeBoardFace(b)), b.x, y, b.w, hh);
-    btn.onclick = press(btn, el => openBoard(b, el));
+    const btn = place(h('button', {class: 'obj board', type: 'button', 'aria-label': `${k} ${name}（放大展板）`}, makeBoardFace(b)), b.x, y, b.w, hh);
+    btn.onclick = press(btn, el => zoomBoard(b, el));
     btn.dataset.cx = b.x + b.w / 2;
     scene.append(btn);
     const lab = h('div', {class: 'blabel', style: (b.unit ? `--c:${UNITS[b.unit].hex};` : '') + `max-width:${px(b.w + 16)}px;width:max-content`}, k ? h('b', {}, k) : null, ...[].concat(name).map(t => h('span', {}, t)));
@@ -142,14 +145,17 @@ function buildScene() {
   }
   for (const t of TABLETS) {
     const u = UNITS[t.unit];
-    const btn = place(h('button', {class: 'obj tablet', type: 'button', 'aria-label': `單元${u.num}平板：打開互動作品`},
-      h('div', {class: 'screen', style: `--c:${u.hex}`}, '▶')), t.x - 12.5, 121, 25, 17.5);
-    btn.onclick = press(btn, el => openWork(t.open, {from: el}));
+    const img = h('img', {src: t.poster, alt: '', loading: 'lazy', draggable: 'false'});
+    if (t.fallback) img.onerror = () => { img.onerror = null; img.src = t.fallback; };
+    const btn = place(h('button', {class: 'obj tablet', type: 'button', 'aria-label': `單元${u.num}平板：${t.label}`},
+      h('div', {class: 'screen', style: `--c:${u.hex}`}, img, h('i', {class: 'play'}, '▶'))), t.x - 12.5, 121, 25, 17.5);
+    btn.onclick = press(btn, el => openWork(t.open, {from: el, tab: t.tab}));
     scene.append(btn);
   }
   for (const bk of BOOKS) {
     const btn = place(h('button', {class: 'obj book', type: 'button', 'aria-label': `懸掛繪本：${bk.title}`},
-      h('span', {class: 'string'}), h('span', {class: 'cover', style: `--cover:${bk.cover}`}, h('b', {}, bk.title))), bk.x - 10.5, 84.3, 21, 29.7);
+      h('span', {class: 'string'}), h('span', {class: 'cover' + (bk.full ? ' full' : ''), style: bk.band ? `--band:${bk.band}` : ''},
+        h('img', {src: bk.img, alt: '', loading: 'lazy', draggable: 'false'}), bk.full ? null : h('b', {}, bk.title))), bk.x - 10.5, 84.3, 21, 29.7);
     btn.onclick = press(btn, el => openWork(bk.code, {tab: 'book', from: el}));
     scene.append(btn);
   }
@@ -175,13 +181,7 @@ function goZone(i, smooth = true) {
 }
 let lastZone = -1;
 function onStageScroll() {
-  const i = zoneAtCenter();
-  if (i !== lastZone) {
-    lastZone = i;
-    const lab = $('#pg-label');
-    lab.textContent = ZONES[i].label;
-    lab.style.color = ZONES[i].color;
-  }
+  lastZone = zoneAtCenter();
   updatePager();
 }
 // which zones are on screen right now (left to right), and where each arrow goes
@@ -197,24 +197,27 @@ function pageTarget(d) {
   if (i < 0 || i >= ZONES.length || Math.abs(target(i) - stage.scrollLeft) < 8) return -1;
   return i;
 }
+const zoneName = z => z.short === '論述' ? '策展論述' : z.short === '互動' ? '白牆互動區' : z.short;
+const zonebar = $('#zonebar'), edgeL = $('.edge-l'), edgeR = $('.edge-r');
+// one tab per zone, laid out like the wall (left to right); the zones on screen light up
+ZONES.forEach((z, i) => zonebar.append(h('button', {type: 'button', class: 'zb', style: `--c:${z.color}`, onclick: () => goZone(i)}, h('i', {}), h('span', {}, zoneName(z)))));
 let pagerKey = '';
 function updatePager() {
-  const vis = zonesInView(), L = pageTarget(-1), Rr = pageTarget(1), key = vis.join() + '|' + L + '|' + Rr;
+  const vis = zonesInView(), c = zoneAtCenter(), L = pageTarget(-1), Rr = pageTarget(1), key = vis.join() + '|' + c + '|' + L + '|' + Rr;
   if (key === pagerKey) return; pagerKey = key;
-  const lab = $('#pg-label');
-  lab.textContent = '';
-  (vis.length ? vis : [zoneAtCenter()]).forEach((i, k) => { if (k) lab.append(h('i', {}, '・')); lab.append(h('span', {style: `color:${ZONES[i].color}`}, ZONES[i].short === '論述' ? '策展論述' : ZONES[i].label.split('　')[0])); });
+  [...zonebar.children].forEach((b, i) => { b.classList.toggle('in', vis.includes(i)); b.classList.toggle('on', i === c); b.setAttribute('aria-current', i === c ? 'true' : 'false'); });
   const set = (btn, i, dir) => {
-    btn.disabled = i < 0;
-    btn.querySelector('b').textContent = i < 0 ? '' : (ZONES[i].short === '論述' ? '策展論述' : ZONES[i].label.split('　')[0]);
-    btn.setAttribute('aria-label', i < 0 ? (dir < 0 ? '已到最左邊' : '已到最右邊') : `${dir < 0 ? '往左' : '往右'}到${btn.querySelector('b').textContent}`);
+    btn.classList.toggle('off', i < 0); btn.tabIndex = i < 0 ? -1 : 0;
+    btn.querySelector('b').textContent = i < 0 ? '' : zoneName(ZONES[i]);
+    btn.style.setProperty('--c', i < 0 ? 'var(--ink)' : ZONES[i].color);
+    btn.setAttribute('aria-label', i < 0 ? '' : `${dir < 0 ? '往左' : '往右'}到${zoneName(ZONES[i])}`);
   };
-  set($('.pg-prev'), L, -1); set($('.pg-next'), Rr, 1);
+  set(edgeL, L, -1); set(edgeR, Rr, 1);
 }
 function resizeWall() {
   if (getComputedStyle($('#wall')).display === 'none') return;
   const zoneIdx = lastZone >= 0 ? lastZone : ZONES.length - 1;
-  const around = $('.topbar').offsetHeight + $('.wall-hint').offsetHeight + $('.pager').offsetHeight + 34;
+  const around = $('.topbar').offsetHeight + $('.wall-hint').offsetHeight + $('.zonebar').offsetHeight + 34;
   const byH = Math.min(window.innerHeight - around, 1000) / (H + FLOOR);
   const byW = window.innerWidth / 280; // one zone fits the screen
   U = Math.max(1.2, Math.min(byH, byW, 3.2));
@@ -229,23 +232,96 @@ stage.addEventListener('pointerdown', e => { if (e.pointerType !== 'mouse') retu
 window.addEventListener('pointermove', e => {
   if (!drag) return;
   const dx = e.clientX - drag.x;
-  if (Math.abs(dx) > 5) { moved = true; stage.classList.add('dragging'); }
+  if (!moved && Math.abs(dx) > 12) { moved = true; drag.x = e.clientX; drag.s = stage.scrollLeft; stage.classList.add('dragging'); }
   if (moved) stage.scrollLeft = drag.s - dx;
 });
-window.addEventListener('pointerup', () => { if (drag && moved) goZone(zoneAtCenter()); drag = null; setTimeout(() => stage.classList.remove('dragging'), 0); });
+window.addEventListener('pointerup', () => { if (drag && moved) goZone(zoneAtCenter()); drag = null; setTimeout(() => { stage.classList.remove('dragging'); moved = false; }, 0); });
 stage.addEventListener('click', e => { if (moved) { e.stopPropagation(); e.preventDefault(); moved = false; } }, true);
 stage.addEventListener('scroll', () => requestAnimationFrame(onStageScroll), {passive: true});
 // keyboard: ← → move the wall one zone (anywhere on the page while no work is open)
 document.addEventListener('keydown', e => {
   if (!viewer.hidden || e.altKey || e.metaKey || e.ctrlKey || (e.target.closest && e.target.closest('input,textarea,select,[contenteditable]'))) return;
-  if (getComputedStyle($('#wall')).display === 'none' || $('#works-menu:not([hidden])')) return;
+  if (bzNow || getComputedStyle($('#wall')).display === 'none' || $('#works-menu:not([hidden])')) return;
   if (e.key === 'ArrowLeft') { pageZone(-1); e.preventDefault(); }
   if (e.key === 'ArrowRight') { pageZone(1); e.preventDefault(); }
 });
 // step to the next zone that actually moves the wall (on wide screens neighbouring zones can share one scroll position)
 function pageZone(d) { const i = pageTarget(d); if (i >= 0) goZone(i); }
-$('.pg-prev').onclick = () => pageZone(-1);
-$('.pg-next').onclick = () => pageZone(1);
+edgeL.onclick = () => pageZone(-1);
+edgeR.onclick = () => pageZone(1);
+
+/* ================= BOARD ZOOM (step 1 of 2) ================= */
+// tap a board: it grows from its place on the wall to fill the screen (whole board, no scrolling);
+// tap it again: it flips over to the text and the work. The key visual only zooms.
+const bz = h('div', {class: 'bz', hidden: ''},
+  h('div', {class: 'bz-back', 'data-bz-close': ''}),
+  h('img', {class: 'bz-img', alt: '', draggable: 'false'}),
+  h('p', {class: 'bz-hint'}),
+  h('button', {class: 'bz-close', type: 'button', 'aria-label': '關閉', 'data-bz-close': ''}, '✕'));
+document.body.append(bz);
+const bzImg = $('.bz-img', bz);
+let bzNow = null, bzAnim = null;
+function bzRect(ratio) {
+  const top = 16, bottom = 64, side = 16;
+  const maxH = innerHeight - top - bottom, maxW = innerWidth - side * 2;
+  let hh = maxH, w = hh * ratio; if (w > maxW) { w = maxW; hh = w / ratio; }
+  return {left: (innerWidth - w) / 2, top: top + (maxH - hh) / 2, width: w, height: hh};
+}
+function bzFrom(el, t) {
+  const r = el.getBoundingClientRect(), sc = r.width / t.width;
+  return `translate(${r.left - t.left}px, ${r.top - t.top}px) scale(${sc})`;
+}
+function zoomBoard(b, el) {
+  if (bzAnim || !viewer.hidden) return;
+  const r = el.getBoundingClientRect(), t = bzRect(r.width / r.height);
+  bzNow = {b, el, t};
+  bzImg.src = boardImg(b.img); // the wall copy is already loaded: no wait before the zoom starts
+  bzImg.alt = boardName(b).flat().join(' ');
+  Object.assign(bzImg.style, {left: t.left + 'px', top: t.top + 'px', width: t.width + 'px', height: t.height + 'px', visibility: ''});
+  $('.bz-hint', bz).textContent = b.kv ? '點背景或 ✕ 關閉' : '再點一下展板，翻面看內容';
+  bz.classList.toggle('kv', !!b.kv);
+  bz.hidden = false; document.body.style.overflow = 'hidden';
+  el.classList.add('lifted');
+  const big = new Image(); big.src = boardImg(b.img, true);
+  big.decode().then(() => { if (bzNow && bzNow.b === b) bzImg.src = big.src; }, () => {});
+  if (REDUCED) return $('.bz-close', bz).focus({preventScroll: true});
+  bzAnim = [bzImg.animate([{transform: bzFrom(el, t)}, {transform: 'none'}], {duration: 460, easing: EASE}),
+    $('.bz-back', bz).animate([{opacity: 0}, {opacity: 1}], {duration: 300, easing: 'linear'})];
+  bzAnim[0].finished.then(() => { bzAnim = null; $('.bz-close', bz).focus({preventScroll: true}); }, () => { bzAnim = null; });
+}
+function hideBz() {
+  bz.hidden = true; bzImg.removeAttribute('src');
+  if (viewer.hidden) document.body.style.overflow = '';
+  bzNow = null;
+}
+function closeBz() {
+  if (!bzNow || bzAnim) return;
+  const {el, t} = bzNow;
+  const done = () => { bzAnim = null; el.classList.remove('lifted'); hideBz(); el.focus({preventScroll: true}); };
+  if (REDUCED || !el.isConnected) return done();
+  bzAnim = [bzImg.animate([{transform: 'none'}, {transform: bzFrom(el, t)}], {duration: 380, easing: EASE, fill: 'forwards'}),
+    $('.bz-back', bz).animate([{opacity: 1}, {opacity: 0}], {duration: 300, easing: 'linear', fill: 'forwards'})];
+  bzAnim[0].finished.then(() => { const a = bzAnim; done(); a.forEach(x => x.cancel()); }, () => {});
+}
+// step 2: flip the zoomed board over into the viewer; closing the viewer folds back onto the wall
+function flipBz() {
+  if (!bzNow || bzAnim) return;
+  const {b, el} = bzNow;
+  if (b.kv) return closeBz();
+  openBoard(b, bzImg);
+  lastFrom = el; // the viewer folds back onto the board on the wall
+  bzImg.style.visibility = 'hidden';
+  setTimeout(hideBz, REDUCED ? 0 : 640);
+}
+bz.addEventListener('click', e => {
+  if (e.target.closest('[data-bz-close]')) return closeBz();
+  if (e.target === bzImg) flipBz();
+});
+document.addEventListener('keydown', e => {
+  if (!bzNow || !viewer.hidden) return;
+  if (e.key === 'Escape') { e.stopPropagation(); closeBz(); }
+  if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); flipBz(); }
+}, true);
 
 /* ================= MAP (phone) ================= */
 function buildMap() {
@@ -567,11 +643,11 @@ function renderWork(code, opts = {}) {
   const w = D.works[code], n = w.unit, u = UNITS[n];
   cur = {type: 'work', code, group: opts.group || codesOf(n)};
   setHead({unit: `單元${u.num} ${u.name}・${code}`, title: w.title, color: u.hex});
-  const tabs = [...w.media.map(mediaTab), infoTab(code)];
+  const tabs = [infoTab(code), ...w.media.map(mediaTab)];
   const board = BOARDS.find(b => b.img && b.works && b.works.includes(code));
   if (board) tabs.push(imageTab('展板', boardImg(board.img, true), `${w.short} 展板`));
   let active = 0;
-  if (opts.tab) { const i = tabs.findIndex(t => t.kind === opts.tab || (opts.tab === 'book' && /繪本/.test(t.label))); if (i >= 0) active = i; }
+  if (opts.tab) { const i = tabs.findIndex(t => t.kind === opts.tab || (opts.tab === 'book' && /繪本/.test(t.label)) || (opts.tab === 'video' && /訪談/.test(t.label))); if (i >= 0) active = i; }
   setTabs(tabs, active);
   const i = cur.group.indexOf(code);
   vPrev.hidden = vNext.hidden = vCount.hidden = cur.group.length < 2;
