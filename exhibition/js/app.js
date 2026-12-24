@@ -46,18 +46,18 @@ const BOARDS = [
   {id: 'L3', x: 252.5, w: 85, img: 'L3', works: ['2-3'], unit: 2},
   {id: 'L4', x: 357.5, w: 85, img: 'L4', works: ['2-1', '2-2'], unit: 2},
   {id: 'S2', x: 452.5, w: 35, img: 'S2', unitText: 2, unit: 2},
-  {id: 'L5', x: 497.5, w: 85, img: 'L5', works: ['1-2'], unit: 1},
-  {id: 'L6', x: 602.5, w: 85, img: 'L6', works: ['1-1', '1-3'], unit: 1},
+  {id: 'L5', x: 497.5, w: 85, img: 'L5', works: ['1-3'], unit: 1},
+  {id: 'L6', x: 602.5, w: 85, img: 'L6', works: ['1-1', '1-2'], unit: 1},
   {id: 'S3', x: 697.5, w: 35, img: 'S3', unitText: 1, unit: 1},
   {id: 'L7', x: 742.5, w: 85, img: 'L7', statement: true},
   {id: 'L8', x: 847.5, w: 85, img: 'L8', kv: true}
 ];
 // board artwork from the print files: boards/<id>-s.jpg on the wall, boards/<id>.jpg when opened
 const boardImg = (id, large) => `assets/img/boards/${id}${large ? '' : '-s'}.jpg`;
-const TABLETS = [{x: 102.5, unit: 3, open: '3-3'}, {x: 347.5, unit: 2, open: '2-3'}, {x: 592.5, unit: 1, open: '1-2'}];
+const TABLETS = [{x: 102.5, unit: 3, open: '3-3'}, {x: 347.5, unit: 2, open: '2-3'}, {x: 592.5, unit: 1, open: '1-3'}];
 const BOOKS = [
   {x: 557, code: '1-1', title: '奇幻劇場之旅', cover: 'linear-gradient(160deg,#C24E3A,#F2A541)'},
-  {x: 628, code: '1-3', title: '你聽，那是海的哭聲', cover: 'linear-gradient(170deg,#E9F1F2 0 30%,#3F8FB0 30%,#1E4E7A)'},
+  {x: 628, code: '1-2', title: '你聽，那是海的哭聲', cover: 'linear-gradient(170deg,#E9F1F2 0 30%,#3F8FB0 30%,#1E4E7A)'},
   {x: 373, code: '2-2', title: '一顆種子的十年', cover: 'linear-gradient(160deg,#5B8C3A,#E8C35A)'}
 ];
 // 由左到右；參觀順序是由右往左
