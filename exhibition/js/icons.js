@@ -32,13 +32,13 @@ window.RemixIcons.svg = (code, color) => {
 <filter id="${id}h" x="-10%" y="-10%" width="120%" height="120%"><feTurbulence type="fractalNoise" baseFrequency="2.2" numOctaves="1"/><feDisplacementMap in="SourceGraphic" scale="3"/></filter>
 <filter id="${id}s" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="2.2"/></filter>
 </defs>
-<g stroke="rgba(25,18,45,.45)" stroke-width="7" transform="translate(1.8 3)" filter="url(#${id}s)"><path d="${d}"/><path d="${tail}"/></g>
-<g filter="url(#${id}h)" stroke="#FBE7A6" stroke-width="8.4" opacity=".35"><path d="${d}"/><path d="${tail}"/></g>
-<g filter="url(#${id}f)">
-<g stroke="#B9841C" stroke-width="7.2"><path d="${d}"/><path d="${tail}"/></g>
-<g stroke="#EDBE3E" stroke-width="5.8"><path d="${d}"/><path d="${tail}"/></g>
-<g stroke="#A8761A" stroke-width="5.8" stroke-linecap="butt" stroke-dasharray="1.1 2.6" opacity=".75"><path d="${d}"/><path d="${tail}"/></g>
-<g stroke="#FFF1C2" stroke-width="1.7" stroke-dasharray="1.6 2.1" opacity=".85" transform="translate(-.7 -.8)"><path d="${d}"/><path d="${tail}"/></g>
+<g stroke="rgba(25,18,45,.22)" stroke-width="6" transform="translate(1.8 3)" filter="url(#${id}s)"><path d="${d}"/><path d="${tail}"/></g>
+<g filter="url(#${id}h)" stroke="#FFF6DA" stroke-width="7.6" opacity=".22"><path d="${d}"/><path d="${tail}"/></g>
+<g filter="url(#${id}f)" opacity=".78">
+<g stroke="#D2B271" stroke-width="6.4"><path d="${d}"/><path d="${tail}"/></g>
+<g stroke="#F4E2AE" stroke-width="5.2"><path d="${d}"/><path d="${tail}"/></g>
+<g stroke="#C6A462" stroke-width="5.2" stroke-linecap="butt" stroke-dasharray="1.1 2.6" opacity=".55"><path d="${d}"/><path d="${tail}"/></g>
+<g stroke="#FFFBEC" stroke-width="1.5" stroke-dasharray="1.6 2.1" opacity=".85" transform="translate(-.7 -.8)"><path d="${d}"/><path d="${tail}"/></g>
 </g>
 </svg>`;
 };
