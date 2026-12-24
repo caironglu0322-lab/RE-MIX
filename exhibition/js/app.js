@@ -40,18 +40,20 @@ const summaryOf = code => (D.works[code].sections.find(s => s.h === '專案簡�
 /* ---------- layout (cm) ---------- */
 const X0 = -250, X1 = 962, FLOOR = 26, H = 300, CEIL = 272; // CEIL: underside of the ceiling (cm)
 const BOARDS = [
-  {id: 'L1', x: 7.5,   w: 85, img: 'assets/img/unit3-board-b.jpg', works: ['3-3'], unit: 3},
-  {id: 'L2', x: 112.5, w: 85, img: 'assets/img/unit3-board-a.jpg', works: ['3-1', '3-2'], unit: 3},
-  {id: 'S1', x: 207.5, w: 35, img: 'assets/img/unit3-small.jpg', unitText: 3, unit: 3},
-  {id: 'L3', x: 252.5, w: 85, works: ['2-3'], unit: 2},
-  {id: 'L4', x: 357.5, w: 85, works: ['2-1', '2-2'], unit: 2},
-  {id: 'S2', x: 452.5, w: 35, unitText: 2, unit: 2},
-  {id: 'L5', x: 497.5, w: 85, works: ['1-2'], unit: 1},
-  {id: 'L6', x: 602.5, w: 85, works: ['1-1', '1-3'], unit: 1},
-  {id: 'S3', x: 697.5, w: 35, unitText: 1, unit: 1},
-  {id: 'L7', x: 742.5, w: 85, img: 'assets/img/statement-board.jpg', statement: true},
-  {id: 'L8', x: 847.5, w: 85, img: 'assets/img/key-visual.jpg', kv: true}
+  {id: 'L1', x: 7.5,   w: 85, img: 'L1', works: ['3-3'], unit: 3},
+  {id: 'L2', x: 112.5, w: 85, img: 'L2', works: ['3-1', '3-2'], unit: 3},
+  {id: 'S1', x: 207.5, w: 35, img: 'S1', unitText: 3, unit: 3},
+  {id: 'L3', x: 252.5, w: 85, img: 'L3', works: ['2-3'], unit: 2},
+  {id: 'L4', x: 357.5, w: 85, img: 'L4', works: ['2-1', '2-2'], unit: 2},
+  {id: 'S2', x: 452.5, w: 35, img: 'S2', unitText: 2, unit: 2},
+  {id: 'L5', x: 497.5, w: 85, img: 'L5', works: ['1-2'], unit: 1},
+  {id: 'L6', x: 602.5, w: 85, img: 'L6', works: ['1-1', '1-3'], unit: 1},
+  {id: 'S3', x: 697.5, w: 35, img: 'S3', unitText: 1, unit: 1},
+  {id: 'L7', x: 742.5, w: 85, img: 'L7', statement: true},
+  {id: 'L8', x: 847.5, w: 85, img: 'L8', kv: true}
 ];
+// board artwork from the print files: boards/<id>-s.jpg on the wall, boards/<id>.jpg when opened
+const boardImg = (id, large) => `assets/img/boards/${id}${large ? '' : '-s'}.jpg`;
 const TABLETS = [{x: 102.5, unit: 3, open: '3-3'}, {x: 347.5, unit: 2, open: '2-3'}, {x: 592.5, unit: 1, open: '1-2'}];
 const BOOKS = [
   {x: 557, code: '1-1', title: '奇幻劇場之旅', cover: 'linear-gradient(160deg,#C24E3A,#F2A541)'},
@@ -100,7 +102,7 @@ const place = (el, x, y, w, hh) => {
   return el;
 };
 function makeBoardFace(b) {
-  if (b.img) return h('img', {class: 'face', src: b.img, alt: '', loading: 'lazy', draggable: 'false'});
+  if (b.img) return h('img', {class: 'face', src: boardImg(b.img), alt: '', loading: 'lazy', draggable: 'false'});
   const u = UNITS[b.unit];
   if (b.unitText) return h('div', {class: 'face mk small', style: `--grad:${u.grad};--accent:${u.hex}`},
     h('p', {class: 'mk-title'}, u.name), ...u.paras.slice(0, 2).map(p => h('p', {class: 'mk-p'}, p)));
@@ -509,7 +511,7 @@ function renderWork(code, opts = {}) {
   setHead({unit: `單元${u.num} ${u.name}・${code}`, title: w.title, color: u.hex});
   const tabs = [...w.media.map(mediaTab), infoTab(code)];
   const board = BOARDS.find(b => b.img && b.works && b.works.includes(code));
-  if (board) tabs.push(imageTab('展板', board.img, `${w.short} 展板`));
+  if (board) tabs.push(imageTab('展板', boardImg(board.img, true), `${w.short} 展板`));
   let active = 0;
   if (opts.tab) { const i = tabs.findIndex(t => t.kind === opts.tab || (opts.tab === 'book' && /繪本/.test(t.label))); if (i >= 0) active = i; }
   setTabs(tabs, active);
@@ -562,19 +564,19 @@ function openUnit(n, from) {
   const u = UNITS[n];
   const tabs = [textTab('子題論述', u.paras)];
   const b = BOARDS.find(b => b.unitText === n && b.img);
-  if (b) tabs.push(imageTab('展板', b.img, `${u.name} 子題論述展板`));
+  if (b) tabs.push(imageTab('展板', boardImg(b.img, true), `${u.name} 子題論述展板`));
   simple(from, {unit: `單元${u.num}・${u.en}`, title: u.heading, color: u.hex}, tabs, '#u=' + n);
 }
 function openStatement(from) {
   simple(from, {unit: '策展論述', title: D.statement.title, color: '#4F6388'},
-    [textTab('論述全文', D.statement.paras), imageTab('展板', 'assets/img/statement-board.jpg', '策展論述展板')], '#statement');
+    [textTab('論述全文', D.statement.paras), imageTab('展板', boardImg('L7', true), '策展論述展板')], '#statement');
 }
 function openKV(from) {
-  simple(from, {unit: '主視覺', title: 'RE-MIX：編織數位時代的創造與想像', color: '#5480E1'}, [imageTab('主視覺', 'assets/img/key-visual.jpg', 'RE-MIX 展覽主視覺')], '#kv');
+  simple(from, {unit: '主視覺', title: 'RE-MIX：編織數位時代的創造與想像', color: '#5480E1'}, [imageTab('主視覺', boardImg('L8', true), 'RE-MIX 展覽主視覺')], '#kv');
 }
 function openWeave(from) {
   simple(from, {unit: '白牆互動區・RE-MIX 展場互動', title: '《編織我們的數位未來》', color: '#24201C'},
-    [{label: '一起來織', kind: 'weave', render: () => window.RemixWeave.game(refreshThumbs)}], '#weave');
+    [{label: '一起來織', kind: 'weave', render: () => window.RemixWeave.game(refreshThumbs)}, imageTab('展板', boardImg('weave', true), '《編織我們的數位未來》互動牆展板')], '#weave');
 }
 function refreshThumbs() {
   document.querySelectorAll('.weavebox svg, .wthumb svg').forEach(svg => svg.replaceWith(window.RemixWeave.thumb()));

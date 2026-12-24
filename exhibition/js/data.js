@@ -38,7 +38,7 @@ window.REMIX_DATA = {
    "unit": 1,
    "title": "奇幻劇場之旅",
    "short": "奇幻劇場之旅",
-   "team": null,
+   "team": "楊承翰、彭丞瑋",
    "sections": [
     {
      "h": "專案目標",
@@ -81,7 +81,7 @@ window.REMIX_DATA = {
    "unit": 1,
    "title": "QuakeScope 地震觀測台",
    "short": "QuakeScope 地震觀測台",
-   "team": null,
+   "team": "顏晨捷、蔡佳臻、陳爰方、蔡佩瑋、黃如瑄",
    "sections": [
     {
      "h": "專案目標",
@@ -117,7 +117,7 @@ window.REMIX_DATA = {
    "unit": 1,
    "title": "你聽，那是海的哭聲",
    "short": "你聽，那是海的哭聲",
-   "team": null,
+   "team": "張宇希、莊詠筑、柴映竹、歐正修、洪祥銘",
    "sections": [
     {
      "h": "專案目標",
@@ -173,7 +173,7 @@ window.REMIX_DATA = {
    "unit": 2,
    "title": "人臉辨識的性別偏差與修正：從AI偏見到公眾參與的多元資料庫",
    "short": "人臉辨識的性別偏差與修正",
-   "team": null,
+   "team": "王冠程、陳棋恩、金秀珍、王瑀釩",
    "sections": [
     {
      "h": "專案目標",
@@ -218,7 +218,7 @@ window.REMIX_DATA = {
    "unit": 2,
    "title": "風雨中的任性——台灣農業經濟近況及轉型",
    "short": "風雨中的任性",
-   "team": null,
+   "team": "蔡仁懋",
    "sections": [
     {
      "h": "專案目標",
@@ -254,7 +254,7 @@ window.REMIX_DATA = {
    "unit": 2,
    "title": "本地AI知識庫系統",
    "short": "本地 AI 知識庫系統",
-   "team": null,
+   "team": "黃秉樺、詹智翔、盧宇恩、鍾永靖",
    "sections": [
     {
      "h": "專案目標",
