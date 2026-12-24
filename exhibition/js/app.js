@@ -344,7 +344,8 @@ function tileCard({front, label, extra = '', open}) {
 }
 function workCard(code) {
   const w = D.works[code], n = w.unit, u = UNITS[n];
-  const art = h('div', {class: 'cover-art'}, h('img', {src: `assets/img/covers/${code}.jpg`, alt: '', loading: 'lazy'}), h('span', {class: 'code'}, code));
+  const art = h('div', {class: 'cover-art', style: `--grad:${u.grad}`}, h('img', {class: 'shot', src: `assets/img/covers/${code}.jpg`, alt: '', loading: 'lazy'}), h('i', {class: 'binary'}), h('i', {class: 'stitch'}), h('span', {class: 'code'}, code));
+  art.insertAdjacentHTML('beforeend', window.RemixIcons.svg(code, u.hex));
   const card = tileCard({label: `${code} ${w.title}`, open: el => openWork(code, {from: el}), front: [art, h('div', {class: 'front-text'},
     h('h3', {}, w.title), h('div', {class: 'chips'}, w.media.map(m => h('span', {class: 'chip'}, m.label.replace(/《.*》/, ''))))
     )]});
@@ -727,7 +728,7 @@ function buildWorksMenu() {
     worksMenu.append(h('div', {class: 'wm-unit', style: `--c:${u.hex}`},
       h('a', {class: 'wm-head', href: `#s-unit${n}`, onclick: () => toggleWorks(false)}, h('b', {}, `單元${u.num}`), ` ${u.name}`),
       ...codesOf(n).map(code => h('button', {type: 'button', class: 'wm-item', onclick: e => { toggleWorks(false); openWork(code, {from: e.currentTarget}); }},
-        h('img', {src: `assets/img/covers/${code}.jpg`, alt: '', loading: 'lazy'}), h('span', {class: 'wm-code'}, code), h('span', {}, D.works[code].short)))));
+        h('span', {class: 'wm-art', style: `--grad:${UNITS[n].grad}`, html: window.RemixIcons.svg(code, UNITS[n].hex)}), h('span', {class: 'wm-code'}, code), h('span', {}, D.works[code].short)))));
   }
 }
 function toggleWorks(open = worksMenu.hidden) {
