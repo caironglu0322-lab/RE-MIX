@@ -326,7 +326,9 @@ document.addEventListener('keydown', e => {
 function buildMap() {
   const map = $('#map');
   const row = h('div', {class: 'map-row'});
-  for (const z of ZONES) { // same order as the hall: 主視覺 on the far right
+  for (const z0 of ZONES) { // same order as the hall: 主視覺 on the far right
+    if (z0.key === 'st') continue; // on phones the statement is the back of the key visual
+    const z = z0.key === 'kv' ? {...z0, short: '主視覺・論述', x0: ZONES.find(q => q.key === 'st').x0} : z0;
     const blocks = h('span', {class: 'blocks'});
     if (z.key === 'weave') blocks.append(h('i', {class: 'wb'}));
     else BOARDS.filter(b => b.x >= z.x0 && b.x < z.x1).forEach(b => blocks.append(h('i', {class: b.w === 35 ? 's' : ''})));
@@ -334,6 +336,9 @@ function buildMap() {
   }
   map.append(row);
 }
+
+// phone: the key visual flips over to the curatorial statement
+$('#hero-flip').addEventListener('click', e => openStatement(e.currentTarget.querySelector('img')));
 
 /* ================= TOUR (all sizes) ================= */
 function tileCard({front, label, extra = '', open}) {
