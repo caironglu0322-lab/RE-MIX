@@ -326,7 +326,8 @@ button.face2:focus-visible{outline:3px solid var(--yarn);outline-offset:2px}
 @media (max-width:767px){
   .hero{padding:.8rem 1rem 1rem}
   .hero-kv{aspect-ratio:auto;height:min(44vh,360px);object-position:50% 20%}
-  .hero-text{padding-top:.8rem}
+  .hero-text{padding:0 .2rem .8rem}
+  .hero-go{margin-top:1rem}
   .hero h1{font-size:1.7rem;margin-bottom:.7rem}
   .vbtn b{display:none}
   .vbtn{min-width:44px;padding:0}
