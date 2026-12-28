@@ -51,7 +51,7 @@
     button { font: inherit; color: inherit; }
     button:focus-visible { outline: 2px solid var(--accent-gold); outline-offset: 2px; }
 
-    #canvas-container { position: absolute; inset: 0; z-index: 1; touch-action: none; }
+    #canvas-container { position: absolute; top:0;right:0;bottom:0;left:0; z-index: 1; touch-action: none; }
 
     .card {
         background: var(--card-bg);
@@ -156,7 +156,7 @@
         z-index: 10;
         width: 350px;
         max-height: calc(100vh - 104px);
-        max-height: calc(100dvh - 104px);
+        max-height: calc(100vh - 104px); max-height: calc(100dvh - 104px);
         display: flex;
         flex-direction: column;
         overflow: hidden;
@@ -790,7 +790,7 @@
     /* ---------- 平板橫式／小筆電 ---------- */
     html[data-layout="tablet-l"] .ui-header { width: 340px; top: calc(14px + var(--sat)); left: calc(14px + var(--sal)); }
     html[data-layout="tablet-l"] .title { font-size: 1.15rem; }
-    html[data-layout="tablet-l"] .ui-panel { width: 300px; top: calc(14px + var(--sat)); right: calc(14px + var(--sar)); max-height: calc(100dvh - 90px); }
+    html[data-layout="tablet-l"] .ui-panel { width: 300px; top: calc(14px + var(--sat)); right: calc(14px + var(--sar)); max-height: calc(100vh - 90px); max-height: calc(100dvh - 90px); }
     html[data-layout="tablet-l"] .ui-bottom-bar { bottom: calc(14px + var(--sab)); }
     html[data-layout="tablet-l"] .btn-action .tx { display: none; }
     html[data-layout="tablet-l"] .btn-action .tx-short { display: inline; }
@@ -804,7 +804,7 @@
     html[data-short="1"] .project-tag { font-size: 0.66rem; }
     html[data-short="1"] .status-strip { margin-top: 6px; }
     html[data-short="1"] .chip { font-size: 0.68rem; padding: 2px 8px; }
-    html[data-short="1"] .ui-panel { width: 280px; top: calc(8px + var(--sat)); right: calc(8px + var(--sar)); max-height: calc(100dvh - 16px - var(--sat) - var(--sab)); }
+    html[data-short="1"] .ui-panel { width: 280px; top: calc(8px + var(--sat)); right: calc(8px + var(--sar)); max-height: calc(100vh - 16px - var(--sat) - var(--sab)); max-height: calc(100dvh - 16px - var(--sat) - var(--sab)); }
     html[data-short="1"] .ui-bottom-bar { bottom: calc(8px + var(--sab)); padding: 5px 7px; gap: 5px; }
     html[data-short="1"] .tb-items { gap: 5px; }
     html[data-short="1"] .btn-action .tx-short { display: none; }
@@ -831,7 +831,7 @@
     html[data-layout="tablet-p"] .ui-panel[data-state="half"] { height: 50vh; height: 50dvh; }
     html[data-layout="phone"] .ui-panel[data-state="half"] { height: 58vh; height: 58dvh; }
     html[data-layout="phone"] .ui-panel[data-state="full"],
-    html[data-layout="tablet-p"] .ui-panel[data-state="full"] { height: calc(100dvh - var(--header-h) - 28px - var(--sat) - var(--sab)); }
+    html[data-layout="tablet-p"] .ui-panel[data-state="full"] { height: calc(100vh - var(--header-h) - 28px - var(--sat) - var(--sab)); height: calc(100dvh - var(--header-h) - 28px - var(--sat) - var(--sab)); }
 
     html[data-layout="phone"] .ui-bottom-bar,
     html[data-layout="tablet-p"] .ui-bottom-bar {
@@ -1155,10 +1155,10 @@
 
     /* ---------- 思辨模式：看不見的城市（3D 剖面） ---------- */
     /* 思辨模式與運作模式共用同一個 3D 場景；這一層只放貼在場景上的文字標籤 */
-    #think-stage { position: absolute; inset: 0; z-index: 2; pointer-events: none; }
+    #think-stage { position: absolute; top:0;right:0;bottom:0;left:0; z-index: 2; pointer-events: none; }
     html[data-mode="think"] #toolbar,
     html[data-mode="think"] #hdrTools { display: none !important; }
-    .t-labels { position: absolute; inset: 0; pointer-events: none; overflow: hidden; z-index: 3; }
+    .t-labels { position: absolute; top:0;right:0;bottom:0;left:0; pointer-events: none; overflow: hidden; z-index: 3; }
     .t-labels .lbl {
         position: absolute; left: 0; top: 0; font-size: 11.5px; line-height: 1.3; white-space: nowrap;
         padding: 3px 7px; border-radius: 4px; background: rgba(10,14,19,.78); border: 1px solid rgba(150,170,190,.18);
@@ -4548,7 +4548,7 @@ function main() {
         return {
             def, g, body, legs, arms, box, boxMat, ring, ringMat, label,
             x: def.x, z: SIDE_Z[def.side], side: def.side, speed: def.speed,
-            state: def.state, timer: def.timer || 0, tx: (def.cx ?? CROSS_X) + (def.off || 0), cx: def.cx ?? CROSS_X, cw: def.cx === WCROSS_X ? 'W' : 'E', toCross: !!def.toCross || def.state === 'pause',
+            state: def.state, timer: def.timer || 0, tx: (def.cx != null ? def.cx : CROSS_X) + (def.off || 0), cx: (def.cx != null ? def.cx : CROSS_X), cw: def.cx === WCROSS_X ? 'W' : 'E', toCross: !!def.toCross || def.state === 'pause',
             tz: SIDE_Z[1 - def.side], phase: Math.random() * 6, yaw: def.side === 0 ? 0 : Math.PI,
             alertT: 0, lastText: '', react: rand(0.2, 1.4), extT: 0,
         };
@@ -4556,7 +4556,7 @@ function main() {
     const peds = pedDefs.map(makePed);
     const sidePeds = sidePedDefs.map((def) => {
         const p = makePed({ ...def, side: 0, off: 0, state: 'walk' });
-        Object.assign(p, { z: def.cz ?? SXW_Z, cw: def.cz ? 'N' : 'S', dir: def.dir, tx: def.dir < 0 ? SW_CURB_E : SW_CURB_W, next: 'wait', yaw: def.dir < 0 ? -Math.PI / 2 : Math.PI / 2, side: 0 });
+        Object.assign(p, { z: (def.cz != null ? def.cz : SXW_Z), cw: def.cz ? 'N' : 'S', dir: def.dir, tx: def.dir < 0 ? SW_CURB_E : SW_CURB_W, next: 'wait', yaw: def.dir < 0 ? -Math.PI / 2 : Math.PI / 2, side: 0 });
         return p;
     });
 
@@ -5235,7 +5235,7 @@ function main() {
         const blink = Math.floor(t * 3.2) % 2 === 0;
         // 左側方向燈（出站）；進站切右側時以尾燈閃爍代表
         b.sigMat.color.copy(b.signal === 'L' && blink ? SIG_ON : SIG_OFF);
-        b.app = Math.min(1, (b.app ?? 1) + dt * 1.2);
+        b.app = Math.min(1, (b.app != null ? b.app : 1) + dt * 1.2);
         fadeMats(b, Math.min(b.app, clamp((b.x * d.dir + 120) / FADE_LEN, 0, 1), clamp((125 - b.x * d.dir) / FADE_LEN, 0, 1)));
         updatePassengers(b, dt);
     }
@@ -5989,7 +5989,7 @@ function main() {
         if (!st) return;
         const sm = document.createElement('small');
         sm.textContent = `第 ${st.i + 1} 步・共 ${st.list.length} 步`;
-        $('stepCap').replaceChildren(sm, st.list[st.i][1]);
+        $('stepCap').textContent = ''; $('stepCap').append(sm, st.list[st.i][1]);
         $('sheetRestoreTx').textContent = `第 ${st.i + 1} 步・展開面板`;
         document.querySelectorAll(`.tab[data-group="${st.g}"]`).forEach((b) => { const o = stepOf(b.dataset.tab); b.classList.toggle('done', !!o && o.i < st.i); });
     }

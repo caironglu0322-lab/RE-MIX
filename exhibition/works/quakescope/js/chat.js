@@ -126,23 +126,23 @@ const RUN = {
     const j = await QS.getJSON(QS.API + 'query?' + p);
     const list = j.features.map(QS.norm);
     if (a.show_on_site) QS.setData(list, `${where}・${s} 至 ${e}` + (a.min_magnitude != null ? `・規模 ${a.min_magnitude} 以上` : ''), {kind:'query', total:c.count});
-    return {total:c.count, returned:Math.min(lim, list.length), query:{start_date:s, end_date:e, region:where, min_magnitude:a.min_magnitude ?? null},
+    return {total:c.count, returned:Math.min(lim, list.length), query:{start_date:s, end_date:e, region:where, min_magnitude:(a.min_magnitude != null ? a.min_magnitude : null)},
       loaded_on_site:!!a.show_on_site, events:list.slice(0, lim).map(compact), _chips:list.slice(0, 5)};
   },
   async get_earthquake_detail(a){
     const f = await fetchEvent(a.id); if (!f) return {error:'找不到這個事件 id'};
     const p = f.properties, d = QS.norm(f), pr = p.products || {};
-    const pager = (pr.losspager || [])[0]?.properties || {};
-    const mt = (pr['moment-tensor'] || [])[0]?.properties || {};
+    const pager = ((pr.losspager || [])[0] || {}).properties || {};
+    const mt = ((pr['moment-tensor'] || [])[0] || {}).properties || {};
     return {...compact(d), title:p.title, status:p.status, felt_reports:p.felt, cdi:p.cdi, max_mmi:p.mmi, significance:p.sig, url:p.url,
-      pager_alert:p.alert, pager_max_mmi:pager.maxmmi ?? null, available_products:Object.keys(pr).filter(k => !/^(origin|phase-data|geoserve|nearby-cities|scitech-link)$/.test(k)),
+      pager_alert:p.alert, pager_max_mmi:(pager.maxmmi != null ? pager.maxmmi : null), available_products:Object.keys(pr).filter(k => !/^(origin|phase-data|geoserve|nearby-cities|scitech-link)$/.test(k)),
       moment_tensor:mt['derived-magnitude'] ? {mw:+mt['derived-magnitude'], depth_km:+mt['derived-depth'] || null, nodal_plane_1:{strike:+mt['nodal-plane-1-strike'], dip:+mt['nodal-plane-1-dip'], rake:+mt['nodal-plane-1-rake']}} : null,
       _chips:[d]};
   },
   async search_knowledge(a){ const r = searchKB(a.query, Math.max(1, Math.min(5, a.top_k || 3))); return r.length ? {results:r} : {results:[], note:'知識庫沒有相關內容，若以一般知識回答請說明'}; },
   async get_site_context(){
     const st = QS.state, L = st.data;
-    const mx = L.reduce((x, d) => (d.mag ?? -9) > (x?.mag ?? -9) ? d : x, null);
+    const mx = L.reduce((x, d) => (d.mag != null ? d.mag : -9) > ((x || {}).mag != null ? (x || {}).mag : -9) ? d : x, null);
     return {page:QS.cur, dataset:{label:st.label, count:L.length, total_matching:st.meta.total || L.length, largest:mx ? compact(mx) : null, latest:L.slice(0, 5).map(compact)},
       globe_filter:st.gfilter ? st.gfilter.name : null,
       shelter_start:QS.shelter.start ? {lat:round3(QS.shelter.start.lat), lon:round3(QS.shelter.start.lon), label:QS.shelter.start.label} : null};
@@ -151,7 +151,7 @@ const RUN = {
   async filter_globe(a){
     const has = ['min_magnitude', 'max_magnitude', 'max_depth_km', 'min_depth_km', 'region_contains'].some(k => a[k] != null && a[k] !== '');
     if (!has) { QS.setGlobeFilter(null); return {ok:true, cleared:true}; }
-    const fn = d => (a.min_magnitude == null || (d.mag ?? -9) >= a.min_magnitude) && (a.max_magnitude == null || (d.mag ?? 99) <= a.max_magnitude)
+    const fn = d => (a.min_magnitude == null || (d.mag != null ? d.mag : -9) >= a.min_magnitude) && (a.max_magnitude == null || (d.mag != null ? d.mag : 99) <= a.max_magnitude)
       && (a.min_depth_km == null || d.depth >= a.min_depth_km) && (a.max_depth_km == null || d.depth <= a.max_depth_km)
       && (!a.region_contains || (d.region + d.place).toLowerCase().includes(String(a.region_contains).toLowerCase()));
     const parts = [a.min_magnitude != null && `M≥${a.min_magnitude}`, a.max_magnitude != null && `M≤${a.max_magnitude}`, a.min_depth_km != null && `深≥${a.min_depth_km}km`, a.max_depth_km != null && `深≤${a.max_depth_km}km`, a.region_contains].filter(Boolean);
@@ -202,8 +202,8 @@ async function callModel(){
   try { r = await fetch(CFG.endpoint, {method:'POST', headers:{'Content-Type':'application/json', ...(CFG.headers || {})}, body:JSON.stringify(body)}); }
   catch (e) { throw new Error(`連不到對話伺服器（${CFG.endpoint}）。請在專案資料夾執行 node server/server.mjs，再用 http://localhost:8787 開啟本站。`); }
   const j = await r.json().catch(() => ({}));
-  if (!r.ok) throw new Error(j.error?.message || j.error || ('對話伺服器錯誤 ' + r.status));
-  const m = j.choices?.[0]?.message;
+  if (!r.ok) throw new Error((j.error || {}).message || j.error || ('對話伺服器錯誤 ' + r.status));
+  const m = ((j.choices || [])[0] || {}).message;
   if (!m) throw new Error('模型沒有回傳內容');
   return m;
 }
@@ -216,14 +216,14 @@ async function send(text){
   try {
     for (let step = 0; step < CFG.maxSteps; step++) {
       const m = await callModel();
-      const msg = {role:'assistant', content:m.content ?? null};
-      if (m.tool_calls?.length) msg.tool_calls = m.tool_calls;
+      const msg = {role:'assistant', content:(m.content != null ? m.content : null)};
+      if ((m.tool_calls || []).length) msg.tool_calls = m.tool_calls;
       history.push(msg);
-      if (!m.tool_calls?.length) { typing.remove(); addMsg('a', m.content || '（沒有回覆內容）'); break; }
+      if (!(m.tool_calls || []).length) { typing.remove(); addMsg('a', m.content || '（沒有回覆內容）'); break; }
       if (m.content) addMsg('a', m.content);
       for (const tc of m.tool_calls) {
-        const name = tc.function?.name; let args = {};
-        try { args = JSON.parse(tc.function?.arguments || '{}'); } catch (e) {}
+        const name = (tc.function || {}).name; let args = {};
+        try { args = JSON.parse((tc.function || {}).arguments || '{}'); } catch (e) {}
         const line = addTool(name, args);
         let result;
         try {

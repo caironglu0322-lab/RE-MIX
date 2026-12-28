@@ -133,7 +133,7 @@ function drawPegs(svg, onPeg) {
 /* small preview on the wall (shows lines woven on this device) */
 function thumb() {
   const svg = baseSVG();
-  svg.setAttribute('style', 'position:absolute;inset:0;width:100%;height:100%;pointer-events:none');
+  svg.setAttribute('style', 'position:absolute;top:0;right:0;bottom:0;left:0;width:100%;height:100%;pointer-events:none');
   svg.setAttribute('preserveAspectRatio', 'xMidYMid meet');
   const lines = el('g', {}, svg);
   load().slice(-40).forEach(l => drawLine(lines, l, .85, .8));
