@@ -505,7 +505,7 @@ const viewer = $('#viewer'), panel = $('#viewer-panel'), vBody = $('#viewer-body
 const vPrev = $('#viewer-prev'), vNext = $('#viewer-next'), vExt = $('#viewer-ext'), vCount = $('#viewer-count');
 let lastFrom = null, cur = null;
 
-const vFlip = $('#viewer-flip'), backdrop = $('.viewer-backdrop');
+const backdrop = $('.viewer-backdrop');
 const EASE = 'cubic-bezier(.45,.05,.2,1)', PERS = 'perspective(2000px) ';
 let hold = false, anim = null; // hold: keep heavy embeds out until the card has finished flipping
 
