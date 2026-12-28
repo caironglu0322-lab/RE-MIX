@@ -32,7 +32,7 @@ button,input,select{font:inherit;color:inherit}
 .num{font-family:var(--num);font-variant-numeric:tabular-nums}
 
 /* ---------- header ---------- */
-.top{position:sticky;top:0;z-index:50;height:60px;display:flex;align-items:center;gap:20px;padding:0 max(3vw,16px);background:rgba(6,8,12,.82);backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+.top{position:sticky;top:0;z-index:50;height:60px;display:flex;align-items:center;gap:20px;padding:0 3vw;padding:0 max(3vw,16px);background:rgba(6,8,12,.82);backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
 .brand{display:flex;align-items:center;gap:10px;font-weight:700;text-decoration:none;white-space:nowrap}
 .brand svg{flex:none}
 .brand small{color:var(--muted);font-weight:500;font-size:13px}
@@ -45,11 +45,11 @@ nav a.on{color:#fff;background:#1b2230;box-shadow:inset 0 0 0 1px rgba(255,255,2
 
 /* ---------- home ---------- */
 #v-home{position:relative;height:calc(100vh - 60px);min-height:620px;overflow:hidden;background:radial-gradient(ellipse at 60% 45%,#0c1424 0%,#06080c 70%)}
-#globe{position:absolute;inset:0 0 0 8vw}
+#globe{position:absolute;top:0;right:0;bottom:0;left:8vw}
 #globe canvas{display:block}
 .glass{background:rgba(12,16,24,.95);border:1px solid rgba(255,255,255,.1);border-radius:var(--r);box-shadow:0 12px 30px rgba(0,0,0,.4)}
-.hero{position:absolute;left:max(3vw,16px);top:24px;width:min(440px,calc(100% - 32px));padding:22px 24px;z-index:5}
-.hero h1{margin:0 0 6px;font-size:clamp(28px,3.2vw,40px);line-height:1.1;text-wrap:balance;font-weight:700}
+.hero{position:absolute;left:3vw;left:max(3vw,16px);top:24px;width:440px;width:min(440px,calc(100% - 32px));padding:22px 24px;z-index:5}
+.hero h1{margin:0 0 6px;font-size:3.2vw;font-size:clamp(28px,3.2vw,40px);line-height:1.1;text-wrap:balance;font-weight:700}
 .hero h1 .num{color:var(--magma)}
 .nw{display:inline-block;white-space:nowrap}
 .hero .sub{margin:0 0 16px;color:var(--muted);font-size:15px}
@@ -75,7 +75,7 @@ nav a.on{color:#fff;background:#1b2230;box-shadow:inset 0 0 0 1px rgba(255,255,2
 .filterchip{display:inline-flex;align-items:center;gap:8px;margin-top:10px;padding:5px 5px 5px 12px;border-radius:8px;background:rgba(255,209,102,.12);color:var(--gold);font-size:14px}
 .filterchip button{border:0;background:rgba(255,255,255,.1);border-radius:6px;width:28px;height:28px;cursor:pointer}
 
-.latest{position:absolute;right:max(3vw,16px);top:24px;bottom:24px;width:340px;display:flex;flex-direction:column;z-index:5}
+.latest{position:absolute;right:3vw;right:max(3vw,16px);top:24px;bottom:24px;width:340px;display:flex;flex-direction:column;z-index:5}
 .latest h2{margin:0;padding:16px 18px 10px;font-size:17px;display:flex;justify-content:space-between;align-items:baseline}
 .latest h2 small{font-weight:400;color:var(--muted);font-size:13px}
 .qlist{list-style:none;margin:0;padding:0 8px 8px;overflow-y:auto;flex:1}
@@ -91,19 +91,19 @@ span.tile>b{display:block;font:700 20px/1 var(--num);letter-spacing:-.03em;color
 .qitem b{display:block;font-weight:500;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .qitem small{display:block;color:var(--muted);font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 
-.seis{position:absolute;left:max(3vw,16px);right:calc(max(3vw,16px) + 356px);bottom:24px;height:118px;padding:10px 16px 8px;z-index:5}
+.seis{position:absolute;left:3vw;left:max(3vw,16px);right:calc(3vw + 356px);right:calc(max(3vw,16px) + 356px);bottom:24px;height:118px;padding:10px 16px 8px;z-index:5}
 .seis header{display:flex;justify-content:space-between;font-size:13px;color:var(--muted)}
 .seis header b{color:var(--ink);font-weight:500}
 .seis .fig{position:relative;height:84px}
-.seis svg{position:absolute;inset:0;width:100%;height:100%}
+.seis svg{position:absolute;top:0;right:0;bottom:0;left:0;width:100%;height:100%}
 
 .globe-tip{background:#0c1018;border:1px solid rgba(255,255,255,.12);border-radius:8px;padding:8px 10px;font:13px/1.45 "Noto Sans TC",sans-serif;color:var(--ink);max-width:260px}
 .globe-tip b{font-family:var(--num);font-size:16px}
-.loading{position:absolute;inset:0;display:grid;place-items:center;color:var(--muted);z-index:4;pointer-events:none}
+.loading{position:absolute;top:0;right:0;bottom:0;left:0;display:grid;place-items:center;color:var(--muted);z-index:4;pointer-events:none}
 
 /* ---------- generic page ---------- */
-.page{max-width:1280px;margin:0 auto;padding:clamp(24px,3.5vw,48px) max(3vw,16px) 64px}
-.page h1{font-size:clamp(28px,3vw,40px);line-height:1.12;margin:0 0 8px;text-wrap:balance}
+.page{max-width:1280px;margin:0 auto;padding:3.5vw 3vw 64px;padding:clamp(24px,3.5vw,48px) max(3vw,16px) 64px}
+.page h1{font-size:3vw;font-size:clamp(28px,3vw,40px);line-height:1.12;margin:0 0 8px;text-wrap:balance}
 .page .lede{color:var(--muted);margin:0 0 24px;max-width:70ch}
 .card{background:var(--panel2);border:1px solid var(--line);border-radius:var(--r);padding:18px 20px}
 .card h3{margin:0 0 12px;font-size:16px;font-weight:700}
@@ -148,7 +148,7 @@ tbody tr:hover{background:rgba(255,255,255,.03)}
 .kgrid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:var(--r);overflow:hidden;margin-bottom:20px}
 .kgrid div{background:var(--panel2);padding:14px 16px}
 .kgrid span{display:block;font-size:13px;color:var(--muted)}
-.kgrid b{display:block;font-family:var(--num);font-size:clamp(22px,2.2vw,30px);font-weight:700;line-height:1.2;white-space:nowrap}
+.kgrid b{display:block;font-family:var(--num);font-size:2.2vw;font-size:clamp(22px,2.2vw,30px);font-weight:700;line-height:1.2;white-space:nowrap}
 .kgrid i{display:block;font-style:normal;font-size:13px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .cgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
 .cgrid .wide{grid-column:1/-1}
@@ -239,7 +239,7 @@ details.adv summary::-webkit-details-marker{display:none}
 .chat-fab[aria-expanded=true]{background:#1b2230;color:#fff;box-shadow:inset 0 0 0 1px rgba(255,255,255,.12)}
 .chat-fab .s{display:none}
 .dset+.chat-fab{margin-left:0}
-.chat{position:fixed;right:16px;top:72px;z-index:65;width:min(420px,calc(100% - 32px));height:min(680px,calc(100vh - 88px));display:flex;flex-direction:column;background:#0c1018;border-color:rgba(255,255,255,.12);transform:translateY(20px);opacity:0;visibility:hidden;transition:transform .22s,opacity .22s,visibility .22s;box-shadow:0 20px 60px rgba(0,0,0,.5)}
+.chat{position:fixed;right:16px;top:72px;z-index:65;width:420px;width:min(420px,calc(100% - 32px));height:680px;height:min(680px,calc(100vh - 88px));display:flex;flex-direction:column;background:#0c1018;border-color:rgba(255,255,255,.12);transform:translateY(20px);opacity:0;visibility:hidden;transition:transform .22s,opacity .22s,visibility .22s;box-shadow:0 20px 60px rgba(0,0,0,.5)}
 .chat.open{transform:none;opacity:1;visibility:visible}
 .chat header{display:flex;align-items:center;gap:10px;padding:14px 14px 12px 18px;border-bottom:1px solid var(--line)}
 .chat header b{flex:1;font-size:16px}
@@ -266,7 +266,7 @@ details.adv summary::-webkit-details-marker{display:none}
 .chat textarea:focus{border-color:rgba(255,209,102,.6);outline:none}
 
 /* ---------- drawer ---------- */
-.drawer{position:fixed;right:16px;top:76px;width:min(380px,calc(100% - 32px));max-height:calc(100vh - 92px);overflow:auto;z-index:60;padding:20px;transform:translateX(calc(100% + 32px));visibility:hidden;transition:transform .28s ease,visibility .28s;background:rgba(12,16,24,.94)}
+.drawer{position:fixed;right:16px;top:76px;width:380px;width:min(380px,calc(100% - 32px));max-height:calc(100vh - 92px);overflow:auto;z-index:60;padding:20px;transform:translateX(calc(100% + 32px));visibility:hidden;transition:transform .28s ease,visibility .28s;background:rgba(12,16,24,.94)}
 .drawer.open{transform:none;visibility:visible}
 .dt-head{display:grid;grid-template-columns:64px minmax(0,1fr) 40px;gap:14px;align-items:center;margin-bottom:14px}
 .dt-head .tile{height:60px}
@@ -279,12 +279,12 @@ dt{color:var(--muted)}
 dd{margin:0}
 .toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,120px);visibility:hidden;background:#1a1f2a;border:1px solid var(--line);padding:12px 18px;border-radius:10px;z-index:70;transition:transform .3s;max-width:calc(100% - 32px)}
 .toast.show{transform:translate(-50%,0);visibility:visible}
-.foot{border-top:1px solid var(--line);padding:20px max(3vw,16px);color:var(--dim);font-size:13px;text-align:center}
+.foot{border-top:1px solid var(--line);padding:20px 3vw;padding:20px max(3vw,16px);color:var(--dim);font-size:13px;text-align:center}
 
 @media (max-width:1100px){
   .kgrid{grid-template-columns:repeat(3,minmax(0,1fr))}
   .latest{width:300px}
-  .seis{right:calc(max(3vw,16px) + 316px)}
+  .seis{right:calc(3vw + 316px);right:calc(max(3vw,16px) + 316px)}
 }
 @media (max-width:900px){
   #v-home{height:auto;min-height:0;overflow:visible;display:flex;flex-direction:column;background:var(--bg)}
@@ -528,14 +528,14 @@ dd{margin:0}
 <div class="toast" id="toast" role="status"></div>
 <footer class="foot">資料來源：<a href="https://earthquake.usgs.gov/" target="_blank" rel="noopener">USGS Earthquake Hazards Program</a>・底圖 © Esri・避難收容處所：內政部消防署・避難集合點與路網 © OpenStreetMap 貢獻者・步行路線：Valhalla (FOSSGIS)・時間皆為台北時間 (UTC+8)</footer>
 
-<script src="https://cdn.jsdelivr.net/npm/globe.gl@2.46.2/dist/globe.gl.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.5.1/chart.umd.min.js"></script>
+<script src="lib/globe.gl.min.js"></script>
+<script src="lib/chart.min.js"></script>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script>
 {
 /* ---------- helpers ---------- */
 const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
-const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const esc = s => String(s != null ? s : '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const H8 = 8 * 3600e3, DAY = 86400e3;
 const tp = t => new Date(t + H8).toISOString();
 const fDate = t => tp(t).slice(0, 10);
@@ -640,7 +640,7 @@ function setData(list, label, meta){
 
 /* ---------- home ---------- */
 /* 規模牌：實色＝規模分級，大規模用白字；深度用小方塊顏色 */
-const tileFg = d => ((d.mag ?? 0) >= 6) ? '#fff' : '#0b0e14';
+const tileFg = d => ((d.mag != null ? d.mag : 0) >= 6) ? '#fff' : '#0b0e14';
 const tile = (d, sm) => `<span class="tile${sm ? ' sm' : ''}" style="--c:${d.magC.c};--fg:${tileFg(d)}"><sup>M</sup><b>${fMag(d.mag)}</b></span>`;
 const depDot = d => `<i class="dd" style="--c:${d.depC.c}" title="${esc(d.depC.k)}"></i>`;
 function qItem(d){
@@ -654,7 +654,7 @@ function renderHome(){
   const F = m.kind === 'feed' ? FEEDS[m.key] : null;
   $('#h-title').innerHTML = F ? `<span class="nw">${esc(F.span)}，</span><span class="nw">全球 <span class="num">${fN(n)}</span> 起地震</span>` : `<span class="nw">查詢結果：</span><span class="nw"><span class="num">${fN(n)}</span> 起地震</span>`;
   $('#h-sub').textContent = F ? F.what + '・資料來源 USGS，每分鐘更新' : state.label;
-  const mx = L.reduce((a, d) => (d.mag ?? -9) > (a?.mag ?? -9) ? d : a, null);
+  const mx = L.reduce((a, d) => (d.mag != null ? d.mag : -9) > ((a || {}).mag != null ? (a || {}).mag : -9) ? d : a, null);
   $('#k-max').textContent = mx ? 'M' + fMag(mx.mag) : '—';
   $('#k-max2').textContent = mx ? mx.region : '';
   $('#k-tw').textContent = fN(L.filter(d => inBox(d, TW_BOX)).length) + ' 起';
@@ -685,10 +685,10 @@ function drawSeis(){
   const t0 = Math.min(L[L.length - 1].time, t1 - 3600e3);
   const amp = new Float32Array(W + 60);
   const mid = H * 0.5, cap = H * 0.48;
-  const mags = L.map(d => d.mag ?? 0), mmin = Math.min(...mags), mmax = Math.max(...mags);
+  const mags = L.map(d => (d.mag != null ? d.mag : 0)), mmin = Math.min(...mags), mmax = Math.max(...mags);
   for (const d of L) {
     const x = Math.round((d.time - t0) / (t1 - t0) * (W - 2));
-    const k = mmax > mmin ? ((d.mag ?? mmin) - mmin) / (mmax - mmin) : .5;
+    const k = mmax > mmin ? ((d.mag != null ? d.mag : mmin) - mmin) / (mmax - mmin) : .5;
     const A = cap * (0.08 + 0.92 * k ** 2.2);
     const len = 8 + Math.round(30 * k);
     for (let i = 0; i < len; i++) amp[x + i] += A * Math.exp(-i / (len / 3)) * Math.sin(i * 1.9 + 0.6);
@@ -710,7 +710,7 @@ function drawSeis(){
     <path d="${path}" fill="none" stroke="url(#sg)" stroke-width="1.3" stroke-linejoin="round"/>${W > 420 ? marks : ''}`;
   $('#seis-range').textContent = fTime(t0).slice(5, 16) + ' → ' + (state.meta.kind === 'feed' ? '現在' : fTime(t1).slice(5, 16));
 }
-const seisRO = new ResizeObserver(drawSeis); seisRO.observe(seisSvg);
+if (window.ResizeObserver) new ResizeObserver(drawSeis).observe(seisSvg); else addEventListener("resize", drawSeis);
 
 /* globe */
 const IMG = 'https://cdn.jsdelivr.net/npm/three-globe@2.45.6/example/img/';
@@ -722,8 +722,8 @@ try {
     .backgroundImageUrl(IMG + 'night-sky.png')
     .showAtmosphere(true).atmosphereColor('#7aa7ff').atmosphereAltitude(0.17)
     .pointLat('lat').pointLng('lon')
-    .pointAltitude(d => Math.max(0.006, ((d.mag ?? 0) + 1) ** 2 * 0.0021))
-    .pointRadius(d => 0.12 + Math.max(0, d.mag ?? 0) * 0.055)
+    .pointAltitude(d => Math.max(0.006, ((d.mag != null ? d.mag : 0) + 1) ** 2 * 0.0021))
+    .pointRadius(d => 0.12 + Math.max(0, (d.mag != null ? d.mag : 0)) * 0.055)
     .pointColor(d => d.depC.c)
     .pointResolution(8)
     .pointsTransitionDuration(900)
@@ -731,13 +731,13 @@ try {
     .onPointClick(d => { showDetail(d); flyTo(d); })
     .ringLat('lat').ringLng('lon')
     .ringColor(() => t => `rgba(255,90,54,${(1 - t) * 0.9})`)
-    .ringMaxRadius(d => 1.5 + Math.max(0, d.mag ?? 0) * 0.9)
+    .ringMaxRadius(d => 1.5 + Math.max(0, (d.mag != null ? d.mag : 0)) * 0.9)
     .ringPropagationSpeed(2.2)
-    .ringRepeatPeriod(d => 1500 - Math.max(0, d.mag ?? 0) * 90)
+    .ringRepeatPeriod(d => 1500 - Math.max(0, (d.mag != null ? d.mag : 0)) * 90)
     .labelLat('lat').labelLng('lon')
     .labelText(d => 'M' + fMag(d.mag))
     .labelSize(0.9).labelDotRadius(0.25).labelColor(() => '#ffe3b0').labelResolution(2)
-    .labelAltitude(d => Math.max(0.006, ((d.mag ?? 0) + 1) ** 2 * 0.0021) + 0.01)
+    .labelAltitude(d => Math.max(0.006, ((d.mag != null ? d.mag : 0) + 1) ** 2 * 0.0021) + 0.01)
     .onLabelClick(d => { showDetail(d); flyTo(d); });
   const c = world.controls(); c.autoRotate = true; c.autoRotateSpeed = 0.35; c.enableDamping = true;
   world.pointOfView({lat:18, lng:135, altitude:2.3});
@@ -813,8 +813,8 @@ const PRESETS = [
 $('#presets').innerHTML = PRESETS.map((p, i) => `<button class="chip" type="button" data-i="${i}">${esc(p.n)}</button>`).join('');
 function setForm(v){
   $('#f-start').value = v.start || daysAgo(30); $('#f-end').value = v.end || today();
-  $('#f-minmag').value = v.minmag ?? ''; $('#f-maxmag').value = v.maxmag ?? '';
-  $('#f-mindep').value = v.mindep ?? ''; $('#f-maxdep').value = v.maxdep ?? '';
+  $('#f-minmag').value = (v.minmag != null ? v.minmag : ''); $('#f-maxmag').value = (v.maxmag != null ? v.maxmag : '');
+  $('#f-mindep').value = (v.mindep != null ? v.mindep : ''); $('#f-maxdep').value = (v.maxdep != null ? v.maxdep : '');
   $('#f-region').value = v.region || 'global'; regionUI();
 }
 $$('#presets .chip').forEach(b => b.addEventListener('click', () => { setForm(PRESETS[b.dataset.i].v); runQuery(); }));
@@ -858,8 +858,8 @@ function buildParams(){
   if ($('#f-eq').checked) p.set('eventtype', 'earthquake');
   p.set('orderby', $('#f-order').value);
   const parts = [REGION_NAME[r], s + ' 至 ' + e];
-  if (mn != null || mx != null) parts.push('規模 ' + (mn ?? '') + (mx != null ? '–' + mx : ' 以上'));
-  if (dn != null || dx != null) parts.push('深度 ' + (dn ?? 0) + (dx != null ? '–' + dx : ' 以上') + ' km');
+  if (mn != null || mx != null) parts.push('規模 ' + (mn != null ? mn : '') + (mx != null ? '–' + mx : ' 以上'));
+  if (dn != null || dx != null) parts.push('深度 ' + (dn != null ? dn : 0) + (dx != null ? '–' + dx : ' 以上') + ' km');
   return {p, label:parts.join('・')};
 }
 let busy = false;
@@ -900,9 +900,9 @@ function ensureMap(){
 function drawMap(fit){
   if (!map) return;
   mLayer.clearLayers();
-  const L2 = [...state.data].sort((a, b) => (a.mag ?? 0) - (b.mag ?? 0));
+  const L2 = [...state.data].sort((a, b) => (a.mag != null ? a.mag : 0) - (b.mag != null ? b.mag : 0));
   for (const d of L2) {
-    L.circleMarker([d.lat, d.lon], {radius:2 + Math.max(0, d.mag ?? 0) ** 1.35, color:d.depC.c, weight:1, fillColor:d.depC.c, fillOpacity:.55})
+    L.circleMarker([d.lat, d.lon], {radius:2 + Math.max(0, (d.mag != null ? d.mag : 0)) ** 1.35, color:d.depC.c, weight:1, fillColor:d.depC.c, fillOpacity:.55})
       .bindTooltip(`M${fMag(d.mag)} ${esc(d.region)}<br>${esc(fTime(d.time))}`).on('click', () => showDetail(d)).addTo(mLayer);
   }
   if (fit && state.data.length) {
@@ -962,9 +962,9 @@ $('#pager').addEventListener('click', e => { const b = e.target.closest('[data-p
 $('#r-q').addEventListener('input', e => { tbl.q = e.target.value; tbl.page = 0; renderTable(); });
 $('#r-csv').addEventListener('click', () => {
   const R = tableRows(); if (!R.length) { toast('沒有可下載的資料'); return; }
-  const q = v => '"' + String(v ?? '').replace(/"/g, '""') + '"';
+  const q = v => '"' + String(v != null ? v : '').replace(/"/g, '""') + '"';
   const head = ['時間(台北)', '規模', '規模類型', '深度km', '緯度', '經度', '地區', '地點', '規模分級', '深度分級', '事件類型', 'USGS連結'];
-  const lines = [head.join(',')].concat(R.map(d => [fTime(d.time), d.mag ?? '', d.magType, d.depth, d.lat, d.lon, d.region, d.place, d.magC.k, d.depC.k, TYPE_ZH[d.type] || d.type, d.url].map(q).join(',')));
+  const lines = [head.join(',')].concat(R.map(d => [fTime(d.time), (d.mag != null ? d.mag : ''), d.magType, d.depth, d.lat, d.lon, d.region, d.place, d.magC.k, d.depC.k, TYPE_ZH[d.type] || d.type, d.url].map(q).join(',')));
   const blob = new Blob(['﻿' + lines.join('\r\n')], {type:'text/csv;charset=utf-8'});
   const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'earthquakes_' + today() + '.csv';
   document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
@@ -1000,7 +1000,7 @@ function renderStats(){
   }
   $('#s-charts').hidden = false;
   const ms = L.map(d => d.mag).filter(m => m != null), ds = L.map(d => d.depth).filter(d => d != null).sort((a, b) => a - b);
-  const mx = L.reduce((a, d) => (d.mag ?? -9) > (a.mag ?? -9) ? d : a);
+  const mx = L.reduce((a, d) => (d.mag != null ? d.mag : -9) > (a.mag != null ? a.mag : -9) ? d : a);
   const span = Math.max(1, (L[0].time - L[n - 1].time) / DAY);
   const E = ms.map(m => 10 ** (1.5 * m + 4.8)), Et = E.reduce((a, b) => a + b, 0);
   const share = Et ? 10 ** (1.5 * mx.mag + 4.8) / Et : 0;
@@ -1106,7 +1106,7 @@ function renderClassify(){
   $$('#c-groups .grp').forEach(b => b.addEventListener('click', () => { cls.sel = b.dataset.g; renderClassify(); }));
   const g = G.find(x => x.id === cls.sel);
   if (g) {
-    const list = [...g.list].sort((a, b) => (b.mag ?? -9) - (a.mag ?? -9));
+    const list = [...g.list].sort((a, b) => (b.mag != null ? b.mag : -9) - (a.mag != null ? a.mag : -9));
     $('#c-side').innerHTML = `<h3><i class="dot" style="--c:${g.c};display:inline-block;margin-right:8px"></i>${esc(g.n)}<small>${fN(list.length)} 起，依規模排序${list.length > 150 ? '，顯示前 150 起' : ''}</small></h3>
       <div style="display:flex;gap:8px;margin-bottom:10px;flex-wrap:wrap"><button class="btn" type="button" id="c-onglobe" ${list.length ? '' : 'disabled'}>只在地球上顯示這一類</button></div>
       <ul class="qlist">${list.length ? list.slice(0, 150).map(qItem).join('') : '<li class="empty">這一類沒有地震</li>'}</ul>`;

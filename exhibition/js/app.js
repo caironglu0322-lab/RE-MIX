@@ -1,6 +1,6 @@
 /* RE-MIX 線上展場（精簡＋動畫版）
  * 手機：主視覺 → 展場平面圖 → 直式導覽（翻轉卡片）
- * 平板／桌機：依公分尺寸繪製的展牆，一次一區左右翻頁，下方接同一套導覽
+ * 平板／桌機：同一套版面；依公分尺寸繪製的展牆，左右翻頁，下方接同一套導覽
  * 網址參數：?kiosk=1 展場平板模式（隱藏外連、閒置 2 分鐘回首頁）；&unit=1|2|3 該單元的平板
  */
 (() => {
@@ -20,7 +20,15 @@ const h = (tag, attrs = {}, ...kids) => {
   for (const kid of kids.flat()) if (kid != null && kid !== false) el.append(kid.nodeType ? kid : document.createTextNode(kid));
   return el;
 };
-const REDUCED = matchMedia('(prefers-reduced-motion: reduce)').matches;
+// no motion when the visitor asks for less of it, or when the browser is too old to run it (iPadOS 13.3 and older, Chrome 83 and older)
+const REDUCED = matchMedia('(prefers-reduced-motion: reduce)').matches || !window.Animation || !('finished' in Animation.prototype);
+// flex `gap` came with Safari 14.1 / Chrome 84; older tablets get margins instead (see .no-gap in style.css)
+(() => {
+  const t = h('div', {style: 'display:flex;flex-direction:column;row-gap:1px;position:absolute;visibility:hidden'}, h('i'), h('i'));
+  document.body.append(t);
+  if (t.scrollHeight !== 1) document.documentElement.classList.add('no-gap');
+  t.remove();
+})();
 const params = new URLSearchParams(location.search);
 const KIOSK = params.get('kiosk') === '1';
 const HOME_UNIT = +params.get('unit') || 0;
@@ -137,7 +145,7 @@ function buildScene() {
     btn.onclick = press(btn, el => zoomBoard(b, el));
     btn.dataset.cx = b.x + b.w / 2;
     scene.append(btn);
-    const lab = h('div', {class: 'blabel', style: (b.unit ? `--c:${UNITS[b.unit].hex};` : '') + `max-width:${px(b.w + 16)}px;width:max-content`}, k ? h('b', {}, k) : null, ...[].concat(name).map(t => h('span', {}, t)));
+    const lab = h('div', {class: 'blabel', style: (b.unit ? `--c:${UNITS[b.unit].hex};` : '') + `max-width:${px(b.w + 20)}px;width:max-content`}, k ? h('b', {}, k) : null, ...[].concat(name).map(t => h('span', {}, t)));
     lab.style.left = px(b.x + b.w / 2 - X0) + 'px';
     if (big) lab.style.top = px(H - y) + 8 + 'px';
     else { lab.classList.add('above'); lab.style.top = px(H - y - hh) - 8 + 'px'; }
@@ -177,7 +185,9 @@ function zoneAtCenter() {
 function goZone(i, smooth = true) {
   i = Math.max(0, Math.min(ZONES.length - 1, i));
   const z = ZONES[i];
-  stage.scrollTo({left: px((z.x0 + z.x1) / 2 - X0) - stage.clientWidth / 2, behavior: smooth && !REDUCED ? 'smooth' : 'auto'});
+  const left = px((z.x0 + z.x1) / 2 - X0) - stage.clientWidth / 2;
+  if (smooth && !REDUCED && 'scrollBehavior' in document.documentElement.style) stage.scrollTo({left, behavior: 'smooth'});
+  else stage.scrollLeft = left; // older Safari ignores scrollTo options
 }
 let lastZone = -1;
 function onStageScroll() {
@@ -219,9 +229,10 @@ function resizeWall() {
   const zoneIdx = lastZone >= 0 ? lastZone : ZONES.length - 1;
   const around = $('.topbar').offsetHeight + $('.zonebar').offsetHeight + 34;
   const byH = Math.min(window.innerHeight - around, 1000) / (H + FLOOR);
-  const byW = window.innerWidth / 280; // one zone fits the screen
+  const byW = window.innerWidth / 600; // about 6 m of wall across the screen, on tablets (either way up) just as on a computer
   U = Math.max(1.2, Math.min(byH, byW, 3.2));
   document.documentElement.style.setProperty('--u', U + 'px');
+  document.documentElement.style.setProperty('--lab', Math.max(10.5, Math.min(U * 6.4, 12.5)) + 'px'); // board labels shrink with the wall
   buildScene();
   goZone(zoneIdx, false);
   onStageScroll();
@@ -389,19 +400,19 @@ function unitCard(n) {
   card.querySelector('.front').style.background = u.grad;
   return card;
 }
-// the key visual beside the statement is exactly as tall as the text
+// the key visual beside the statement is exactly as tall as the text; where the text column gets too narrow
+// for that (tablets held upright) it stops at 38% of the card. Measured only when the layout changes:
+// a wider picture makes the text taller, so watching the text itself would chase its own tail.
 function fitStatementKV() {
   const txt = $('.st-text'), kv = $('.st-kv');
-  if (!txt || !kv) return;
-  const fit = () => {
-    if (!kv.naturalWidth) return;
-    if (getComputedStyle(kv).display === 'none') return;
-    const hgt = txt.getBoundingClientRect().height;
-    kv.style.height = hgt + 'px';
-    kv.style.width = Math.round(hgt * kv.naturalWidth / kv.naturalHeight) + 'px';
-  };
-  kv.complete ? fit() : kv.addEventListener('load', fit, {once: true});
-  new ResizeObserver(fit).observe(txt);
+  if (!txt || !kv || !kv.naturalWidth || getComputedStyle(kv).display === 'none') return;
+  const ratio = kv.naturalHeight / kv.naturalWidth;
+  const max = (txt.offsetWidth + kv.offsetWidth) * .38;
+  const taller = w => { kv.style.width = w + 'px'; kv.style.height = w * ratio + 'px'; return txt.offsetHeight > w * ratio; };
+  if (taller(max)) return;
+  let lo = 80, hi = max;
+  while (hi - lo > 1) { const mid = (lo + hi) / 2; if (taller(mid)) lo = mid; else hi = mid; }
+  taller(hi);
 }
 function buildTour() {
   const root = $('#tour-sections');
@@ -410,7 +421,7 @@ function buildTour() {
     h('div', {class: 'sec-head reveal'}, h('span', {class: 'tag'}, '展覽論述'), h('h2', {}, D.statement.title)),
     h('div', {class: 'statement-card reveal'},
       h('div', {class: 'st-text'}, ...D.statement.paras.map(p => h('p', {}, p))),
-      h('img', {class: 'st-kv', src: 'assets/img/key-visual.jpg', alt: ''}))));
+      h('img', {class: 'st-kv', src: 'assets/img/key-visual.jpg', alt: '', onload: fitStatementKV}))));
   fitStatementKV();
   for (const n of [1, 2, 3]) {
     const u = UNITS[n];
@@ -778,7 +789,7 @@ function buildWorksMenu() {
 }
 function toggleWorks(open = worksMenu.hidden) {
   worksMenu.hidden = !open; worksBtn.setAttribute('aria-expanded', open);
-  if (open) worksMenu.querySelector('button')?.focus({preventScroll: true});
+  if (open) worksMenu.querySelector('button').focus({preventScroll: true});
 }
 worksBtn.onclick = () => toggleWorks();
 document.addEventListener('click', e => { if (!worksMenu.hidden && !e.target.closest('#works-menu,#works-btn')) toggleWorks(false); });
@@ -799,11 +810,11 @@ window.addEventListener('hashchange', () => { if (viewer.hidden) route(); });
 function goHome() {
   if (!viewer.hidden) closeViewer();
   if (getComputedStyle($('#wall')).display !== 'none') {
-    window.scrollTo({top: 0});
+    window.scrollTo(0, 0);
     goZone(HOME_UNIT ? ZONES.findIndex(z => z.unit === HOME_UNIT) : ZONES.length - 1, false);
   } else {
     const t = HOME_UNIT ? document.getElementById('s-unit' + HOME_UNIT) : null;
-    if (t) t.scrollIntoView(); else window.scrollTo({top: 0});
+    if (t) t.scrollIntoView(); else window.scrollTo(0, 0);
   }
 }
 if (KIOSK) {
@@ -825,9 +836,9 @@ buildWorksMenu();
 // ?unit=1|2|3 (also the /unit1/ … short links used for QR codes) opens the page at that unit
 if (HOME_UNIT && (KIOSK || !/^#(w=|u=|statement|kv|weave)/.test(location.hash))) requestAnimationFrame(goHome);
 requestAnimationFrame(() => buildYarn());
-document.fonts && document.fonts.ready.then(() => buildYarn());
+document.fonts && document.fonts.ready.then(() => { fitStatementKV(); buildYarn(); });
 // rebuild only when the width really changes (phones/tablets fire resize when the address bar hides)
-let rt, lastW = innerWidth; window.addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(() => { if (innerWidth === lastW) return; lastW = innerWidth; resizeWall(); buildYarn(); }, 150); });
+let rt, lastW = innerWidth; window.addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(() => { if (innerWidth === lastW) return; lastW = innerWidth; resizeWall(); fitStatementKV(); buildYarn(); }, 150); });
 route();
 // warm up the web-font pieces for every text the viewer can show, while the visitor is still looking around,
 // so opening a card never waits on (or re-lays out for) a font file in the middle of its flip

@@ -41,7 +41,7 @@ body {
 button { font: inherit; color: inherit; }
 button:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
 
-#stage { position: fixed; inset: 0; z-index: 1; }
+#stage { position: fixed; top:0;right:0;bottom:0;left:0; z-index: 1; }
 #stage canvas { display: block; outline: none; touch-action: none; }
 
 .card {
@@ -148,7 +148,7 @@ button:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
 /* 放大平板 */
 .modal {
   position: fixed;
-  inset: 0;
+  top:0;right:0;bottom:0;left:0;
   z-index: 30;
   display: grid;
   place-items: center;
@@ -926,7 +926,7 @@ html.no3d .flat img { width: 120px; border-radius: 12px; }
   html[data-sheet="full"] .dayclock, html[data-sheet="full"] .tools, html[data-sheet="full"] .bubble, html[data-sheet="full"] .qmark, html[data-sheet="full"] .hdr { display: none; }
   html[data-sheet="min"] .sheet-handle { height: 34px; }
   html[data-sheet="min"] .sheet-handle::after { content: "點一下或往上拉，看這一段要做什麼"; display: block; margin-top: 5px; font-size: 0.72rem; font-weight: 700; color: var(--cyan); }
-  #loading { left: 50%; top: calc((100dvh - var(--sheet-h)) / 2 + 30px); }
+  #loading { left: 50%; top: calc((100vh - var(--sheet-h)) / 2 + 30px); top: calc((100dvh - var(--sheet-h)) / 2 + 30px); }
   .tab { font-size: 0.78rem; padding: 8px 2px 7px; }
   .panel-body { padding: 0 12px 12px; }
   .tools { left: auto; right: calc(var(--edge) + env(safe-area-inset-right, 0px)); transform: none; bottom: calc(var(--sheet-h) + var(--edge) + 8px + env(safe-area-inset-bottom, 0px)); padding: 4px; gap: 4px; flex-direction: column; border-radius: 16px; }
@@ -996,7 +996,7 @@ html.no3d .flat img { width: 120px; border-radius: 12px; }
 #real { position: fixed; z-index: 4; left: 0; top: 0; width: 720px; height: 500px; transform-origin: 0 0; border-radius: 6px; overflow: hidden; background: #fff; will-change: transform; }
 #real.hide { visibility: hidden; }
 #real iframe { display: block; width: 100%; height: 100%; border: 0; background: #fff; }
-#real .shield { position: absolute; inset: 0; display: none; width: 100%; height: 100%; padding: 0; border: 0; background: transparent; cursor: zoom-in; }
+#real .shield { position: absolute; top:0;right:0;bottom:0;left:0; display: none; width: 100%; height: 100%; padding: 0; border: 0; background: transparent; cursor: zoom-in; }
 #real.mini .shield { display: block; }
 #real.zoom { z-index: 31; transform: none !important; visibility: visible; border-radius: 8px; }
 .modal-bar .btn-close { flex: none; white-space: nowrap; }
