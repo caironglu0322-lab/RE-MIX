@@ -97,7 +97,7 @@ function baseSVG() {
       lines.forEach((l, i) => txt(svg, x, y(hh - 8) + i * 1.9, l, 1.35, {weight: 700, anchor: 'middle'}));
     });
     el('rect', {x: 94.5, y: y(hh + 10), width: 45.5, height: 20, rx: 1, fill: '#E4D9CB'}, svg);
-    const q = QUESTIONS[r], parts = q.q.split(/(?<=，)/);
+    const q = QUESTIONS[r], parts = q.q.match(/[^，]+，?/g); // no lookbehind: a syntax error before Safari 16.4
     txt(svg, 96.5, y(hh + 5), `${q.n}｜${q.unit}`, 1.6, {font: SERIF});
     txt(svg, 96.5, y(hh + 1), parts[0], 1.6, {weight: 700});
     if (parts[1]) txt(svg, 96.5, y(hh - 2), parts.slice(1).join(''), 1.6, {weight: 700});
